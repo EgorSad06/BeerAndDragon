@@ -91,11 +91,14 @@ Assets/Game/
 │   ├── UI/                       HUD: здоровье, патроны, сумка-инвентарь
 │   ├── Diagnostics/              журнал, headless-прогон для CI                FR-DIAG
 │   ├── Core/                     системные модули: пул объектов                SP-1
+│   ├── Enemies/                  скелеты: ИИ, смерть, лук, тактика             FR-ENM
 │   └── Editor/                   инструменты редактора (меню Tools → BeerAndDragon)
 ├── Tests/Editor/                 EditMode-тесты (127)
 └── Assets/                       сторонние паки и сгенерированные ассеты (Git LFS)
 tools/codemap/                    CodeMap — живая карта кода в браузере (codemap.cmd)
 ```
+
+Как добавить новый тип врага — [docs/enemies/how-to-add-enemy.md](docs/enemies/how-to-add-enemy.md).
 
 ## Быстрый старт
 Подробно — [docs/environment.md](docs/environment.md).
