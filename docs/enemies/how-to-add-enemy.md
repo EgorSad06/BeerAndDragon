@@ -107,3 +107,20 @@ public static bool CanLeap(Vector3 from, Vector3 to, float maxDistance, float ma
 - [ ] `Tools → BeerAndDragon → Build Skeleton Enemies` проходит без ошибок.
 - [ ] `Tools → BeerAndDragon → Spawn Skeletons Near Player` — враг виден, атакует, умирает.
 - [ ] `python ci/check_repo.py` и EditMode-тесты зелёные.
+
+## Враг-спрайт без модели (пример: фурри)
+
+Если у врага нет модели и анимаций, можно сделать его плоской картинкой, всегда повёрнутой к камере, как фурри:
+
+| Файл | Что делает |
+|---|---|
+| `Enemies/FurryEnemy.cs` | Погоня через `CharacterController`, удар вблизи (замах → урон `PlayerHealth` → звук «nya» и надпись «NYAA~»), отлёт от ударов, смерть (крик, полёт с вращением, падение плашмя). Картинка — дочерний квад `Sprite`, «бег» — подпрыгивание и покачивание. |
+| `Enemies/FurryTactics.cs` | Чистые расчёты: достал ли удар, направление бега с обходом, поза бега. Тесты — `FurryTests`. |
+| `Enemies/FurrySpawnZone.cs` | Зона появления, как `SkeletonSpawnZone` (точки берёт из `SkeletonSpawnZone.PickPoints`). |
+| `Editor/FurrySetupTool.cs` | Материалы (URP Unlit, вырезка по альфе), префаб `Prefabs/Enemies/Furry`, зоны на Lvl1. |
+
+Картинки — `Assets/Game/Assets/enemies/Furries/furry_N.png` (прозрачный фон, фильтр Point), звуки —
+`Assets/Game/Assets/Sounds/Furry/` (источники в `CREDITS.txt`). Новая картинка `furry_9.png` подхватится сама после
+**Tools → BeerAndDragon → Build Furry Enemy**: на каждую картинку — свой материал (не `MaterialPropertyBlock`, его
+сбрасывает вспышка урона `Damageable`). Камера ищется через `FurryEnemy.ViewCamera()`: у камеры игрока нет тега
+`MainCamera`, поэтому `Camera.main` в игре пуст.

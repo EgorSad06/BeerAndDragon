@@ -91,7 +91,7 @@ Assets/Game/
 │   ├── UI/                       HUD: здоровье, патроны, сумка-инвентарь
 │   ├── Diagnostics/              журнал, headless-прогон для CI                FR-DIAG
 │   ├── Core/                     системные модули: пул объектов                SP-1
-│   ├── Enemies/                  скелеты: ИИ, смерть, лук, тактика             FR-ENM
+│   ├── Enemies/                  скелеты и фурри: ИИ, смерть, лук, тактика     FR-ENM
 │   └── Editor/                   инструменты редактора (меню Tools → BeerAndDragon)
 ├── Tests/Editor/                 EditMode-тесты (127)
 └── Assets/                       сторонние паки и сгенерированные ассеты (Git LFS)
