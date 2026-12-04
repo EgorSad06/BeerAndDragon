@@ -56,16 +56,19 @@ public class FurrySpawnZone : MonoBehaviour
     void Update()
     {
         if (done || spawnWhen != When.PlayerNear) return;
-        if (player == null)
-        {
-            if (Time.time < nextLook) return;
-            nextLook = Time.time + 1f;          // игрока ищем раз в секунду, а не каждый кадр
-            player = FindFirstObjectByType<PlayerHealth>();
-            if (player == null) return;
-        }
+        if (player == null && !LookForPlayer()) return;
         Vector3 d = player.transform.position - transform.position;
         d.y = 0f;
         if (d.magnitude <= radius + triggerDistance) Spawn();
+    }
+
+    // Игрока ищем раз в секунду, а не каждый кадр
+    private bool LookForPlayer()
+    {
+        if (Time.time < nextLook) return false;
+        nextLook = Time.time + 1f;
+        player = FindFirstObjectByType<PlayerHealth>();
+        return player != null;
     }
 
     // Расставить фурри (один раз)

@@ -9,7 +9,7 @@ using UnityEngine.Rendering;
 //    альфе, без отсечения граней) и префаб Prefabs/Enemies/Furry: CharacterController + Damageable + FurryEnemy,
 //    дочерний квадрат Sprite; звуки -- Sounds/Furry (nya, wilhelm_scream).
 //  - Place Furry Zones In Level: в открытой сцене с Terrain (Lvl1) -- группа «Furry Zones» из зон FurrySpawnZone
-//    по лесу вокруг центра (фурри появляются, когда игрок подходит).
+//    в красных кружках эскиза уровня -- ForestLayout.FurrySpots (фурри появляются, когда игрок подходит).
 public static class FurrySetupTool
 {
     public const string TexDir = "Assets/Game/Assets/enemies/Furries/";
@@ -18,15 +18,9 @@ public static class FurrySetupTool
     public const string PrefabPath = "Assets/Game/Prefabs/Enemies/Furry.prefab";
     public const string ZonesName = "Furry Zones";
 
-    // Зоны на уровне: смещение от центра Terrain (x, z), сколько фурри
-    public static readonly (Vector2 offset, int count)[] LevelZones =
-    {
-        (new Vector2(0f, 32f), 3),
-        (new Vector2(38f, -18f), 4),
-        (new Vector2(-42f, 12f), 4),
-        (new Vector2(-26f, -48f), 5),
-        (new Vector2(48f, 42f), 5),
-    };
+    // Зоны на уровне -- красные кружки эскиза уровня (ForestLayout.FurrySpots, мировые X, Z), по ZoneCount фурри
+    public static Vector2[] LevelZones => ForestLayout.FurrySpots;
+    public const int ZoneCount = 3;
 
     [MenuItem("Tools/BeerAndDragon/Build Furry Enemy")]
     public static GameObject BuildPrefab()
@@ -112,7 +106,10 @@ public static class FurrySetupTool
     }
 
     [MenuItem("Tools/BeerAndDragon/Place Furry Zones In Level")]
-    public static void PlaceZones()
+    public static void PlaceZonesMenu() => PlaceZones(true);
+
+    // rebuild -- заменить уже стоящую группу зон (иначе, если она есть, ничего не делать)
+    public static void PlaceZones(bool rebuild = false)
     {
         Terrain terrain = Object.FindFirstObjectByType<Terrain>();
         if (terrain == null)
@@ -120,7 +117,9 @@ public static class FurrySetupTool
             Debug.LogWarning("[BeerAndDragon] Зоны фурри ставятся в сцене с Terrain (уровень «Лес», Lvl1).");
             return;
         }
-        if (GameObject.Find(ZonesName) != null)
+        GameObject old = GameObject.Find(ZonesName);
+        if (old != null && rebuild) Undo.DestroyObjectImmediate(old);
+        else if (old != null)
         {
             Debug.Log($"[BeerAndDragon] «{ZonesName}» уже есть в сцене -- не трогаю.");
             return;
@@ -130,20 +129,18 @@ public static class FurrySetupTool
 
         var group = new GameObject(ZonesName);
         Undo.RegisterCreatedObjectUndo(group, "Зоны фурри");
-        Vector3 size = terrain.terrainData.size;
-        Vector3 center = terrain.transform.position + new Vector3(size.x * 0.5f, 0f, size.z * 0.5f);
         int n = 0;
-        foreach (var (offset, count) in LevelZones)
+        foreach (Vector2 spot in LevelZones)
         {
-            Vector3 pos = center + new Vector3(offset.x, 0f, offset.y);
+            Vector3 pos = new Vector3(spot.x, 0f, spot.y);
             pos.y = terrain.transform.position.y + terrain.SampleHeight(pos);
             var go = new GameObject("FurrySpawnZone_" + (++n));
             go.transform.SetParent(group.transform, false);
             go.transform.position = pos;
             var zone = go.AddComponent<FurrySpawnZone>();
             zone.furryPrefab = prefab;
-            zone.count = count;
-            zone.radius = 8f;
+            zone.count = ZoneCount;
+            zone.radius = 6f;
             zone.spawnWhen = FurrySpawnZone.When.PlayerNear;
             zone.triggerDistance = 15f;
         }
