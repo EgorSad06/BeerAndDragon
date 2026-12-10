@@ -1,0 +1,23 @@
+
+=== О4. Каталог отчёта не существует
+Ожидание (FR-DIAG-05): [ERROR][Probe] с причиной «нет каталога», серия не выполняется, код 3, файлы не созданы
+> -batchmode -nographics -logFile C:\Users\Huawei\AppData\Local\Temp\bd-faults-idxtjtbn\o4\game.log -decalProbe 200000 -probeRepeat 12 -probeOut C:\Users\Huawei\AppData\Local\Temp\bd-faults-idxtjtbn\o4\missing\series.csv -probeQuit
+[ERROR][Probe] decalProbe: отчёт не открыт -- нет каталога для отчёта: C:\Users\Huawei\AppData\Local\Temp\bd-faults-idxtjtbn\o4\missing; серия не выполняется
+[INFO][App] Завершение: код 3 (ошибка отчёта)
+код 3; каталог: []
+
+=== О5. Прежний отчёт только для чтения (публикация запрещена)
+Ожидание (FR-DIAG-05): серия выполняется, публикация отвергается: [ERROR][Probe] «не удалось опубликовать», код 3; прежний отчёт не изменён, временный файл удалён
+> -batchmode -nographics -logFile C:\Users\Huawei\AppData\Local\Temp\bd-faults-idxtjtbn\o5\game.log -decalProbe 200000 -probeRepeat 12 -probeOut C:\Users\Huawei\AppData\Local\Temp\bd-faults-idxtjtbn\o5\series.csv -probeQuit
+[ERROR][Probe] decalProbe: не удалось опубликовать C:\Users\Huawei\AppData\Local\Temp\bd-faults-idxtjtbn\o5\series.csv: Access to the path is denied.
+[INFO][App] Завершение: код 3 (ошибка публикации отчёта)
+код 3; каталог: ['game.log', 'series.csv']; прежний отчёт не изменён
+
+=== О6. Прерывание серии: предел времени 0,5 с при серии ≈ 15 с
+Ожидание (FR-DIAG-05): [WARN][Probe] «серия прервана», отчёт не опубликован, временный файл удалён, код 4
+> -batchmode -nographics -logFile C:\Users\Huawei\AppData\Local\Temp\bd-faults-idxtjtbn\o6\game.log -decalProbe 200000 -probeRepeat 12 -probeOut C:\Users\Huawei\AppData\Local\Temp\bd-faults-idxtjtbn\o6\series.csv -probeTimeLimit 0.5 -config C:\Users\Huawei\BeerAndDragon\tools\mdk0302\..\pz04\configs\decal-bounded-1000.json -probeQuit
+[WARN][Probe] decalProbe: серия прервана после 1 замеров (-probeTimeLimit 0,5 с), отчёт не опубликован (отчёт не завершён (ранний выход))
+[INFO][App] Завершение: код 4 (серия прервана по пределу времени)
+код 4; каталог: []
+
+Итог: О4 PASS, О5 PASS, О6 PASS; учебный каталог C:\Users\Huawei\AppData\Local\Temp\bd-faults-idxtjtbn

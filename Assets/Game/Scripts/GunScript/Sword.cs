@@ -105,6 +105,15 @@ public class Sword : MonoBehaviour
     public float SwingProgress => swinging ? Mathf.Clamp01(swingTimer / swingDuration) : 0f;
     public bool SwingMirrored => mirrored;
 
+    // Множитель урона владельца (стрик подката, PlayerStatusEffects); нет игрока -- 1
+    private PlayerStatusEffects ownerEffects;
+    private float OwnerDamageMultiplier()
+    {
+        if (ownerEffects == null)
+            ownerEffects = owner != null ? owner.GetComponentInParent<PlayerStatusEffects>() : GetComponentInParent<PlayerStatusEffects>();
+        return ownerEffects != null ? ownerEffects.DamageMultiplier : 1f;
+    }
+
     void Awake()
     {
         if (owner == null) owner = transform.root;
@@ -322,10 +331,11 @@ public class Sword : MonoBehaviour
             if (damageable != null && hitThisSwing.Add(damageable))
             {
                 hitEnemy = true;
+                float dmg = damage * currentMultiplier * OwnerDamageMultiplier();   // бонус стрика подката
                 if (damageable is Damageable target)
-                    target.TakeHit(damage * currentMultiplier, closest, forward * knockbackForce * currentMultiplier);
+                    target.TakeHit(dmg, closest, forward * knockbackForce * currentMultiplier);
                 else
-                    damageable.TakeDamage(damage * currentMultiplier);
+                    damageable.TakeDamage(dmg);
             }
 
             Rigidbody rb = col.attachedRigidbody;
@@ -380,6 +390,7 @@ public class Sword : MonoBehaviour
 
     void OnDrawGizmosSelected()
     {
+        if (DebugGizmos.Hidden) return;   // в окне Game во время игры не рисуем
         Transform o = aimOrigin != null ? aimOrigin : transform;
         Gizmos.color = new Color(1f, 0.3f, 0.2f, 0.4f);
         Gizmos.DrawWireSphere(o.position + o.forward * (attackRange * 0.5f), Mathf.Max(attackRadius, attackRange * 0.5f));

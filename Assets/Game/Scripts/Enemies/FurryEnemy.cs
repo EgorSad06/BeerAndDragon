@@ -32,6 +32,10 @@ public class FurryEnemy : MonoBehaviour
     public AudioClip nya;
     public AudioClip deathScream;
     [Range(0f, 1f)] public float volume = 1f;
+    [Tooltip("Надпись над головой при ударе")]
+    public string shout = "NYAA~";
+    public Color shoutColor = new Color(1f, 0.55f, 0.8f);
+    public Color shoutOutline = new Color(0.2f, 0f, 0.1f);
 
     private enum State { Chase, Windup, Dead }
 
@@ -124,8 +128,17 @@ public class FurryEnemy : MonoBehaviour
             }
             else if (dist <= detectRange && dist > attackRange * 0.75f)
             {
-                float side = Time.time < sideUntil ? sidestep : 0f;
-                move = FurryTactics.ChaseDirection(transform.position, player.position, side) * runSpeed;
+                // в лабиринте (MazeNav) -- по клеткам пути, а не напрямик сквозь стены
+                Vector3 target = player.position;
+                MazeNav nav = MazeNav.Current;
+                bool chase = true;
+                if (nav != null)
+                {
+                    target = nav.Waypoint(transform.position, player.position, out int cells);
+                    chase = cells <= nav.detectCells;
+                }
+                float side = Time.time < sideUntil && nav == null ? sidestep : 0f;
+                if (chase) move = FurryTactics.ChaseDirection(transform.position, target, side) * runSpeed;
             }
         }
 
@@ -332,8 +345,8 @@ public class FurryEnemy : MonoBehaviour
             bubble.horizontalOverflow = HorizontalWrapMode.Overflow;
             bubble.verticalOverflow = VerticalWrapMode.Overflow;
             bubble.raycastTarget = false;
-            bubble.text = "NYAA~";
-            bubble.GetComponent<Outline>().effectColor = new Color(0.2f, 0f, 0.1f);
+            bubble.text = shout;
+            bubble.GetComponent<Outline>().effectColor = shoutOutline;
             bubble.GetComponent<Outline>().effectDistance = new Vector2(4f, -4f);
             RectTransform tr = bubble.rectTransform;
             tr.anchorMin = Vector2.zero;
@@ -361,7 +374,7 @@ public class FurryEnemy : MonoBehaviour
         canvas.rotation = cam.transform.rotation;
         float pop = bubbleTime < 0.12f ? bubbleTime / 0.12f : 1f;
         canvas.localScale = Vector3.one * 0.0025f * (0.6f + 0.4f * pop);
-        bubble.color = new Color(1f, 0.55f, 0.8f, Mathf.Clamp01((0.9f - bubbleTime) / 0.3f));
+        bubble.color = new Color(shoutColor.r, shoutColor.g, shoutColor.b, Mathf.Clamp01((0.9f - bubbleTime) / 0.3f));
     }
 
     private static Vector3 Flat(Vector3 v)

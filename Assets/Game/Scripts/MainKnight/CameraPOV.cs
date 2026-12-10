@@ -26,6 +26,9 @@ public class CameraPOV : MonoBehaviour
     Vector2 recoilCurrent;
     Vector2 recoilTarget;
 
+    // Покачивание (CameraBob): кивок, поворот и крен в градусах поверх мыши и отдачи
+    public Vector3 Shake { get; set; }
+
     private void Start()
     {
         Cursor.lockState = CursorLockMode. Locked;
@@ -50,8 +53,8 @@ public class CameraPOV : MonoBehaviour
         recoilCurrent = Vector2.Lerp(recoilCurrent, recoilTarget, Time.deltaTime * recoilSnappiness);
         recoilTarget = Vector2.Lerp(recoilTarget, Vector2.zero, Time.deltaTime * recoilReturnSpeed);
 
-        float pitch = Mathf.Clamp(xRotation + recoilCurrent.x, -90f, 90f);
-        transform.rotation = Quaternion.Euler(pitch, yRotation + recoilCurrent.y, 0);
+        float pitch = Mathf.Clamp(xRotation + recoilCurrent.x + Shake.x, -90f, 90f);
+        transform.rotation = Quaternion.Euler(pitch, yRotation + recoilCurrent.y + Shake.y, Shake.z);
         orientation.rotation = Quaternion.Euler(0, yRotation, 0);
     }
 

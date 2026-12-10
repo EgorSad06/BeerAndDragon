@@ -1,10 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Подкат (Shift, само движение -- в KnightMovement): бьёт ногой всех, в кого въехал, и видно ногу.
+// Подкат (Shift, само движение и присед -- в KnightMovement): бьёт ногой всех, в кого въехал, и видно ногу.
 //  - урон и отброс (вперёд и вверх) каждому IDamageable перед ногами, каждому один раз за подкат;
-//  - от первого лица снизу выезжает правая нога рыцаря (кусок его же модели), камера опускается;
-//  - при попадании камеру дёргает.
+//  - от первого лица снизу выезжает правая нога рыцаря (кусок его же модели); камеру опускает CameraBob;
+//  - при попадании камеру дёргает;
+//  - о каждом, в кого попали, сообщает KickedTarget -- по нему считает стрик KickStreak;
+//  - толпа расступается: скелеты впереди отъезжают в стороны (SkeletonAI.Shove), а сквозь их капсулы в подкате
+//    проезжаем (столкновения отключены до конца подката) -- в толпе не застрять.
 // Добавляется сам из KnightMovement -- в сцене ничего настраивать не нужно.
 [RequireComponent(typeof(KnightMovement))]
 public class PlayerSlide : MonoBehaviour
@@ -18,9 +21,13 @@ public class PlayerSlide : MonoBehaviour
     public Vector2 hitKick = new Vector2(1.5f, 0f);
     public LayerMask hitMask = ~0;
 
+    [Header("Толпа расступается")]
+    // зона у самого тела: дальний край не дальше зоны удара ногой -- сначала удар (стрик), потом отлетает в сторону
+    public float partAhead = 0.3f;          // центр зоны впереди игрока
+    public float partRadius = 1.1f;         // скелеты в этом круге отъезжают с пути
+    public float partSpeed = 6f;            // м/с вбок
+
     [Header("Вид от первого лица")]
-    public float cameraDip = 0.5f;          // насколько опускается камера
-    public float dipSpeed = 12f;
     public Vector3 legPosition = new Vector3(0.4f, -0.3f, 0.1f);       // бедро относительно камеры (справа снизу)
     public Vector3 legEuler = new Vector3(-92f, -35f, 0f);              // нога вперёд к центру экрана, носок вверх
     public float legSlideIn = 0.1f;         // секунд на то, чтобы нога выехала снизу
@@ -29,15 +36,25 @@ public class PlayerSlide : MonoBehaviour
     private ThirdPersonCamera thirdPersonCamera;
     private SkaterController skater;
     private CameraPOV look;
-    private Vector3 cameraRest;
-    private float dip;
+    private PlayerStatusEffects status;
     private bool wasSliding;
     private float slideTime;
     private readonly HashSet<object> hitThisSlide = new HashSet<object>();
     private readonly Collider[] buffer = new Collider[32];
+    private readonly HashSet<SkeletonAI> passedThrough = new HashSet<SkeletonAI>();
+    private readonly List<Collider> ignoredColliders = new List<Collider>();
+    private readonly List<Collider> ownColliders = new List<Collider>();
 
     private GameObject leg;
     private Mesh legMesh;
+    private Vector3 footLocal;              // носок ноги в координатах leg
+
+    // Попали ногой: коллайдер цели и была ли она жива до удара
+    public event System.Action<Collider, bool> KickedTarget;
+
+    // Нога от первого лица в кадре и где её носок (оттуда идёт дым стрика)
+    public bool FootVisible => leg != null && leg.activeInHierarchy;
+    public Vector3 FootWorld => leg != null ? leg.transform.TransformPoint(footLocal) : transform.position;
 
     public bool IsSliding => movement != null && movement.state == KnightMovement.MovementState.sliding;
 
@@ -46,13 +63,15 @@ public class PlayerSlide : MonoBehaviour
         movement = GetComponent<KnightMovement>();
         thirdPersonCamera = GetComponent<ThirdPersonCamera>();
         skater = GetComponent<SkaterController>();
+        status = GetComponent<PlayerStatusEffects>();
     }
 
     void Start()
     {
         look = GetComponentInChildren<CameraPOV>();
         if (look == null) look = FindFirstObjectByType<CameraPOV>();
-        if (look != null) cameraRest = look.transform.localPosition;   // камера от 1-го лица -- ребёнок игрока
+        foreach (Collider c in GetComponentsInChildren<Collider>(true))
+            if (!c.isTrigger) ownColliders.Add(c);
         BuildLeg();
     }
 
@@ -69,11 +88,65 @@ public class PlayerSlide : MonoBehaviour
             hitThisSlide.Clear();
             slideTime = 0f;
         }
+        if (!sliding && wasSliding) RestoreCollisions();
         wasSliding = sliding;
         if (sliding) slideTime += Time.deltaTime;
 
-        if (sliding) Kick();
+        if (sliding)
+        {
+            Kick();
+            PartCrowd();
+        }
         UpdateView(sliding);
+    }
+
+    // ---------------- толпа ----------------
+
+    // Скелеты на пути отъезжают в сторону от линии подката (кто левее -- влево, правее -- вправо),
+    // а с их коллайдерами игрок до конца подката не сталкивается
+    private void PartCrowd()
+    {
+        Vector3 forward = movement.orientation != null ? movement.orientation.forward : transform.forward;
+        forward.y = 0f;
+        if (forward.sqrMagnitude < 0.0001f) return;
+        forward.Normalize();
+        Vector3 right = Vector3.Cross(Vector3.up, forward);
+
+        int n = Physics.OverlapSphereNonAlloc(transform.position + forward * partAhead, partRadius, buffer, ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++)
+        {
+            SkeletonAI ai = buffer[i].GetComponentInParent<SkeletonAI>();
+            if (ai == null || !ai.enabled) continue;   // мёртвые выключают ИИ
+
+            Vector3 to = ai.transform.position - transform.position;
+            float side = Vector3.Dot(to, right);
+            float sign = Mathf.Abs(side) < 0.05f ? (Random.value < 0.5f ? -1f : 1f) : Mathf.Sign(side);
+            float centered = 1f - Mathf.Clamp01(Mathf.Abs(side) / partRadius);   // чем ближе к линии -- тем резче отскок
+            ai.Shove((right * sign * (0.6f + 0.6f * centered) + forward * 0.3f) * partSpeed);
+
+            if (passedThrough.Add(ai))
+            {
+                foreach (Collider c in ai.GetComponentsInChildren<Collider>())
+                {
+                    if (c.isTrigger) continue;
+                    foreach (Collider own in ownColliders)
+                        if (own != null) Physics.IgnoreCollision(own, c, true);
+                    ignoredColliders.Add(c);
+                }
+            }
+        }
+    }
+
+    private void RestoreCollisions()
+    {
+        foreach (Collider c in ignoredColliders)
+        {
+            if (c == null) continue;
+            foreach (Collider own in ownColliders)
+                if (own != null) Physics.IgnoreCollision(own, c, false);
+        }
+        ignoredColliders.Clear();
+        passedThrough.Clear();
     }
 
     // ---------------- удар ----------------
@@ -97,8 +170,11 @@ public class PlayerSlide : MonoBehaviour
             if (target != null && hitThisSlide.Add(target))
             {
                 hitEnemy = true;
-                if (target is Damageable d) d.TakeHit(damage, point, push);
-                else target.TakeDamage(damage);
+                bool wasAlive = !(target is Damageable dead && dead.IsDead);
+                float dmg = damage * (status != null ? status.DamageMultiplier : 1f);   // бонус стрика
+                if (target is Damageable d) d.TakeHit(dmg, point, push);
+                else target.TakeDamage(dmg);
+                KickedTarget?.Invoke(col, wasAlive);
             }
             Rigidbody rb = col.attachedRigidbody;
             if (rb != null && !rb.isKinematic && rb.transform != transform && hitThisSlide.Add(rb))
@@ -109,6 +185,7 @@ public class PlayerSlide : MonoBehaviour
 
     void OnDrawGizmosSelected()
     {
+        if (DebugGizmos.Hidden) return;   // в окне Game во время игры не рисуем
         KnightMovement m = movement != null ? movement : GetComponent<KnightMovement>();
         if (m == null) return;
         Vector3 forward = m.orientation != null ? m.orientation.forward : transform.forward;
@@ -122,11 +199,7 @@ public class PlayerSlide : MonoBehaviour
 
     private void UpdateView(bool sliding)
     {
-        dip = Mathf.MoveTowards(dip, sliding ? 1f : 0f, Time.deltaTime * dipSpeed * 0.5f);
-        float eased = dip * dip * (3f - 2f * dip);
-        // от 3-го лица и на скейте камерой рулят ThirdPersonCamera / SkaterController
-        if (look != null && FirstPerson) look.transform.localPosition = cameraRest + Vector3.down * (cameraDip * eased);
-
+        // нога -- ребёнок камеры, вместе с ней опускается в присед (CameraBob)
         if (leg == null) return;
         bool show = sliding && FirstPerson;
         if (leg.activeSelf != show) leg.SetActive(show);
@@ -201,6 +274,8 @@ public class PlayerSlide : MonoBehaviour
         legMesh.SetUVs(0, nu);
         legMesh.SetTriangles(tris, 0);
         legMesh.RecalculateBounds();
+        Bounds lb = legMesh.bounds;               // нога висит по -Y, носок -- в +Z
+        footLocal = new Vector3(lb.center.x, lb.min.y + 0.04f, Mathf.Lerp(lb.center.z, lb.max.z, 0.6f));
 
         leg = new GameObject("FirstPersonLeg");
         leg.transform.SetParent(look.transform, false);

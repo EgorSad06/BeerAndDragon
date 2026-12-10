@@ -55,7 +55,7 @@ new Variant
 - `Hit`, `Fidget`, `Deaths` — клипы реакций и смертей;
 - `Shield = true` — если у врага есть щит (тогда `SkeletonCreepBuilder` соберёт раскраски и выровняет щит в руке).
 
-Затем: **Tools → BeerAndDragon → Build Skeleton Enemies**. Соберутся `<Model>.controller` и `<Prefab>.prefab`.
+Затем: **Tools → BeerAndDragon → Build Skeleton Enemies**. Соберутся `<Model>.controller` (рядом с моделью) и `<Prefab>.prefab` в `Assets/Game/Prefabs/Enemies/`.
 Проверить в сцене: **Tools → BeerAndDragon → Spawn Skeletons Near Player**.
 
 ## 4. Новая роль в `SkeletonAI`

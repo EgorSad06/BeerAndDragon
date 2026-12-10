@@ -1,0 +1,7 @@
+Первая версия ChunkJob (чтение NativeArray во внутреннем цикле), предварительный замер, 2 повтора без прогрева, S=200000:
+cpuProbe #0: rep=0 variant=seq p=0 parts=1 shots=200000 timeMs=606.7324 checksum=19480970
+cpuProbe #1: rep=1 variant=seq p=0 parts=1 shots=200000 timeMs=607.0053 checksum=19480970
+cpuProbe #0: rep=0 variant=jobs p=4 parts=4 shots=200000 timeMs=471.793 checksum=19480970
+cpuProbe #1: rep=1 variant=jobs p=4 parts=4 shots=200000 timeMs=412.9511 checksum=19480970
+cpuProbe #0: rep=0 variant=jobs p=12 parts=12 shots=200000 timeMs=229.007 checksum=19480970
+cpuProbe #1: rep=1 variant=jobs p=12 parts=12 shots=200000 timeMs=194.1696 checksum=19480970

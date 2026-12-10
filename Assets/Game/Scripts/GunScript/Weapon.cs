@@ -136,7 +136,7 @@ public class Weapon : MonoBehaviour
     public bool flipDecalNormal = false;
     public float decalOffset = 0.01f;
     public float decalLifetime = 20f;       // 0 = никогда не удалять по времени
-    public int maxDecals = 60;
+    public int maxDecals = 60;              // с CR-001 не используется: лимит -- параметр конфигурации decalLimit (GameConfig)
     public LayerMask decalIgnoreLayers;
     private BulletHoles bulletHoles;          // потребитель пула; реализацию пула выбирает SetupBulletHoles
 
@@ -202,7 +202,8 @@ public class Weapon : MonoBehaviour
     // только IObjectPool<GameObject>. Декали создаются заранее (Prewarm), чтобы в бою не было Instantiate.
     private void SetupBulletHoles()
     {
-        if (bulletHolePrefab == null || maxDecals <= 0) return;
+        int limit = GameConfig.DecalLimit;   // CR-001: лимит из файла конфигурации, 1..1000, по умолчанию 60
+        if (bulletHolePrefab == null || limit <= 0) return;
 
         Transform root = new GameObject("[BulletHoles] " + name).transform;
         IObjectPool<GameObject> pool = ObjectPoolFactory.Create(GameConfig.DecalPoolKind,
@@ -212,13 +213,13 @@ public class Weapon : MonoBehaviour
                 go.SetActive(false);
                 return go;
             },
-            maxDecals, PoolOverflow.ReuseOldest,
+            limit, PoolOverflow.ReuseOldest,
             onGet: go => go.SetActive(true),
             onRelease: go => go.SetActive(false));
-        GameLog.Verbose("Weapon", $"{name}: заготовка {maxDecals} декалей");
-        pool.Prewarm(maxDecals);
+        GameLog.Verbose("Weapon", $"{name}: заготовка {limit} декалей");
+        pool.Prewarm(limit);
         bulletHoles = new BulletHoles(pool, decalOffset, decalLifetime, flipDecalNormal);
-        GameLog.Verbose("Weapon", $"{name}: пул декалей {pool.GetType().Name}, лимит {maxDecals}");
+        GameLog.Verbose("Weapon", $"{name}: пул декалей {pool.GetType().Name}, лимит {limit}");
     }
 
     // Переключение оружия выключает объект -- прерываем перезарядку/передёргивание,
@@ -377,6 +378,14 @@ public class Weapon : MonoBehaviour
         return Mathf.Lerp(1f, minMultiplier, Mathf.InverseLerp(start, end, distance));
     }
 
+    // Множитель урона владельца (стрик подката, PlayerStatusEffects); нет игрока выше по иерархии -- 1
+    private PlayerStatusEffects ownerEffects;
+    private float OwnerDamageMultiplier()
+    {
+        if (ownerEffects == null) ownerEffects = GetComponentInParent<PlayerStatusEffects>();
+        return ownerEffects != null ? ownerEffects.DamageMultiplier : 1f;
+    }
+
     private void FireSinglePellet(Vector3 origin, Vector3 dir)
     {
         Vector3 endPoint = origin + dir * range;
@@ -386,12 +395,13 @@ public class Weapon : MonoBehaviour
             endPoint = hit.point;
 
             float mult = FalloffMultiplier(hit.distance, falloffStart, falloffEnd, minDamageMultiplier);
+            float dmg = damage * mult * OwnerDamageMultiplier();   // бонус стрика подката
 
             IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
             if (damageable is Damageable target)
-                target.TakeHit(damage * mult, hit.point, dir * hitForce * mult);
+                target.TakeHit(dmg, hit.point, dir * hitForce * mult);
             else if (damageable != null)
-                damageable.TakeDamage(damage * mult);
+                damageable.TakeDamage(dmg);
 
             if (hit.rigidbody != null && !hit.rigidbody.isKinematic)
                 hit.rigidbody.AddForceAtPosition(dir * hitForce * mult, hit.point, ForceMode.Impulse);
@@ -417,6 +427,7 @@ public class Weapon : MonoBehaviour
         {
             RaycastHit h = hitBuffer[i];
             if (owner != null && h.transform.IsChildOf(owner)) continue;
+            if (InvisibleWall.Is(h.collider)) continue;   // невидимые стены пули не останавливают
             if (h.distance < bestDist)
             {
                 bestDist = h.distance;

@@ -35,12 +35,14 @@ public static class GameLog
         startupRealtime = Time.realtimeSinceStartup;
 
         OpenFile();
+        LogSinkClient.ConnectIfRequested(args);   // -logSink: дубль журнала в отдельный процесс (МДК.01.04 ПЗ-3)
         Application.logMessageReceivedThreaded += OnUnityLog;
         AppDomain.CurrentDomain.UnhandledException += (s, e) =>
             Error("Crash", "Необработанное исключение: " + e.ExceptionObject);
         Application.quitting += () =>
         {
             Info("App", $"Выход. Время работы {Time.realtimeSinceStartup:0.0} с");
+            LogSinkClient.Close();
             CloseFile();
         };
 
@@ -117,6 +119,8 @@ public static class GameLog
 
     private static void OnUnityLog(string condition, string stackTrace, LogType type)
     {
+        if (type != LogType.Warning || !condition.StartsWith("[WARN][LogSink]", StringComparison.Ordinal))
+            LogSinkClient.Forward($"{type}: {condition}");
         lock (fileLock)
         {
             if (writer == null) return;

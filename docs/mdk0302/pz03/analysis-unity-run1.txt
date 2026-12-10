@@ -1,0 +1,31 @@
+> dotnet build tools\mdk0302\analysis\ZoneAnalysisUnity.csproj -nologo -t:Rebuild -clp:NoSummary -p:ScriptAssemblies=C:\Users\Huawei\bd-clickcheck\Library\ScriptAssemblies
+.NET SDK 10.0.300 (анализаторы Microsoft.CodeAnalysis.NetAnalyzers из SDK), AnalysisLevel=latest-all, правила: tools/mdk0302/analysis/zone.globalconfig; версия 8f442a2 +изменения
+WARNING CA1062  Assets/Game/Scripts/GunScript/BulletHoles.cs:41  В видимом извне методе "BulletHoles.BulletHoles(IObjectPool<GameObject> pool, float offset, float lifetime, bool flipNormal)" перед использованием пар
+WARNING CA1805  Assets/Game/Scripts/GunScript/Damageable.cs:9  Элемент "destroyDelay" явно инициализирован со значением по умолчанию.
+WARNING CA1003  Assets/Game/Scripts/GunScript/Damageable.cs:27  Измените событие "Damaged", чтобы заменить тип "System.Action<float>" универсальным EventHandler, например EventHandler<T>, где T — это допустимый Eve
+WARNING CA1003  Assets/Game/Scripts/GunScript/Damageable.cs:30  Измените событие "Died", чтобы заменить тип "System.Action" универсальным EventHandler, например EventHandler<T>, где T — это допустимый EventArgs.
+WARNING CA1062  Assets/Game/Scripts/GunScript/ShotTable.cs:74  В видимом извне методе "void ShotTable.Accumulate(int from, int to, float coneRad, float radius, float[] distances, long[] hits)" перед использованием
+WARNING CA1062  Assets/Game/Scripts/GunScript/ShotTable.cs:81  В видимом извне методе "void ShotTable.Accumulate(int from, int to, float coneRad, float radius, float[] distances, long[] hits)" перед использованием
+WARNING CA1062  Assets/Game/Scripts/GunScript/ShotTable.cs:89  В видимом извне методе "long[] ShotTable.Sequential(int shots, float coneDeg, float radius, float[] distances)" перед использованием параметра "distan
+WARNING CA1062  Assets/Game/Scripts/GunScript/ShotTable.cs:101  В видимом извне методе "long ShotTable.Checksum(long[] hits)" перед использованием параметра "hits" нужно убедиться, что его значение отличается от NU
+WARNING CA1062  Assets/Game/Scripts/GunScript/ShotTable.cs:130  В видимом извне методе "Summary ShotTableRace.Run(Variant variant, int shots, int threads, float coneDeg, float radius, float[] distances, int windowS
+WARNING CA1062  Assets/Game/Scripts/GunScript/ShotTableJobs.cs:51  В видимом извне методе "long[] ShotTableJobs.Parallel(int shots, float coneDeg, float radius, float[] distances, int threads, int parts = 0)" перед ис
+WARNING CA1062  Assets/Game/Scripts/GunScript/SwordTrail.cs:42  В видимом извне методе "SwordTrail SwordTrail.Attach(Transform swordRoot, Transform pivot)" перед использованием параметра "pivot" нужно убедиться, чт
+WARNING CA1708  Assets/Game/Scripts/GunScript/Weapon.cs:29  Имена "Members" и "Weapon.FireMode, Weapon.fireMode" должны отличаться не только регистром.
+WARNING CA1708  Assets/Game/Scripts/GunScript/Weapon.cs:29  Имена "Members" и "Weapon.SelfKnockback(UnityEngine.Vector3), Weapon.selfKnockback" должны отличаться не только регистром.
+WARNING CA1708  Assets/Game/Scripts/GunScript/Weapon.cs:29  Имена "Members" и "Weapon.MagazineSize, Weapon.magazineSize" должны отличаться не только регистром.
+WARNING CA1708  Assets/Game/Scripts/GunScript/Weapon.cs:29  Имена "Members" и "Weapon.ReserveAmmo, Weapon.reserveAmmo" должны отличаться не только регистром.
+WARNING CA1708  Assets/Game/Scripts/GunScript/Weapon.cs:29  Имена "Members" и "Weapon.MaxReserveAmmo, Weapon.maxReserveAmmo" должны отличаться не только регистром.
+WARNING CA1708  Assets/Game/Scripts/GunScript/Weapon.cs:29  Имена "Members" и "Weapon.InfiniteReserve, Weapon.infiniteReserve" должны отличаться не только регистром.
+WARNING CA1805  Assets/Game/Scripts/GunScript/Weapon.cs:38  Элемент "autoCycleAfterFire" явно инициализирован со значением по умолчанию.
+WARNING CA1805  Assets/Game/Scripts/GunScript/Weapon.cs:83  Элемент "selfKnockback" явно инициализирован со значением по умолчанию.
+WARNING CA1805  Assets/Game/Scripts/GunScript/Weapon.cs:96  Элемент "infiniteReserve" явно инициализирован со значением по умолчанию.
+WARNING CA1805  Assets/Game/Scripts/GunScript/Weapon.cs:98  Элемент "reloadOneByOne" явно инициализирован со значением по умолчанию.
+WARNING CA1805  Assets/Game/Scripts/GunScript/Weapon.cs:136  Элемент "flipDecalNormal" явно инициализирован со значением по умолчанию.
+WARNING CA5394  Assets/Game/Scripts/GunScript/Weapon.cs:366  Random является небезопасным генератором случайных чисел. Если случайные числа требуются для обеспечения безопасности, используйте криптографически бе
+WARNING CA5394  Assets/Game/Scripts/GunScript/WeaponSounds.cs:25  Random является небезопасным генератором случайных чисел. Если случайные числа требуются для обеспечения безопасности, используйте криптографически бе
+WARNING CA1062  Assets/Game/Scripts/GunScript/WeaponSounds.cs:76  В видимом извне методе "AudioClip WeaponSounds.ToClip(string name, float[] data, int sampleRate = 44100)" перед использованием параметра "data" нужно 
+WARNING CA5394  Assets/Game/Scripts/GunScript/WeaponSounds.cs:88  Random является небезопасным генератором случайных чисел. Если случайные числа требуются для обеспечения безопасности, используйте криптографически бе
+WARNING CA5394  Assets/Game/Scripts/GunScript/WeaponSounds.cs:102  Random является небезопасным генератором случайных чисел. Если случайные числа требуются для обеспечения безопасности, используйте криптографически бе
+Итог: находок 27 (блокирующих 0, предупреждений 27); по правилам: CA1062 9, CA1805 6, CA1708 6, CA5394 4, CA1003 2
+код 0

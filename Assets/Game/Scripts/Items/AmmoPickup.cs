@@ -24,6 +24,7 @@ public class AmmoPickup : MonoBehaviour
         foreach (Collider c in GetComponents<Collider>()) c.isTrigger = true;
         if (visual != null) visualBase = visual.localPosition;
         phase = Random.value * 10f;
+        PickupGlow.Attach(gameObject, visual);   // светлая обводка и лучи -- видно издалека
     }
 
     void Update()

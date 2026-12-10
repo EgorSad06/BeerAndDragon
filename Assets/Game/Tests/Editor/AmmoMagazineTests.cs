@@ -250,6 +250,8 @@ namespace BeerAndDragon.Tests
         [TestCase(2, 16, -1, 0.9f, "maxReserve",   TestName = "T33_Ctor_NegativeMaxReserve_Error")]
         [TestCase(2, 16, 40, -0.1f, "reloadTime",  TestName = "T34_Ctor_NegativeReloadTime_Error")]
         [TestCase(2, 16, 40, float.NaN, "reloadTime", TestName = "T35_Ctor_NaNReloadTime_Error")]
+        // DEF-1 (МДК.03.02 ПЗ-4): +∞ принималось -- перезарядка не завершалась никогда, оружие блокировалось навсегда
+        [TestCase(2, 16, 40, float.PositiveInfinity, "reloadTime", TestName = "T40_Ctor_InfiniteReloadTime_Error")]
         public void Ctor_InvalidSettings_Throws(int size, int reserve, int maxReserve, float reload, string param)
         {
             var e = Assert.Throws<ArgumentOutOfRangeException>(() => new AmmoMagazine(size, reserve, maxReserve, reload));

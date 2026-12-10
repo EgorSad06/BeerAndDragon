@@ -16,11 +16,14 @@ public class PlayerPortrait : MonoBehaviour
     private const string Res = "UI/Portrait/";
 
     // Окно в картинке рамки (пиксели, от левого нижнего угла) и масштаб рамки на экране (канвас 1920x1080)
-    private static readonly Rect WindowPx = new Rect(49f, 48f, 399f, 411f);
-    private const float FrameScale = 0.7f;
+    // (у уровня с темой -- своя рамка: LevelUiTheme.portraitFrame / portraitWindowPx / portraitScale)
+    private static readonly Rect DefaultWindowPx = new Rect(49f, 48f, 399f, 411f);
+    private const float DefaultFrameScale = 0.7f;
     private const int RtWidth = 140, RtHeight = 144;
 
     public float RightEdge { get; private set; }
+    public float TopEdge { get; private set; }
+    public float CenterX { get; private set; }
 
     private PlayerHealth health;
     private int level = -1;
@@ -45,10 +48,18 @@ public class PlayerPortrait : MonoBehaviour
     private Vector3 bodyRestPos;
     private readonly List<Object> owned = new List<Object>();
 
-    public static PlayerPortrait Create(RectTransform canvas, PlayerHealth health)
+    public static PlayerPortrait Create(RectTransform canvas, PlayerHealth health, LevelUiTheme theme = null)
     {
-        Sprite frameSprite = Resources.Load<Sprite>(Res + "PortraitFrame");
-        Vector2 frameSize = frameSprite != null ? frameSprite.rect.size * FrameScale : new Vector2(390f, 395f);
+        Sprite frameSprite = theme != null ? theme.Load(theme.portraitFrame) : null;
+        Rect windowPx = DefaultWindowPx;
+        float scale = DefaultFrameScale;
+        if (frameSprite != null)
+        {
+            windowPx = theme.portraitWindowPx;
+            scale = theme.portraitScale;
+        }
+        else frameSprite = Resources.Load<Sprite>(Res + "PortraitFrame");
+        Vector2 frameSize = frameSprite != null ? frameSprite.rect.size * scale : new Vector2(390f, 395f);
 
         RectTransform root = NewRect("Portrait", canvas);
         root.anchorMin = root.anchorMax = root.pivot = Vector2.zero;
@@ -58,7 +69,9 @@ public class PlayerPortrait : MonoBehaviour
         PlayerPortrait p = root.gameObject.AddComponent<PlayerPortrait>();
         p.health = health;
         p.RightEdge = root.anchoredPosition.x + frameSize.x;
-        p.BuildUI(root, frameSprite);
+        p.TopEdge = root.anchoredPosition.y + frameSize.y;
+        p.CenterX = root.anchoredPosition.x + frameSize.x * 0.5f;
+        p.BuildUI(root, frameSprite, windowPx, scale);
         p.BuildRig();
         if (health != null) health.Damaged += p.OnDamaged;
         return p;
@@ -74,12 +87,12 @@ public class PlayerPortrait : MonoBehaviour
 
     // ---------------- UI ----------------
 
-    private void BuildUI(RectTransform root, Sprite frameSprite)
+    private void BuildUI(RectTransform root, Sprite frameSprite, Rect windowPx, float scale)
     {
         RectTransform window = NewRect("Window", root);
         window.anchorMin = window.anchorMax = window.pivot = Vector2.zero;
-        window.anchoredPosition = WindowPx.position * FrameScale;
-        window.sizeDelta = WindowPx.size * FrameScale;
+        window.anchoredPosition = windowPx.position * scale;
+        window.sizeDelta = windowPx.size * scale;
         window.gameObject.AddComponent<RectMask2D>();
 
         Image back = NewImage("Back", window, new Color(0.05f, 0.04f, 0.04f));

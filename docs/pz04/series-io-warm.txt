@@ -1,0 +1,48 @@
+Серия io-warm: 7 вариантов x 5 кругов, прогрев 2, начало 2026-11-29 20:42
+Исполняемый файл: C:\Users\Huawei\bd-build\release\BeerAndDragon.exe
+  круг 1 warm-k1        timeMs=    39.432  checksum=33329606
+  круг 1 warm-k2        timeMs=    22.678  checksum=33329606
+  круг 1 warm-k4        timeMs=    18.123  checksum=33329606
+  круг 1 warm-k8        timeMs=    16.607  checksum=33329606
+  круг 1 warm-k16       timeMs=    20.706  checksum=33329606
+  круг 1 warm-k32       timeMs=    24.838  checksum=33329606
+  круг 1 warm-k64       timeMs=    32.642  checksum=33329606
+  круг 2 warm-k1        timeMs=    33.651  checksum=33329606
+  круг 2 warm-k2        timeMs=    23.546  checksum=33329606
+  круг 2 warm-k4        timeMs=    18.766  checksum=33329606
+  круг 2 warm-k8        timeMs=    16.981  checksum=33329606
+  круг 2 warm-k16       timeMs=    21.813  checksum=33329606
+  круг 2 warm-k32       timeMs=    25.881  checksum=33329606
+  круг 2 warm-k64       timeMs=    41.523  checksum=33329606
+  круг 3 warm-k1        timeMs=    53.416  checksum=33329606
+  круг 3 warm-k2        timeMs=    23.693  checksum=33329606
+  круг 3 warm-k4        timeMs=    17.535  checksum=33329606
+  круг 3 warm-k8        timeMs=    16.543  checksum=33329606
+  круг 3 warm-k16       timeMs=    23.212  checksum=33329606
+  круг 3 warm-k32       timeMs=    25.980  checksum=33329606
+  круг 3 warm-k64       timeMs=    33.891  checksum=33329606
+  круг 4 warm-k1        timeMs=    36.526  checksum=33329606
+  круг 4 warm-k2        timeMs=    21.934  checksum=33329606
+  круг 4 warm-k4        timeMs=    16.137  checksum=33329606
+  круг 4 warm-k8        timeMs=    15.095  checksum=33329606
+  круг 4 warm-k16       timeMs=    18.781  checksum=33329606
+  круг 4 warm-k32       timeMs=    26.121  checksum=33329606
+  круг 4 warm-k64       timeMs=    31.602  checksum=33329606
+  круг 5 warm-k1        timeMs=    38.112  checksum=33329606
+  круг 5 warm-k2        timeMs=    22.967  checksum=33329606
+  круг 5 warm-k4        timeMs=    18.519  checksum=33329606
+  круг 5 warm-k8        timeMs=    15.448  checksum=33329606
+  круг 5 warm-k16       timeMs=    19.780  checksum=33329606
+  круг 5 warm-k32       timeMs=    25.690  checksum=33329606
+  круг 5 warm-k64       timeMs=    33.859  checksum=33329606
+
+вариант               мин    медиана       макс  размах
+warm-k1            33.651     38.112     53.416   51.9%    419.8 МиБ/с
+warm-k2            21.934     22.967     23.693    7.7%    696.6 МиБ/с
+warm-k4            16.137     18.123     18.766   14.5%    882.9 МиБ/с
+warm-k8            15.095     16.543     16.981   11.4%    967.2 МиБ/с
+warm-k16           18.781     20.706     23.212   21.4%    772.7 МиБ/с
+warm-k32           24.838     25.881     26.121    5.0%    618.2 МиБ/с
+warm-k64           31.602     33.859     41.523   29.3%    472.6 МиБ/с
+
+Исходные значения: C:\Users\Huawei\BeerAndDragon\docs\pz04\data\io-warm\raw.csv; обработка: C:\Users\Huawei\BeerAndDragon\docs\pz04\data\io-warm\summary.csv

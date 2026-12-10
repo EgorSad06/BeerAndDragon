@@ -1,0 +1,15 @@
+> python tools/pz03/log_sink.py --port 5056 --close-after 5
+[sink] pid=17328 слушает 127.0.0.1:5056, recv по 65536 байт
+[sink] соединение от 127.0.0.1:51204
+[sink] кадр 1 (139 Б): Log: [INFO][App] Старт BeerAndDragon 0.1.0+d59cf45-dirty (Release) | Unity 6000.3.0f1 | WindowsPlayer | Windows 11  (10.0.26300) 64bit
+[sink] кадр 2 (101 Б): Log: [INFO][App] CPU 12th Gen Intel(R) Core(TM) i5-12450H x12, RAM 16108 МБ, GPU Null Device (Null)
+[sink] кадр 3 (248 Б): Log: [INFO][App] Аргументы: C:\Users\Huawei\bd-build\release\BeerAndDragon.exe -batchmode -nographics -logFile C:\Users\Huawei\bd-runs\observe-close\g
+[sink] кадр 4 (122 Б): Log: [INFO][App] Журнал: C:/Users/Huawei/AppData/LocalLow/DefaultCompany/BeerAndDragon\logs\game_20261129_230129.log
+[sink] кадр 5 (192 Б): Log: [INFO][Config] Конфигурация C:/Users/Huawei/bd-build/release/BeerAndDragon_Data/StreamingAssets\game-config.json: targetFps=60, logLevel=info, de
+[sink] закрываю соединение после 5 кадров (--close-after)
+[sink] принято кадров 5, вызовов recv 10, 0.0 с, код 10
+> BeerAndDragon.exe -batchmode -nographics -decalProbe 1000 -probeRepeat 10 -probeDelay 1 -logSink 127.0.0.1:5056 -probeQuit
+[INFO][LogSink] журнал дублируется в 127.0.0.1:5056 (локальный порт 51204)
+[WARN][LogSink] передача журнала выключена после 6 кадров: ConnectionAborted
+[INFO][App] Завершение: код 0 (серия decalProbe завершена)
+код завершения игры: 0

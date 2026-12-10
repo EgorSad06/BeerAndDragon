@@ -1,5 +1,20 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-5608951069231420504
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23a07a3d1c494655b8482975128ab8c0, type: 3}
+  m_Name: Nausea
+  m_EditorClassIdentifier: Assembly-CSharp::NauseaFeature
+  m_Active: 1
+  shader: {fileID: 4800000, guid: 86bfa547ca35468693fecaf1f3f1c8b3, type: 3}
+  passEvent: 600
 --- !u!114 &-2411510019200856910
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -40,9 +55,10 @@ MonoBehaviour:
     probeSamplingDebugTexture: {fileID: 0}
     probeVolumeBlendStatesCS: {fileID: 0}
   m_RendererFeatures:
+  - {fileID: -5608951069231420504}
   - {fileID: 4701806161863643456}
   - {fileID: -2411510019200856910}
-  m_RendererFeatureMap: 4011a000cb2b4041b2cc3c0d6a9888de
+  m_RendererFeatureMap: a8ebe953b80029b24011a000cb2b4041b2cc3c0d6a9888de
   m_UseNativeRenderPass: 1
   xrSystemData: {fileID: 0}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}

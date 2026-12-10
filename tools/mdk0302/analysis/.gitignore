@@ -1,0 +1,6 @@
+bin/
+obj/
+obj-unity/
+# корневой .gitignore исключает *.csproj (их генерирует Unity) -- проекты анализа нужны конвейеру
+!ZoneAnalysis.csproj
+!ZoneAnalysisUnity.csproj

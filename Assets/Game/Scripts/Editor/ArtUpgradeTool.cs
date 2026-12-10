@@ -99,7 +99,7 @@ public static class ArtUpgradeTool
         return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 
-    static Texture2D LoadReadable(string path)
+    internal static Texture2D LoadReadable(string path)
     {
         Texture2D t = new Texture2D(2, 2, TextureFormat.RGBA32, false);
         t.LoadImage(File.ReadAllBytes(path));
@@ -192,7 +192,7 @@ public static class ArtUpgradeTool
     }
 
     // Длинная ось банки -> +Y
-    static Matrix4x4 UprightMatrix(Mesh mesh)
+    internal static Matrix4x4 UprightMatrix(Mesh mesh)
     {
         Vector3 s = mesh.bounds.size;
         Quaternion r = Quaternion.identity;
@@ -409,7 +409,7 @@ public static class ArtUpgradeTool
 
     // ================= Общее =================
 
-    static GameObject MeshChild(string name, Transform parent, Mesh mesh, Material mat, Matrix4x4 local)
+    internal static GameObject MeshChild(string name, Transform parent, Mesh mesh, Material mat, Matrix4x4 local)
     {
         GameObject go = new GameObject(name);
         go.transform.SetParent(parent, false);
@@ -422,10 +422,10 @@ public static class ArtUpgradeTool
         return go;
     }
 
-    static Bounds TransformedBounds(Mesh mesh, Matrix4x4 m) =>
+    internal static Bounds TransformedBounds(Mesh mesh, Matrix4x4 m) =>
         G.BoundsOf(mesh.vertices.Select(v => m.MultiplyPoint3x4(v)).ToList());
 
-    static void SetIcon(string itemPath, Sprite icon)
+    internal static void SetIcon(string itemPath, Sprite icon)
     {
         ItemDefinition item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(itemPath);
         if (item == null || icon == null) return;
@@ -433,7 +433,7 @@ public static class ArtUpgradeTool
         EditorUtility.SetDirty(item);
     }
 
-    static Sprite SaveIcon(Texture2D tex, string name)
+    internal static Sprite SaveIcon(Texture2D tex, string name)
     {
         string path = G.IconsDir + "/" + name + ".png";
         G.SavePng(tex, path, true, true);
@@ -442,7 +442,7 @@ public static class ArtUpgradeTool
 
     // Маленький программный растеризатор: ортографическая проекция вдоль -Z, текстура по UV,
     // z-буфер, простая подсветка и чёрный контур. Нужен, чтобы иконка точно совпадала с моделью.
-    static Texture2D RenderIcon(Mesh mesh, Matrix4x4 view, Texture2D tex, int size, bool shade)
+    internal static Texture2D RenderIcon(Mesh mesh, Matrix4x4 view, Texture2D tex, int size, bool shade)
     {
         Vector3[] v = mesh.vertices.Select(p => view.MultiplyPoint3x4(p)).ToArray();
         Vector2[] uv = mesh.uv;

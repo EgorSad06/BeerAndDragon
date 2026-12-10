@@ -5,8 +5,8 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "BeerAndDragon/Item", fileName = "Item")]
 public class ItemDefinition : ScriptableObject
 {
-    public enum ItemKind { Weapon, Consumable }
-    public enum ConsumableEffect { Heal, SpeedBoost }
+    public enum ItemKind { Weapon, Consumable, Quest }    // Quest -- сюжетный предмет (грамота): лежит в инвентаре, не используется
+    public enum ConsumableEffect { Heal, SpeedBoost, DamageBoost }   // DamageBoost -- виски: урон выше, камеру шатает
     public enum UseStyle { Instant, Smoke, Drink }
 
     public string displayName = "Item";
@@ -20,8 +20,8 @@ public class ItemDefinition : ScriptableObject
 
     [Header("Consumable")]
     public ConsumableEffect effect = ConsumableEffect.Heal;
-    public float amount = 25f;              // Heal: сколько HP; SpeedBoost: множитель скорости
-    public float duration = 0f;             // Heal: за сколько секунд (0 = сразу); SpeedBoost: длительность
+    public float amount = 25f;              // Heal: сколько HP; SpeedBoost / DamageBoost: множитель скорости / урона
+    public float duration = 0f;             // Heal: за сколько секунд (0 = сразу); SpeedBoost / DamageBoost: длительность
     public AudioClip useSound;
 
     [Header("Use animation")]

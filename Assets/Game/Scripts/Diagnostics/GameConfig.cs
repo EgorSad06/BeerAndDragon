@@ -11,6 +11,7 @@ using UnityEngine;
 //   targetFps -- целое 15..300: ограничение частоты кадров (видно в smoke-отчёте по avgFps)
 //   logLevel  -- "info" | "verbose": verbose включает подробный журнал, как аргумент -diag
 //   decalPool -- "bounded" | "linked": реализация пула дырок от пуль (ПЗ-2, точка сборки в Weapon)
+//   decalLimit -- целое 1..1000: лимит дырок от пуль (CR-001, FR-WPN-05), по умолчанию 60
 //
 // Неверное значение, неизвестный ключ, битый JSON, отсутствующий файл, заданный через -config, --
 // понятная ошибка в журнале [ERROR][Config] и выход с кодом 2 (ExitCodeConfigError).
@@ -19,6 +20,7 @@ public static class GameConfig
 {
     public const int ExitCodeConfigError = 2;
     public const int MinFps = 15, MaxFps = 300;
+    public const int MinDecals = 1, MaxDecals = 1000, DefaultDecals = 60;
     public const string FileName = "game-config.json";
 
     public class Values
@@ -26,10 +28,12 @@ public static class GameConfig
         public int targetFps = 60;
         public string logLevel = "info";
         public PoolKind decalPool = PoolKind.Bounded;
+        public int decalLimit = DefaultDecals;
     }
 
     public static Values Current { get; private set; } = new Values();
     public static PoolKind DecalPoolKind => Current.decalPool;
+    public static int DecalLimit => Current.decalLimit;
     public static string SourcePath { get; private set; }
 
     // Загружает конфигурацию по аргументам запуска. false -- ошибка (текст в error).
@@ -123,8 +127,22 @@ public static class GameConfig
                     values.decalPool = kind;
                     break;
 
+                case "decalLimit":
+                    if (kv.Value.IsString || !int.TryParse(kv.Value.Raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out int limit))
+                    {
+                        error = $"decalLimit = {kv.Value.Raw} -- ожидается целое число {MinDecals}..{MaxDecals}";
+                        return false;
+                    }
+                    if (limit < MinDecals || limit > MaxDecals)
+                    {
+                        error = $"decalLimit = {limit} -- вне диапазона {MinDecals}..{MaxDecals}";
+                        return false;
+                    }
+                    values.decalLimit = limit;
+                    break;
+
                 default:
-                    error = $"неизвестный параметр \"{kv.Key}\" (допустимы: targetFps, logLevel, decalPool)";
+                    error = $"неизвестный параметр \"{kv.Key}\" (допустимы: targetFps, logLevel, decalPool, decalLimit)";
                     return false;
             }
         }
@@ -132,7 +150,7 @@ public static class GameConfig
         return true;
     }
 
-    public static string Describe(Values v) => $"targetFps={v.targetFps}, logLevel={v.logLevel}, decalPool={v.decalPool.ToString().ToLowerInvariant()}";
+    public static string Describe(Values v) => $"targetFps={v.targetFps}, logLevel={v.logLevel}, decalPool={v.decalPool.ToString().ToLowerInvariant()}, decalLimit={v.decalLimit}";
 }
 
 // Разбор плоского JSON-объекта { "ключ": число | "строка" | true/false }. JsonUtility не подходит:

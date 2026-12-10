@@ -12,13 +12,24 @@ using UnityEngine.UI;
 //  - патроны справа снизу (в магазине / в запасе);
 //  - прицел, всплывающие сообщения, красная вспышка при уроне;
 //  - пауза на Esc -- отдельный PauseMenu, экран смерти -- отдельный DeathScreen (свои канвы поверх HUD).
-public class GameHUD : MonoBehaviour
+// У уровней с темой (LevelUiTheme: Lvl1, Lvl2) вместо сумки -- бумажка уровня справа (InventoryPaper) с вкладкой квестов,
+// свои рамки предметов и портрета, своя пауза. Тема выбирается по имени сцены (или вручную: uiFromScene = false).
+public class GameHUD : MonoBehaviour, IInventorySlotHost
 {
     [Header("Refs (найдутся сами)")]
     public Inventory inventory;
     public PlayerHealth health;
     public PlayerStatusEffects effects;
     public WeaponSwitcher weaponSwitcher;
+
+    [Header("UI уровня")]
+    [Tooltip("Тема по имени сцены (Lvl1 -- лес, Lvl2 -- голова кота, остальные -- обычный HUD)")]
+    public bool uiFromScene = true;
+    public LevelUiStyle uiStyle = LevelUiStyle.Default;
+
+    public LevelUiTheme Theme { get; private set; }
+    public InventoryPaper Paper { get; private set; }
+    public LowHealthSign LowSign { get; private set; }
 
     [Header("Look")]
     public Sprite ammoIcon;
@@ -86,18 +97,26 @@ public class GameHUD : MonoBehaviour
         if (effects == null) effects = FindFirstObjectByType<PlayerStatusEffects>();
         if (weaponSwitcher == null) weaponSwitcher = FindFirstObjectByType<WeaponSwitcher>(FindObjectsInactive.Include);
 
+        Theme = LevelUiTheme.For(uiFromScene ? LevelUiTheme.StyleForScene(gameObject.scene.name) : uiStyle);
+
         EnsureEventSystem();
         BuildCanvas();
         BuildCrosshair();
         BuildDamageFlash();
-        portrait = PlayerPortrait.Create(root, health);
+        portrait = PlayerPortrait.Create(root, health, Theme);
         hudLeft = portrait.RightEdge + 16f;
+        LowSign = LowHealthSign.Create(root, health, new Vector2(portrait.CenterX, portrait.TopEdge + 74f), 130f);   // мало HP -- «курить можно»
         if (HasPixelBars) BuildPixelBoost();
         else BuildBoost();
         BuildAmmo();
         BuildMessages();
-        BuildInventory();
-        PauseMenu.Create(transform, health, inventory);
+        if (Theme == null) BuildInventory();
+        else if (inventory != null)
+        {
+            QuestDirector.SyncNow();                         // журнал заданий -- по сюжету (QuestBook)
+            Paper = InventoryPaper.Create(root, inventory, Theme, font, QuestLog.Current);
+        }
+        PauseMenu.Create(transform, health, inventory, Theme);
         DeathScreen.Create(transform, health);
 
         if (inventory != null)
@@ -548,7 +567,7 @@ public class GameHUD : MonoBehaviour
 
     // --- вызывается из InventorySlotView ---
 
-    internal void SlotClicked(int index, PointerEventData.InputButton button)
+    public void SlotClicked(int index, PointerEventData.InputButton button)
     {
         if (inventory == null || !inventory.IsOpen) return;
 
@@ -572,7 +591,7 @@ public class GameHUD : MonoBehaviour
         RefreshSlots();
     }
 
-    internal void SlotBeginDrag(int index, PointerEventData e)
+    public void SlotBeginDrag(int index, PointerEventData e)
     {
         if (inventory == null || !inventory.IsOpen || inventory.Slots[index].IsEmpty) return;
         dragFrom = index;
@@ -583,12 +602,12 @@ public class GameHUD : MonoBehaviour
         RefreshSlots();
     }
 
-    internal void SlotDrag(PointerEventData e)
+    public void SlotDrag(PointerEventData e)
     {
         if (dragFrom >= 0) dragGhost.rectTransform.position = e.position;
     }
 
-    internal void SlotDrop(int index)
+    public void SlotDrop(int index)
     {
         if (dragFrom < 0) return;
         int from = dragFrom;
@@ -596,13 +615,13 @@ public class GameHUD : MonoBehaviour
         inventory.Swap(from, index);
     }
 
-    internal void SlotEndDrag()
+    public void SlotEndDrag()
     {
         dragFrom = -1;
         dragGhost.gameObject.SetActive(false);
     }
 
-    internal void SlotHover(int index, bool enter)
+    public void SlotHover(int index, bool enter)
     {
         if (tooltipText == null || inventory == null || !inventory.IsOpen) return;
         InventorySlot s = inventory.Slots[index];

@@ -8,6 +8,8 @@ using UnityEngine;
 //  - в каждом контуре ForestLayout.Forests -- густой лес: деревья (те же виды, что уже посажены на уровне),
 //    по краю -- кусты; под лесом -- тёмная лесная земля (слой TL_ForestFloor, у края плавно);
 //  - фурри -- зоны FurrySpawnZone в точках ForestLayout.FurrySpots (старая группа «Furry Zones» заменяется);
+//  - у каждой зоны фурри -- хилка (сигареты) и энергетик (Монстр) на поляне рядом, группа «Furry Loot»
+//    (отдельно -- Tools/BeerAndDragon/Place Furry Loot), трава под ними убрана, чтобы не прятались;
 //  - у спавна (левый верхний угол) деревья не сажаются, уже посаженные деревья не трогаются.
 // Повторный запуск почти ничего не добавит: новые деревья встают только на свободные места.
 // NB: Refresh Grass Look перекрашивает землю заново -- лесная земля тогда пропадёт, запусти этот пункт ещё раз.
@@ -31,11 +33,96 @@ public static class ForestLayoutTool
         int floor = PaintFloor(terrain);
         PlantForests(terrain, out int trees, out int bushes);
         FurrySetupTool.PlaceZones(true);
+        int loot = PlaceFurryLoot();
+        ForestEdgeTool.Apply();   // стены, изгородь, тропинки, фонари -- поверх новых лесов
         EditorUtility.SetDirty(terrain.terrainData);
         AssetDatabase.SaveAssets();
         EditorSceneManager.MarkSceneDirty(terrain.gameObject.scene);
         Debug.Log($"[BeerAndDragon] Лес по эскизу: лесов {ForestLayout.Forests.Length}, деревьев +{trees}, кустов +{bushes}, " +
-                  $"лесной земли {floor} точек, зон фурри {ForestLayout.FurrySpots.Length}. Сохрани сцену (Ctrl+S).");
+                  $"лесной земли {floor} точек, зон фурри {ForestLayout.FurrySpots.Length}, лута у них {loot}. Сохрани сцену (Ctrl+S).");
+    }
+
+    // ---------------------------------------------------------------- лут у фурри
+
+    public const string LootGroup = "Furry Loot";
+
+    [MenuItem("Tools/BeerAndDragon/Place Furry Loot")]
+    public static void PlaceFurryLootMenu()
+    {
+        int n = PlaceFurryLoot();
+        if (n >= 0) Debug.Log($"[BeerAndDragon] Лут у зон фурри: {n} предметов в «{LootGroup}». Сохрани сцену (Ctrl+S).");
+    }
+
+    // Хилка и энергетик у каждой зоны фурри (старая группа «Furry Loot» заменяется). -1 -- нет Terrain
+    public static int PlaceFurryLoot()
+    {
+        Terrain terrain = Object.FindFirstObjectByType<Terrain>();
+        if (terrain == null) return -1;
+        var prefabs = ForestLayout.LootPrefabs.Select(FindPrefab).ToArray();
+        GameObject old = GameObject.Find(LootGroup);
+        if (old != null) Undo.DestroyObjectImmediate(old);
+        var group = new GameObject(LootGroup);
+        Undo.RegisterCreatedObjectUndo(group, "Лут у фурри");
+        Undo.RegisterCompleteObjectUndo(terrain.terrainData, "Лут у фурри");
+        int placed = 0;
+        foreach (Vector2 spot in ForestLayout.FurrySpots)
+        {
+            List<Vector2> points = ForestLayout.LootSpots(spot, prefabs.Length);
+            for (int i = 0; i < points.Count; i++)
+            {
+                if (prefabs[i] == null) continue;
+                var pos = new Vector3(points[i].x, 0f, points[i].y);
+                pos.y = terrain.transform.position.y + terrain.SampleHeight(pos);
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefabs[i], group.transform);
+                go.transform.position = pos;
+                ClearGrass(terrain, pos, LootClearing);
+                placed++;
+            }
+        }
+        for (int i = 0; i < prefabs.Length; i++)
+            if (prefabs[i] == null) Debug.LogWarning($"[BeerAndDragon] Нет префаба {ForestLayout.LootPrefabs[i]} -- Tools > BeerAndDragon > Setup Player");
+        EditorUtility.SetDirty(terrain.terrainData);
+        AssetDatabase.SaveAssets();
+        EditorSceneManager.MarkSceneDirty(group.scene);
+        return placed;
+    }
+
+    const float LootClearing = 1.5f;   // м: трава под предметом убрана, иначе он прячется в ней
+
+    // Убрать траву (детали Terrain) в круге radius вокруг pos
+    public static void ClearGrass(Terrain terrain, Vector3 pos, float radius)
+    {
+        TerrainData d = terrain.terrainData;
+        int res = d.detailResolution;
+        if (res <= 0 || d.detailPrototypes.Length == 0) return;
+        Vector3 o = terrain.transform.position;
+        float cx = (pos.x - o.x) / d.size.x * res, cz = (pos.z - o.z) / d.size.z * res;
+        float r = radius / d.size.x * res;
+        int x0 = Mathf.Clamp(Mathf.FloorToInt(cx - r), 0, res - 1), x1 = Mathf.Clamp(Mathf.CeilToInt(cx + r), 0, res - 1);
+        int z0 = Mathf.Clamp(Mathf.FloorToInt(cz - r), 0, res - 1), z1 = Mathf.Clamp(Mathf.CeilToInt(cz + r), 0, res - 1);
+        int w = x1 - x0 + 1, h = z1 - z0 + 1;
+        for (int layer = 0; layer < d.detailPrototypes.Length; layer++)
+        {
+            int[,] map = d.GetDetailLayer(x0, z0, w, h, layer);
+            for (int z = 0; z < h; z++)
+                for (int x = 0; x < w; x++)
+                {
+                    float dx = x0 + x + 0.5f - cx, dz = z0 + z + 0.5f - cz;
+                    if (dx * dx + dz * dz <= r * r) map[z, x] = 0;
+                }
+            d.SetDetailLayer(x0, z0, layer, map);
+        }
+    }
+
+    // Префаб пикапа по имени (где бы он ни лежал: Prefabs/Items или старая папка Generated)
+    static GameObject FindPrefab(string name)
+    {
+        foreach (string guid in AssetDatabase.FindAssets(name + " t:Prefab"))
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            if (System.IO.Path.GetFileNameWithoutExtension(path) == name) return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        }
+        return null;
     }
 
     // ---------------------------------------------------------------- деревья

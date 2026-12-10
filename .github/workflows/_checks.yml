@@ -29,6 +29,12 @@ jobs:
       - name: Статический анализ C#
         run: python ci/lint_cs.py
 
+      # МДК.03.02 ПЗ-3, Quality Gate v1 (К2): анализаторы Roslyn по файлам участка «Оружие и попадания» без Unity.
+      # Блокируют: CA2000 (дескриптор не освобождается), CA1304/1305/1307/1309/1310 (зависимость от языка системы),
+      # CA2201; остальные правила -- предупреждения. Набор правил: tools/mdk0302/analysis/zone.globalconfig
+      - name: Статический анализ участка (Roslyn)
+        run: python tools/mdk0302/analyze.py
+
       - name: Засеянные дефекты актуальны (строки для мутаций есть в коде)
         run: python ci/apply_mutation.py --check-all
 

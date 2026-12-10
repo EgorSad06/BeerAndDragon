@@ -1,0 +1,48 @@
+Серия cpu: 7 вариантов x 5 кругов, прогрев 2, начало 2026-11-29 20:38
+Исполняемый файл: C:\Users\Huawei\bd-build\release\BeerAndDragon.exe
+  круг 1 seq            timeMs=  1222.383  checksum=38970211
+  круг 1 p1             timeMs=  1212.119  checksum=38970211
+  круг 1 p2             timeMs=   616.672  checksum=38970211
+  круг 1 p4             timeMs=   402.268  checksum=38970211
+  круг 1 p8             timeMs=   240.647  checksum=38970211
+  круг 1 p12            timeMs=   223.671  checksum=38970211
+  круг 1 p12x48         timeMs=   208.693  checksum=38970211
+  круг 2 seq            timeMs=  1205.242  checksum=38970211
+  круг 2 p1             timeMs=  1212.581  checksum=38970211
+  круг 2 p2             timeMs=   734.563  checksum=38970211
+  круг 2 p4             timeMs=   391.673  checksum=38970211
+  круг 2 p8             timeMs=   255.127  checksum=38970211
+  круг 2 p12            timeMs=   216.102  checksum=38970211
+  круг 2 p12x48         timeMs=   205.292  checksum=38970211
+  круг 3 seq            timeMs=  1255.405  checksum=38970211
+  круг 3 p1             timeMs=  1209.366  checksum=38970211
+  круг 3 p2             timeMs=   696.620  checksum=38970211
+  круг 3 p4             timeMs=   392.190  checksum=38970211
+  круг 3 p8             timeMs=   250.160  checksum=38970211
+  круг 3 p12            timeMs=   208.715  checksum=38970211
+  круг 3 p12x48         timeMs=   206.810  checksum=38970211
+  круг 4 seq            timeMs=  1265.035  checksum=38970211
+  круг 4 p1             timeMs=  1223.914  checksum=38970211
+  круг 4 p2             timeMs=   686.050  checksum=38970211
+  круг 4 p4             timeMs=   369.018  checksum=38970211
+  круг 4 p8             timeMs=   242.851  checksum=38970211
+  круг 4 p12            timeMs=   213.476  checksum=38970211
+  круг 4 p12x48         timeMs=   270.788  checksum=38970211
+  круг 5 seq            timeMs=  1214.884  checksum=38970211
+  круг 5 p1             timeMs=  1224.172  checksum=38970211
+  круг 5 p2             timeMs=   641.904  checksum=38970211
+  круг 5 p4             timeMs=   393.417  checksum=38970211
+  круг 5 p8             timeMs=   253.397  checksum=38970211
+  круг 5 p12            timeMs=   197.419  checksum=38970211
+  круг 5 p12x48         timeMs=   207.140  checksum=38970211
+
+вариант               мин    медиана       макс  размах     S      E      f
+seq              1205.242   1222.383   1265.035    4.9%
+p1               1209.366   1212.581   1224.172    1.2%   1.01   101%    -  
+p2                616.672    686.050    734.563   17.2%   1.78    89%  0.122
+p4                369.018    392.190    402.268    8.5%   3.12    78%  0.094
+p8                240.647    250.160    255.127    5.8%   4.89    61%  0.091
+p12               197.419    213.476    223.671   12.3%   5.73    48%  0.100
+p12x48            205.292    207.140    270.788   31.6%   5.90    49%  0.094
+
+Исходные значения: C:\Users\Huawei\BeerAndDragon\docs\pz04\data\cpu\raw.csv; обработка: C:\Users\Huawei\BeerAndDragon\docs\pz04\data\cpu\summary.csv

@@ -1,0 +1,5 @@
+{
+  "targetFps": 60,
+  "decalPool": "linked",
+  "decalLimit": 250
+}

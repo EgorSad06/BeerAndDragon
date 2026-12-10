@@ -67,6 +67,7 @@ public class SkeletonArrow : MonoBehaviour
         {
             if (owner != null && h.transform.IsChildOf(owner)) continue;
             if (h.collider.GetComponentInParent<SkeletonCreep>() != null) continue;   // своих не ранит
+            if (InvisibleWall.Is(h.collider)) continue;                             // сквозь невидимые стены
             if (h.distance < best)
             {
                 best = h.distance;

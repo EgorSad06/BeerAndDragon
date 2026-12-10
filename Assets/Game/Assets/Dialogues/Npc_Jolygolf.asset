@@ -1,0 +1,123 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8dbd5fba05cbe8499aacb340fea3674, type: 3}
+  m_Name: Npc_Jolygolf
+  m_EditorClassIdentifier: Assembly-CSharp::Dialogue
+  speaker: Jolygolf
+  lines:
+  - id: 1
+    speaker: 
+    text: "\u041A\u0443\u0434\u0430 \u0432\u0430\u043C \u043D\u0435 \u043D\u0430\u0434\u043E?"
+    voice: {fileID: 0}
+    choices:
+    - text: "\u041E\u0442\u0442\u0443\u0434\u0430 \u0441\u044E\u0434\u0430"
+      next: 2
+      loadScene: 
+      cutscene: {fileID: 0}
+    - text: "\u041E\u0442\u0441\u044E\u0434\u0430 \u0442\u0443\u0434\u0430"
+      next: 3
+      loadScene: 
+      cutscene: {fileID: 0}
+    - text: "\u0427\u0435\u0433\u043E?"
+      next: 4
+      loadScene: 
+      cutscene: {fileID: 0}
+    next: 
+    loadScene: 
+    cutscene: {fileID: 0}
+    cameraShot: 
+    picture: {fileID: 0}
+    condition: 
+    setFlag: 
+  - id: 2
+    speaker: 
+    text: "\u0412\u0430\u0448 \u043F\u043E\u0435\u0437\u0434 \u043E\u0442\u0441\u044E\u0434\u0430
+      \u0442\u0443\u0434\u0430 \u043F\u0440\u0438\u0431\u044B\u0432\u0430\u0435\u0442
+      \u043F\u0440\u044F\u043C\u043E \u0441\u0435\u0439\u0447\u0430\u0441."
+    voice: {fileID: 0}
+    choices: []
+    next: 
+    loadScene: 
+    cutscene: {fileID: 0}
+    cameraShot: 
+    picture: {fileID: 0}
+    condition: 
+    setFlag: jolygolf_train
+  - id: 3
+    speaker: 
+    text: "\u041D\u0415\u041F\u0420\u0410\u0412\u0418\u041B\u042C\u041D\u041E!"
+    voice: {fileID: 0}
+    choices: []
+    next: 
+    loadScene: 
+    cutscene: {fileID: 0}
+    cameraShot: 
+    picture: {fileID: 0}
+    condition: 
+    setFlag: jolygolf_slam
+  - id: 4
+    speaker: 
+    text: "\u0427\u0435\u0433\u043E, \u0447\u0435\u0433\u043E. \u041A\u0443\u0434\u0430
+      \u0432\u0430\u043C \u043D\u0435 \u043D\u0430\u0434\u043E?"
+    voice: {fileID: 0}
+    choices:
+    - text: "\u041E\u0442\u0442\u0443\u0434\u0430 \u0441\u044E\u0434\u0430"
+      next: 2
+      loadScene: 
+      cutscene: {fileID: 0}
+    - text: "\u041E\u0442\u0441\u044E\u0434\u0430 \u0442\u0443\u0434\u0430"
+      next: 3
+      loadScene: 
+      cutscene: {fileID: 0}
+    - text: "\u042F \u043D\u0435 \u043F\u043E\u043D\u0438\u043C\u0430\u044E"
+      next: 5
+      loadScene: 
+      cutscene: {fileID: 0}
+    next: 
+    loadScene: 
+    cutscene: {fileID: 0}
+    cameraShot: 
+    picture: {fileID: 0}
+    condition: 
+    setFlag: 
+  - id: 5
+    speaker: 
+    text: "\u041F\u043E\u043D\u044F\u0442\u043D\u043E. \u0422\u0443\u0440\u0438\u0441\u0442,
+      \u0432\u0438\u0434\u0438\u043C\u043E. \u0422\u0435\u0431\u0435 \u043D\u0430
+      \u0443\u0440\u043E\u0432\u0435\u043D\u044C 3?"
+    voice: {fileID: 0}
+    choices:
+    - text: "\u0414\u0430"
+      next: 6
+      loadScene: 
+      cutscene: {fileID: 0}
+    next: 
+    loadScene: 
+    cutscene: {fileID: 0}
+    cameraShot: 
+    picture: {fileID: 0}
+    condition: 
+    setFlag: 
+  - id: 6
+    speaker: 
+    text: "\u0422\u0432\u043E\u0439 \u043F\u043E\u0435\u0437\u0434 \u043F\u0440\u0438\u0431\u044B\u0432\u0430\u0435\u0442
+      \u043F\u0440\u044F\u043C\u043E \u0441\u0435\u0439\u0447\u0430\u0441, \u0441\u0430\u0434\u0438\u0441\u044C
+      \u043D\u0430 \u043D\u0435\u0433\u043E."
+    voice: {fileID: 0}
+    choices: []
+    next: 
+    loadScene: 
+    cutscene: {fileID: 0}
+    cameraShot: 
+    picture: {fileID: 0}
+    condition: 
+    setFlag: jolygolf_train

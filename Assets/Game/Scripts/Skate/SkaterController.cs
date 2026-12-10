@@ -251,8 +251,6 @@ public class SkaterController : MonoBehaviour
         {
             // Всё, что само крутит скорость игрока, на доске должно молчать
             if (movement != null) disableWhileRiding.Add(movement);
-            foreach (WallClimb w in GetComponents<WallClimb>()) disableWhileRiding.Add(w);
-            foreach (WallRunSurface w in GetComponents<WallRunSurface>()) disableWhileRiding.Add(w);
         }
     }
 

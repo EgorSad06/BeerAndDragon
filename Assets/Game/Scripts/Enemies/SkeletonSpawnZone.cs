@@ -145,13 +145,13 @@ public class SkeletonSpawnZone : MonoBehaviour
     // Префабы по умолчанию -- при добавлении компонента
     void Reset()
     {
-        creepPrefab = Load("Skeleton/SkeletonCreep");
-        shieldPrefab = Load("SkeletonShield/SkeletonShield");
-        archerPrefab = Load("SkeletonArcher/SkeletonArcher");
+        creepPrefab = Load("SkeletonCreep");
+        shieldPrefab = Load("SkeletonShield");
+        archerPrefab = Load("SkeletonArcher");
     }
 
     private static GameObject Load(string path) =>
-        UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Game/Assets/enemies/{path}.prefab");
+        UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Game/Prefabs/Enemies/{path}.prefab");
 
     // Круг виден в редакторе всегда (в игре -- нет): контур, у выбранной зоны -- заливка и подпись
     void OnDrawGizmos() => DrawZone(false);
@@ -159,6 +159,7 @@ public class SkeletonSpawnZone : MonoBehaviour
 
     private void DrawZone(bool selected)
     {
+        if (DebugGizmos.Hidden) return;   // в окне Game во время игры не рисуем
         var color = new Color(0.85f, 0.3f, 0.25f);
         UnityEditor.Handles.color = color;
         UnityEditor.Handles.DrawWireDisc(transform.position, Vector3.up, radius, selected ? 3f : 1.5f);

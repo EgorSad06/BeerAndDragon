@@ -30,6 +30,7 @@ public static class RetroLookSetupTool
         {
             AddFeature<RetroFxLiteFeature>(data, "RetroFxLite", Shader.Find(RetroFxLiteFeature.ScreenShaderName));
             AddFeature<RetroColorFeature>(data, "RetroColor", Shader.Find(RetroColorFeature.ShaderName));
+            AddFeature<NauseaFeature>(data, "Nausea", Shader.Find(NauseaFeature.ShaderName), first: true);
         }
 
         VolumeProfile profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(Profile);
@@ -98,8 +99,17 @@ public static class RetroLookSetupTool
         return result;
     }
 
-    // Фича в конец списка рендерера (если её ещё нет), с назначенным шейдером -- так он попадёт в сборку
-    private static void AddFeature<T>(ScriptableRendererData data, string name, Shader shader) where T : ScriptableRendererFeature
+    // "Тошнота" от виски (NauseaFeature) -- первой во все рендереры, до пикселизации
+    public static void AddNausea()
+    {
+        foreach (ScriptableRendererData data in Renderers())
+            AddFeature<NauseaFeature>(data, "Nausea", Shader.Find(NauseaFeature.ShaderName), first: true);
+        AssetDatabase.SaveAssets();
+        Debug.Log("[PS1 Look] Тошнота от виски добавлена в рендереры: " + string.Join(", ", Renderers().Select(r => r.name)));
+    }
+
+    // Фича в конец (или в начало) списка рендерера, если её ещё нет, с назначенным шейдером -- так он попадёт в сборку
+    private static void AddFeature<T>(ScriptableRendererData data, string name, Shader shader, bool first = false) where T : ScriptableRendererFeature
     {
         if (data.rendererFeatures.Any(f => f is T)) return;
         T feature = ScriptableObject.CreateInstance<T>();
@@ -112,10 +122,11 @@ public static class RetroLookSetupTool
         var so = new SerializedObject(data);
         SerializedProperty list = so.FindProperty("m_RendererFeatures");
         SerializedProperty map = so.FindProperty("m_RendererFeatureMap");
-        list.arraySize++;
-        list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = feature;
-        map.arraySize++;
-        map.GetArrayElementAtIndex(map.arraySize - 1).longValue = id;
+        int at = first ? 0 : list.arraySize;
+        list.InsertArrayElementAtIndex(at);
+        list.GetArrayElementAtIndex(at).objectReferenceValue = feature;
+        map.InsertArrayElementAtIndex(at);
+        map.GetArrayElementAtIndex(at).longValue = id;
         so.ApplyModifiedPropertiesWithoutUndo();
         data.SetDirty();
         EditorUtility.SetDirty(data);

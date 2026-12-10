@@ -32,6 +32,7 @@ public class SkeletonAI : MonoBehaviour
     public float strafeSpeed = 0f;          // 0 -- не ходит боком
     public float turnSpeed = 300f;          // град/с
     public float personalSpace = 0.9f;      // расталкивание с другими скелетами
+    public float shoveDamping = 12f;        // м/с² -- как быстро гаснет отброс от подката игрока (Shove)
 
     [Header("Ближний бой")]
     public float attackRange = 1.6f;        // с какого расстояния начинать удар
@@ -76,6 +77,9 @@ public class SkeletonAI : MonoBehaviour
     private float blockUntil;
     private float nextHitReact;
     private float nextFidget;
+    private Vector3 shove;
+    private float frozenUntil;
+    private Animator frozenAnimator;
     private float strafeSide = 1f;
     private float nextStrafeFlip;
     private bool wasSwinging;
@@ -111,12 +115,48 @@ public class SkeletonAI : MonoBehaviour
         if (health != null) health.Damaged -= OnDamaged;
     }
 
+    // Замереть на seconds секунд (на голове стоит игрок -- PlayerSlam): ни шага, ни удара, анимация на паузе
+    public bool Frozen => Time.time < frozenUntil;
+
+    public void Freeze(float seconds)
+    {
+        frozenUntil = Time.time + seconds;
+        shove = Vector3.zero;
+        if (frozenAnimator == null) frozenAnimator = GetComponent<Animator>();
+        if (frozenAnimator != null) frozenAnimator.speed = 0f;
+    }
+
+    public void Unfreeze()
+    {
+        frozenUntil = 0f;
+        if (frozenAnimator != null) frozenAnimator.speed = 1f;
+    }
+
+    // Отпихнуть вбок (подкат игрока раздвигает толпу): скелет отъезжает и на миг сбивается с шага
+    public void Shove(Vector3 velocity)
+    {
+        if (Frozen) return;
+        velocity.y = 0f;
+        if (velocity.sqrMagnitude > shove.sqrMagnitude) shove = velocity;
+        busyUntil = Mathf.Max(busyUntil, Time.time + 0.25f);
+    }
+
     void Update()
     {
         if (creep.IsDead)
         {
             enabled = false;
             return;
+        }
+        if (frozenUntil > 0f)
+        {
+            if (Time.time < frozenUntil) return;
+            Unfreeze();
+        }
+        if (shove.sqrMagnitude > 0.01f && controller.enabled)
+        {
+            controller.Move(shove * Time.deltaTime);
+            shove = Vector3.MoveTowards(shove, Vector3.zero, shoveDamping * Time.deltaTime);
         }
         PlayerHealth player = FindPlayer();
         if (player == null || player.IsDead)

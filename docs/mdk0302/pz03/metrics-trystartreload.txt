@@ -1,0 +1,6 @@
+Файл Assets/Game/Scripts/GunScript/AmmoMagazine.cs, метод TryStartReload; правило: docs/mdk0302/pz03/metrics.md (halstead.py)
+Операторы: ; 5, return 3, ( ) 2, = 2, if 2, ! 1, && 1, + 1, <= 1, >= 1, || 1
+Операнды:  IsReloading 2, false 2, true 2, 0 1, InfiniteReserve 1, Magazine 1, MagazineSize 1, ReloadTime 1, Reserve 1, nextLoadAt 1, now 1
+n1=11 N1=20  n2=11 N2=14  n=22 N=34
+V = 34*log2(22) = 151.6   D = (11/2)*(14/11) = 7.00   E = 1061   B = 0.051
+V(G) = 4 точек решения + 1 = 5

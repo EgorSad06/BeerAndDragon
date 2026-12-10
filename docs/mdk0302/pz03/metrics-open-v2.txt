@@ -1,0 +1,6 @@
+Файл Assets/Game/Scripts/Diagnostics/ProbeReport.cs, метод Open; правило: docs/mdk0302/pz03/metrics.md (halstead.py)
+Операторы: ; 30, = 19, . 18, ( ) 9, return 8, is 7, || 7, if 5, ! 2, == 2, ?. 2, Dispose() 2, Exists() 2, catch 2, new 2, try 2, when 2, != 1, + 1, ? : 1, FileStream() 1, GetDirectoryName() 1, GetFullPath() 1, IsNullOrEmpty() 1, IsNullOrWhiteSpace() 1, ProbeReport() 1, WriteLine() 1, finally 1, wrap() 1
+Операнды:  null 14, e 9, error 8, fs 7, report 7, target 6, header 4, dir 3, temp 3, Directory 2, Length 2, Path 2, Security 2, SecurityException 2, System 2, opened 2, path 2, s 2, ".tmp" 1, "нет заголовка отчёта" 1, "путь отчёта не задан" 1, $"{target} -- это каталог, а не файл" 1, $"не удалось создать {temp}: {e.Messa... 1, $"недопустимый путь отчёта {path}: {e... 1, $"нет каталога для отчёта: {dir}" 1, 0 1, 4096 1, ArgumentException 1, Create 1, Error 1, FileAccess 1, FileMode 1, FileOptions 1, FileShare 1, IOException 1, None 1, NotSupportedException 1, PathTooLongException 1, Read 1, UnauthorizedAccessException 1, Write 1, wrap 1
+n1=29 N1=133  n2=42 N2=103  n=71 N=236
+V = 236*log2(71) = 1451.3   D = (29/2)*(103/42) = 35.56   E = 51609   B = 0.484
+V(G) = 19 точек решения + 1 = 20

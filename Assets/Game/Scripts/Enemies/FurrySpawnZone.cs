@@ -115,6 +115,7 @@ public class FurrySpawnZone : MonoBehaviour
 
     private void DrawZone(bool selected)
     {
+        if (DebugGizmos.Hidden) return;   // в окне Game во время игры не рисуем
         var color = new Color(1f, 0.45f, 0.75f);
         UnityEditor.Handles.color = color;
         UnityEditor.Handles.DrawWireDisc(transform.position, Vector3.up, radius, selected ? 3f : 1.5f);

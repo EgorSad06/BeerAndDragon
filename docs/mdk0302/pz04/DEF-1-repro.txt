@@ -1,0 +1,9 @@
+> dotnet run   (воспроизведение DEF-1: Program.cs + AmmoMagazine.cs версии до исправления, .NET SDK 10.0.300)
+1. new AmmoMagazine(2, 16, 40, reloadTime: +∞) -> исключения нет; магазин 2, запас 16
+2. два выстрела -> магазин 0
+3. TryStartReload(now: 10) -> True
+4. Tick(now: 10,9) -> перенесено 0, идёт перезарядка True, TryFire -> Blocked
+4. Tick(now: 60) -> перенесено 0, идёт перезарядка True, TryFire -> Blocked
+4. Tick(now: 3600) -> перенесено 0, идёт перезарядка True, TryFire -> Blocked
+4. Tick(now: 1E+09) -> перенесено 0, идёт перезарядка True, TryFire -> Blocked
+Итог: перезарядка не завершается никогда, оружие заблокировано (FireResult.Blocked) до конца уровня

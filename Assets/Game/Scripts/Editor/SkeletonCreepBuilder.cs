@@ -21,6 +21,7 @@ using UnityEngine;
 public static class SkeletonCreepBuilder
 {
     private const string Root = "Assets/Game/Assets/enemies/";
+    private const string PrefabDir = "Assets/Game/Prefabs/Enemies";   // готовые префабы врагов
     private const string Sounds = "Assets/Game/Assets/Sounds/Skeleton/";
 
     private class Variant
@@ -79,7 +80,8 @@ public static class SkeletonCreepBuilder
     {
         string dir = Root + v.Folder;
         string modelPath = $"{dir}/{v.Model}.fbx";
-        string prefabPath = $"{dir}/{v.Prefab}.prefab";
+        GeneratedAssets.EnsureFolder(PrefabDir);
+        string prefabPath = $"{PrefabDir}/{v.Prefab}.prefab";
         var clips = new ClipFinder(modelPath);
         AnimatorController controller = BuildController($"{dir}/{v.Model}.controller", v, clips);
         GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
@@ -217,7 +219,7 @@ public static class SkeletonCreepBuilder
         go.AddComponent<SkeletonArrow>();
         foreach (Renderer r in go.GetComponentsInChildren<Renderer>())
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        GameObject prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{dir}/SkeletonArrow.prefab");
+        GameObject prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/SkeletonArrow.prefab");
         Object.DestroyImmediate(go);
         return prefab.GetComponent<SkeletonArrow>();
     }
@@ -234,7 +236,7 @@ public static class SkeletonCreepBuilder
         for (int i = 0; i < Variants.Length; i++)
         {
             Variant v = Variants[i];
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{Root}{v.Folder}/{v.Prefab}.prefab");
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabDir}/{v.Prefab}.prefab");
             GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             go.transform.position = origin + fwd * (v.Role == SkeletonAI.Role.Archer ? 14f : 9f) + right * (i - 1) * 2.5f;
             go.transform.rotation = Quaternion.LookRotation(-fwd);

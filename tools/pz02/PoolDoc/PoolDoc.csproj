@@ -13,6 +13,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../../Assets/Game/Scripts/Core/*.cs" />
+    <!-- GameSettings.cs (настройки игрока, зависит от UnityEngine) лежит в Core, но в модуль ObjectPool не входит -->
+    <Compile Include="../../../Assets/Game/Scripts/Core/*.cs" Exclude="../../../Assets/Game/Scripts/Core/GameSettings.cs" />
   </ItemGroup>
 </Project>

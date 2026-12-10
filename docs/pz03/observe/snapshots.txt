@@ -1,0 +1,99 @@
+> C:\Users\Huawei\bd-build\release\BeerAndDragon.exe -batchmode -nographics -logFile C:\Users\Huawei\bd-runs\observe\game.log -config C:\Users\Huawei\BeerAndDragon\tools\pz04\configs\decal-bounded-1000.json -decalProbe 200000 -probeRepeat 12 -probeDelay 8 -probeHold 8 -probeOut C:\Users\Huawei\bd-runs\observe\obs.csv -logSink 127.0.0.1:5055 -probeQuit
+игра pid=27984, приёмник журнала pid=14960
+
+[1. после запуска: сцена загружена, серия не началась] pid=27984 потоков=55 рабочий набор=192.9 МиБ приватная=235.6 МиБ ЦП=1.44 с дескрипторов=597
+  по типам: #56 168, Event 129, Thread 69, Key 52, Semaphore 42, WaitCompletionPacket 37, File(disk) 18, ALPC Port 14, Section 14, IRTimer 13, IoCompletion 7, File(pipe/socket) 7, Mutant 6, File(other) 6, TpWorkerFactory 5, Directory 2, WindowStation 2, File(char) 2, SchedulerSharedData 1, Process 1, Desktop 1, Timer 1
+  0x0058  C:\Users\Huawei\BeerAndDragon
+  0x015C  C:\Users\Huawei\bd-runs\observe\game.log
+  0x0190  C:\Users\Huawei\bd-runs\observe\game.log
+  0x0320  C:\Users\Huawei\bd-runs\observe\game.log
+  0x0328  C:\Windows\System32\ru-RU\KernelBase.dll.mui
+  0x05A8  C:\Program Files\WindowsApps\Microsoft.LanguageExperiencePackru-RU_26100.173.281.0_neutral__8wekyb3d8bbwe\Windows\System32\ru-RU\92efefa355f550f93b4c4aa5c9542851\winnlsres.dll.mui
+  0x05B8  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\globalgamemanagers.assets.resS
+  0x0638  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\sharedassets0.assets.resS
+  0x06B8  C:\Users\Huawei\AppData\LocalLow\DefaultCompany\BeerAndDragon\logs\game_20261129_225930.log
+  0x06C0  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\resources.assets.resS
+  0x06C4  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\Resources\unity default resources
+  0x06C8  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\sharedassets1.assets.resS
+  0x06CC  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\resources.assets
+  0x0738  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\sharedassets1.assets.resS
+  0x0924  C:\Program Files\WindowsApps\Microsoft.LanguageExperiencePackru-RU_26100.173.281.0_neutral__8wekyb3d8bbwe\Windows\System32\ru-RU\a3118dd18d40c16d660cc172252712c7\crypt32.dll.mui
+  0x0950  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\Resources\unity_builtin_extra
+  0x0954  C:\Windows\Fonts\arialbd.ttf
+  0x0958  C:\Windows\Fonts\arial.ttf
+OwningProcess LocalAddress LocalPort RemoteAddress  RemotePort       State
+------------- ------------ --------- -------------  ----------       -----
+        14960 127.0.0.1         5055 127.0.0.1           22238 Established
+        27984 10.9.9.3         22241 34.111.113.40         443 Established
+        27984 127.0.0.1        22238 127.0.0.1            5055 Established
+        27984 0.0.0.0          22244 0.0.0.0                 0       Bound
+        27984 0.0.0.0          22241 0.0.0.0                 0       Bound
+        27984 0.0.0.0          22238 0.0.0.0                 0       Bound
+        27984 10.9.9.3         22244 34.107.172.168        443 Established
+
+журнал: [INFO][Probe] decalProbe: отчёт C:\Users\Huawei\bd-runs\observe\obs.csv.tmp открыт
+[2. во время сценария: серия идёт, отчёт открыт] pid=27984 потоков=55 рабочий набор=197.7 МиБ приватная=237.6 МиБ ЦП=4.69 с дескрипторов=599
+  по типам: #56 168, Event 129, Thread 69, Key 52, Semaphore 42, WaitCompletionPacket 37, File(disk) 20, ALPC Port 14, Section 14, IRTimer 13, IoCompletion 7, File(pipe/socket) 7, Mutant 6, File(other) 6, TpWorkerFactory 5, Directory 2, WindowStation 2, File(char) 2, SchedulerSharedData 1, Process 1, Desktop 1, Timer 1
+  0x0058  C:\Users\Huawei\BeerAndDragon
+  0x015C  C:\Users\Huawei\bd-runs\observe\game.log
+  0x0190  C:\Users\Huawei\bd-runs\observe\game.log
+  0x0320  C:\Users\Huawei\bd-runs\observe\game.log
+  0x0328  C:\Windows\System32\ru-RU\KernelBase.dll.mui
+  0x05A8  C:\Program Files\WindowsApps\Microsoft.LanguageExperiencePackru-RU_26100.173.281.0_neutral__8wekyb3d8bbwe\Windows\System32\ru-RU\92efefa355f550f93b4c4aa5c9542851\winnlsres.dll.mui
+  0x05B8  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\globalgamemanagers.assets.resS
+  0x0638  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\sharedassets0.assets.resS
+  0x06B8  C:\Users\Huawei\AppData\LocalLow\DefaultCompany\BeerAndDragon\logs\game_20261129_225930.log
+  0x06C0  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\resources.assets.resS
+  0x06C4  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\Resources\unity default resources
+  0x06C8  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\sharedassets1.assets.resS
+  0x06CC  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\resources.assets
+  0x0738  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\sharedassets1.assets.resS
+  0x0924  C:\Program Files\WindowsApps\Microsoft.LanguageExperiencePackru-RU_26100.173.281.0_neutral__8wekyb3d8bbwe\Windows\System32\ru-RU\a3118dd18d40c16d660cc172252712c7\crypt32.dll.mui
+  0x0950  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\Resources\unity_builtin_extra
+  0x0954  C:\Windows\Fonts\arialbd.ttf
+  0x0958  C:\Windows\Fonts\arial.ttf
+  0x0980  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\sharedassets1.resource
+  0x0984  C:\Users\Huawei\bd-runs\observe\obs.csv.tmp
+OwningProcess LocalAddress LocalPort RemoteAddress  RemotePort       State
+------------- ------------ --------- -------------  ----------       -----
+        14960 127.0.0.1         5055 127.0.0.1           22238 Established
+        27984 10.9.9.3         22241 34.111.113.40         443 Established
+        27984 127.0.0.1        22238 127.0.0.1            5055 Established
+        27984 0.0.0.0          22244 0.0.0.0                 0       Bound
+        27984 0.0.0.0          22241 0.0.0.0                 0       Bound
+        27984 0.0.0.0          22238 0.0.0.0                 0       Bound
+        27984 10.9.9.3         22244 34.107.172.168        443 Established
+
+журнал: [INFO][Probe] decalProbe: отчёт C:\Users\Huawei\bd-runs\observe\obs.csv, строк 12
+[3. после сценария: отчёт опубликован, идёт -probeHold] pid=27984 потоков=52 рабочий набор=197.7 МиБ приватная=237.5 МиБ ЦП=58.55 с дескрипторов=596
+  по типам: #56 168, Event 130, Thread 70, Key 52, Semaphore 42, WaitCompletionPacket 37, File(disk) 19, Section 14, IRTimer 13, ALPC Port 10, IoCompletion 7, File(pipe/socket) 7, Mutant 6, File(other) 6, TpWorkerFactory 5, Directory 2, WindowStation 2, File(char) 2, SchedulerSharedData 1, Process 1, Desktop 1, Timer 1
+  0x0058  C:\Users\Huawei\BeerAndDragon
+  0x015C  C:\Users\Huawei\bd-runs\observe\game.log
+  0x0190  C:\Users\Huawei\bd-runs\observe\game.log
+  0x0320  C:\Users\Huawei\bd-runs\observe\game.log
+  0x0328  C:\Windows\System32\ru-RU\KernelBase.dll.mui
+  0x05A8  C:\Program Files\WindowsApps\Microsoft.LanguageExperiencePackru-RU_26100.173.281.0_neutral__8wekyb3d8bbwe\Windows\System32\ru-RU\92efefa355f550f93b4c4aa5c9542851\winnlsres.dll.mui
+  0x05B8  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\globalgamemanagers.assets.resS
+  0x0638  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\sharedassets0.assets.resS
+  0x06B8  C:\Users\Huawei\AppData\LocalLow\DefaultCompany\BeerAndDragon\logs\game_20261129_225930.log
+  0x06C0  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\resources.assets.resS
+  0x06C4  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\Resources\unity default resources
+  0x06C8  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\sharedassets1.assets.resS
+  0x06CC  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\resources.assets
+  0x0738  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\sharedassets1.assets.resS
+  0x0924  C:\Program Files\WindowsApps\Microsoft.LanguageExperiencePackru-RU_26100.173.281.0_neutral__8wekyb3d8bbwe\Windows\System32\ru-RU\a3118dd18d40c16d660cc172252712c7\crypt32.dll.mui
+  0x0950  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\Resources\unity_builtin_extra
+  0x0954  C:\Windows\Fonts\arialbd.ttf
+  0x0958  C:\Windows\Fonts\arial.ttf
+  0x0980  C:\Users\Huawei\bd-build\release\BeerAndDragon_Data\sharedassets1.resource
+OwningProcess LocalAddress LocalPort RemoteAddress  RemotePort       State
+------------- ------------ --------- -------------  ----------       -----
+        14960 127.0.0.1         5055 127.0.0.1           22238 Established
+        27984 10.9.9.3         22241 34.111.113.40         443 Established
+        27984 127.0.0.1        22238 127.0.0.1            5055 Established
+        27984 0.0.0.0          22244 0.0.0.0                 0       Bound
+        27984 0.0.0.0          22241 0.0.0.0                 0       Bound
+        27984 0.0.0.0          22238 0.0.0.0                 0       Bound
+        27984 10.9.9.3         22244 34.107.172.168        443 Established
+
+код завершения игры 0, приёмника 0

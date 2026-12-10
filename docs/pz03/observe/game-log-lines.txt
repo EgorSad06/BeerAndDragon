@@ -1,0 +1,27 @@
+[INFO][LogSink] журнал дублируется в 127.0.0.1:5055 (локальный порт 22238)
+[INFO][App] Старт BeerAndDragon 0.1.0+d59cf45-dirty (Release) | Unity 6000.3.0f1 | WindowsPlayer | Windows 11  (10.0.26300) 64bit
+[INFO][App] CPU 12th Gen Intel(R) Core(TM) i5-12450H x12, RAM 16108 МБ, GPU Null Device (Null)
+[INFO][App] Аргументы: C:\Users\Huawei\bd-build\release\BeerAndDragon.exe -batchmode -nographics -logFile C:\Users\Huawei\bd-runs\observe\game.log -config C:\Users\Huawei\BeerAndDragon\tools\pz04\configs\decal-bounded-1000.json -decalProbe 200000 -probeRepeat 12 -probeDelay 8 -probeHold 8 -probeOut C:\Users\Huawei\bd-runs\observe\obs.csv -logSink 127.0.0.1:5055 -probeQuit
+[INFO][App] Журнал: C:/Users/Huawei/AppData/LocalLow/DefaultCompany/BeerAndDragon\logs\game_20261129_225930.log
+[INFO][Config] Конфигурация C:\Users\Huawei\BeerAndDragon\tools\pz04\configs\decal-bounded-1000.json: targetFps=60, logLevel=info, decalPool=bounded, decalLimit=1000
+[INFO][Scene] Загружена сцена 'MainMenu' (2), объектов в корне: 2, t=0,86 с
+[INFO][Probe] диагностический запуск: загружаю сцену SampleScene
+[INFO][Scene] Загружена сцена 'SampleScene' (Single), объектов в корне: 13, t=0,93 с
+[INFO][Inventory] Добавлено 1 x Shotgun (не влезло: 0)
+[INFO][Inventory] Добавлено 1 x Sword (не влезло: 0)
+[INFO][Probe] decalProbe: отчёт C:\Users\Huawei\bd-runs\observe\obs.csv.tmp открыт
+[INFO][Probe] decalProbe #0: rep=0 pool=BoundedPool n=200000 capacity=1000 created=1000 active=1000 recycled=200000 heapPlusBytes=0 timeMs=4667.9469
+[INFO][Probe] decalProbe #1: rep=1 pool=BoundedPool n=200000 capacity=1000 created=1000 active=1000 recycled=200000 heapPlusBytes=0 timeMs=4782.0985
+[INFO][Probe] decalProbe #2: rep=2 pool=BoundedPool n=200000 capacity=1000 created=1000 active=1000 recycled=200000 heapPlusBytes=0 timeMs=4820.2625
+[INFO][Probe] decalProbe #3: rep=3 pool=BoundedPool n=200000 capacity=1000 created=1000 active=1000 recycled=200000 heapPlusBytes=0 timeMs=4637.8735
+[INFO][Probe] decalProbe #4: rep=4 pool=BoundedPool n=200000 capacity=1000 created=1000 active=1000 recycled=200000 heapPlusBytes=0 timeMs=4507.951
+[INFO][Probe] decalProbe #5: rep=5 pool=BoundedPool n=200000 capacity=1000 created=1000 active=1000 recycled=200000 heapPlusBytes=0 timeMs=4491.7689
+[INFO][Probe] decalProbe #6: rep=6 pool=BoundedPool n=200000 capacity=1000 created=1000 active=1000 recycled=200000 heapPlusBytes=0 timeMs=4495.0725
+[INFO][Probe] decalProbe #7: rep=7 pool=BoundedPool n=200000 capacity=1000 created=1000 active=1000 recycled=200000 heapPlusBytes=0 timeMs=4492.1662
+[INFO][Probe] decalProbe #8: rep=8 pool=BoundedPool n=200000 capacity=1000 created=1000 active=1000 recycled=200000 heapPlusBytes=0 timeMs=4532.8617
+[INFO][Probe] decalProbe #9: rep=9 pool=BoundedPool n=200000 capacity=1000 created=1000 active=1000 recycled=200000 heapPlusBytes=0 timeMs=4841.4048
+[INFO][Probe] decalProbe #10: rep=10 pool=BoundedPool n=200000 capacity=1000 created=1000 active=1000 recycled=200000 heapPlusBytes=0 timeMs=5002.8909
+[INFO][Probe] decalProbe #11: rep=11 pool=BoundedPool n=200000 capacity=1000 created=1000 active=1000 recycled=200000 heapPlusBytes=0 timeMs=4752.4088
+[INFO][Probe] decalProbe: отчёт C:\Users\Huawei\bd-runs\observe\obs.csv, строк 12
+[INFO][App] Завершение: код 0 (серия decalProbe завершена)
+[INFO][App] Выход. Время работы 73,8 с

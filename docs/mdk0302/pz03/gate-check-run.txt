@@ -1,0 +1,18 @@
+> git log --oneline -2  (временная ветка tmp/gate-check)
+d75b56b tmp: число без культуры (проверка К2, не сливать)
+12b81e3 base
+> git show --stat HEAD
+-            case double d: return d.ToString("0.######", CultureInfo.InvariantCulture);
++            case double d: return d.ToString("0.######");   // временное нарушение для проверки критерия К2
+> dotnet build tools\mdk0302\analysis\ZoneAnalysis.csproj -nologo -t:Rebuild -clp:NoSummary
+.NET SDK 10.0.300 (анализаторы Microsoft.CodeAnalysis.NetAnalyzers из SDK), AnalysisLevel=latest-all, правила: tools/mdk0302/analysis/zone.globalconfig; версия d75b56b
+ERROR   CA1305  Assets/Game/Scripts/Diagnostics/ProbeReport.cs:207  Поведение "double.ToString(string)" может изменяться в зависимости от параметров языкового стандарта текущего пользователя. Замените этот вызов в "Pro
+WARNING CA1716  Assets/Game/Scripts/Core/IObjectPool.cs:68  Переименуйте виртуальный член или член интерфейса IObjectPool<T>.Get(), чтобы он больше не находился в конфликте с зарезервированным ключевым словом я
+WARNING CA1308  Assets/Game/Scripts/Core/ObjectPoolFactory.cs:36  В методе "TryParse" замените вызов "ToLowerInvariant" на "ToUpperInvariant".
+WARNING CA1062  Assets/Game/Scripts/GunScript/ShotTable.cs:74  В видимом извне методе "void ShotTable.Accumulate(int from, int to, float coneRad, float radius, float[] distances, long[] hits)" перед использованием
+WARNING CA1062  Assets/Game/Scripts/GunScript/ShotTable.cs:81  В видимом извне методе "void ShotTable.Accumulate(int from, int to, float coneRad, float radius, float[] distances, long[] hits)" перед использованием
+WARNING CA1062  Assets/Game/Scripts/GunScript/ShotTable.cs:89  В видимом извне методе "long[] ShotTable.Sequential(int shots, float coneDeg, float radius, float[] distances)" перед использованием параметра "distan
+WARNING CA1062  Assets/Game/Scripts/GunScript/ShotTable.cs:101  В видимом извне методе "long ShotTable.Checksum(long[] hits)" перед использованием параметра "hits" нужно убедиться, что его значение отличается от NU
+WARNING CA1062  Assets/Game/Scripts/GunScript/ShotTable.cs:130  В видимом извне методе "Summary ShotTableRace.Run(Variant variant, int shots, int threads, float coneDeg, float radius, float[] distances, int windowS
+Итог: находок 8 (блокирующих 1, предупреждений 7); по правилам: CA1062 5, CA1305 1, CA1716 1, CA1308 1
+код завершения шага: 1

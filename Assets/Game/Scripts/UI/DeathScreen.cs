@@ -229,7 +229,7 @@ public class DeathScreen : MonoBehaviour
         Time.timeScale = 1f;
         PlayerInputLock.Locked = false;
         PlayerInputLock.WeaponsBlocked = false;
-        SceneManager.LoadScene(scene);
+        LoadingScreen.Load(scene);
     }
 
     private static float Smooth(float x)

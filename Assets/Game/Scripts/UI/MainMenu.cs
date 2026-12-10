@@ -6,7 +6,8 @@ using UnityEngine.UI;
 
 // Главное меню (сцена MainMenu). Всё строится из кода -- в сцене нужны только камера и объект с этим компонентом.
 //  - главная страница: PLAY / SETTINGS / CREDITS / EXIT;
-//  - PLAY -- три слота сохранений (рамка с крестом); сохранений пока нет: любой слот грузит gameScene;
+//  - PLAY -- три слота сохранений (рамка с крестом); сохранений пока нет: все слоты пустые -- новая игра:
+//    вступительная кат-сцена (Resources/UI/Intro/IntroCutscene, CutscenePlayer), пока она идёт -- в фоне грузится gameScene;
 //  - SETTINGS -- свой фон с шестерёнкой: громкость, мышь, FOV, тряска камеры, полный экран (MenuSettingsPage, GameSettings);
 //  - CREDITS -- пусто; назад -- BACK или Esc;
 //  - кнопки -- рамка с руками, надписи шрифтом Pirata One (в нём только латиница, поэтому по-английски);
@@ -16,6 +17,9 @@ using UnityEngine.UI;
 public class MainMenu : MonoBehaviour
 {
     public string gameScene = "SampleScene";
+    [Tooltip("Вступление новой игры; пусто -- Resources/UI/Intro/IntroCutscene")]
+    public Cutscene introCutscene;
+    public bool introOnNewGame = true;
 
     [Header("Вид")]
     public Color textColor = new Color(0.12f, 0.1f, 0.1f);      // тёмная на светло-серой рамке
@@ -27,6 +31,7 @@ public class MainMenu : MonoBehaviour
     public float pageFadeTime = 0.18f;
 
     public const string Folder = "UI/Menu/";
+    public const string IntroPath = "UI/Intro/IntroCutscene";
     private const float ColumnX = -500f;                        // левая половина фона пустая -- кнопки там
 
     private enum Page { Main, Play, Settings, Credits }
@@ -37,6 +42,7 @@ public class MainMenu : MonoBehaviour
     private readonly Dictionary<Page, CanvasGroup> pages = new Dictionary<Page, CanvasGroup>();
     private Page current = Page.Main;
     private float settingsBlend;
+    private AsyncOperation loading;
 
     void Start()
     {
@@ -78,6 +84,7 @@ public class MainMenu : MonoBehaviour
 
     void Update()
     {
+        if (CutscenePlayer.IsPlaying || loading != null) return;   // Esc -- пропуск кат-сцены, не меню
         if (Input.GetKeyDown(KeyCode.Escape) && current != Page.Main) Open(Page.Main);
 
         float step = Time.unscaledDeltaTime / Mathf.Max(0.01f, pageFadeTime);
@@ -100,11 +107,25 @@ public class MainMenu : MonoBehaviour
         g.gameObject.SetActive(alpha > 0f);
     }
 
-    // Сохранений пока нет -- любой слот просто запускает игру
+    // Сохранений пока нет -- любой слот пустой: новая игра начинается со вступления (если оно есть)
     private void StartGame(int slot)
     {
+        if (CutscenePlayer.IsPlaying || loading != null) return;
         GameLog.Info("Menu", "Слот " + (slot + 1) + " -> " + gameScene);
-        SceneManager.LoadScene(gameScene);
+        Cutscene intro = introCutscene != null ? introCutscene : Resources.Load<Cutscene>(IntroPath);
+        if (!introOnNewGame || intro == null || intro.slides.Count == 0)
+        {
+            LoadingScreen.Load(gameScene);
+            return;
+        }
+        loading = SceneManager.LoadSceneAsync(gameScene);
+        if (loading != null) loading.allowSceneActivation = false;   // уровень грузится, пока идёт кат-сцена
+        CutscenePlayer.Play(intro, () =>
+        {
+            LoadingScreen.CoverNextLoad();
+            if (loading != null) loading.allowSceneActivation = true;
+            else SceneManager.LoadScene(gameScene);
+        }, false);
     }
 
     private static void Quit()

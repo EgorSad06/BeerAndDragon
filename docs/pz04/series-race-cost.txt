@@ -1,0 +1,24 @@
+Серия race-cost: 3 вариантов x 5 кругов, прогрев 2, начало 2026-11-29 22:52
+Исполняемый файл: C:\Users\Huawei\bd-build\release\BeerAndDragon.exe
+  круг 1 local          timeMs=    99.914  invariant=ok
+  круг 1 interlocked    timeMs=   633.298  invariant=ok
+  круг 1 lock           timeMs=  5220.032  invariant=ok
+  круг 2 local          timeMs=   110.410  invariant=ok
+  круг 2 interlocked    timeMs=   688.804  invariant=ok
+  круг 2 lock           timeMs=  4846.223  invariant=ok
+  круг 3 local          timeMs=   111.239  invariant=ok
+  круг 3 interlocked    timeMs=   736.253  invariant=ok
+  круг 3 lock           timeMs=  5845.910  invariant=ok
+  круг 4 local          timeMs=    92.952  invariant=ok
+  круг 4 interlocked    timeMs=   634.484  invariant=ok
+  круг 4 lock           timeMs=  5360.995  invariant=ok
+  круг 5 local          timeMs=   104.866  invariant=ok
+  круг 5 interlocked    timeMs=   490.529  invariant=ok
+  круг 5 lock           timeMs=  5686.936  invariant=ok
+
+вариант               мин    медиана       макс  размах
+local              92.952    104.866    111.239   17.4%
+interlocked       490.529    634.484    736.253   38.7%
+lock             4846.223   5360.995   5845.910   18.6%
+
+Исходные значения: C:\Users\Huawei\BeerAndDragon\docs\pz04\data\race-cost\raw.csv; обработка: C:\Users\Huawei\BeerAndDragon\docs\pz04\data\race-cost\summary.csv

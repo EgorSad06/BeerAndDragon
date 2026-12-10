@@ -5,7 +5,7 @@ using UnityEngine;
 //  - MasterVolume -- общая громкость (AudioListener.volume);
 //  - MouseSensitivity -- множитель к sensX/sensY камеры (CameraPOV), InvertY -- инверсия мыши по вертикали;
 //  - FieldOfView -- угол обзора от первого лица (PlayerStatusEffects прибавляет к нему ускорение от энергетика);
-//  - CameraKick -- сила отдачи/тряски камеры от оружия и ударов (CameraPOV.AddRecoil), 0 -- выключено.
+//  - CameraKick -- сила отдачи/тряски камеры от оружия и ударов (CameraPOV.AddRecoil) и качания при ходьбе (CameraBob), 0 -- выключено.
 // Полноэкранный режим Unity запоминает сам, его здесь нет.
 public static class GameSettings
 {

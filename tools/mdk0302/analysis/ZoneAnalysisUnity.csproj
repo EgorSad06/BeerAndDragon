@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Расширенный контур статического анализа (МДК.03.02 ПЗ-3): весь рантайм-код игры (Assets/Game/Scripts без Editor)
+       компилируется вне Unity с анализаторами Roslyn (.NET SDK). Нужны DLL Unity с этой машины:
+         dotnet build tools/mdk0302/analysis/ZoneAnalysisUnity.csproj -p:UnityManaged=<...\Editor\Data\Managed> -p:ScriptAssemblies=<проект>\Library\ScriptAssemblies
+       Library/ScriptAssemblies появляется после первого открытия проекта в Unity. Отчёт: build/mdk0302/analysis-unity.sarif.
+       Правила — в zone.globalconfig рядом. Сборка не падает на находках: расширенный контур только сообщает (Quality Gate v1, К5). -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest-all</AnalysisLevel>
+    <!-- предупреждения компилятора, которые Unity тоже не показывает: устаревшее API, поля инспектора -->
+    <NoWarn>CS0618;CS0649;CS0414;CS0169</NoWarn>
+    <UnityManaged Condition="'$(UnityManaged)'==''">C:\Program Files\Unity\Hub\Editor\6000.3.0f1\Editor\Data\Managed</UnityManaged>
+    <ScriptAssemblies Condition="'$(ScriptAssemblies)'==''">$(MSBuildThisFileDirectory)..\..\..\Library\ScriptAssemblies</ScriptAssemblies>
+    <BaseIntermediateOutputPath>obj-unity\</BaseIntermediateOutputPath>
+    <ErrorLog>$(MSBuildThisFileDirectory)../../../build/mdk0302/analysis-unity.sarif,version=2.1</ErrorLog>
+  </PropertyGroup>
+  <ItemGroup>
+    <GlobalAnalyzerConfigFiles Include="zone.globalconfig" />
+    <Compile Include="../../../Assets/Game/Scripts/**/*.cs" Exclude="../../../Assets/Game/Scripts/Editor/**/*.cs" />
+    <Reference Include="$(UnityManaged)\UnityEngine\UnityEngine.*Module.dll" Private="false" />
+    <Reference Include="$(UnityManaged)\UnityEngine\UnityEditor.CoreModule.dll" Private="false" />
+    <Reference Include="$(ScriptAssemblies)\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="$(ScriptAssemblies)\REEBOO.RetroFx.Lite.dll" Private="false" />
+    <Reference Include="$(ScriptAssemblies)\Unity.*.dll" Exclude="$(ScriptAssemblies)\*Editor*.dll;$(ScriptAssemblies)\*CodeGen*.dll;$(ScriptAssemblies)\*Test*.dll;$(ScriptAssemblies)\*DocCodeSamples*.dll" Private="false" />
+  </ItemGroup>
+</Project>

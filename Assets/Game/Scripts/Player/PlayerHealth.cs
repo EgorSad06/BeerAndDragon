@@ -12,6 +12,12 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     public bool CanHeal => !IsDead && Health + pendingHeal < maxHealth;
 
     public event Action<float> Damaged;   // сколько сняли
+
+    // Доля входящего урона, которая проходит (стрик подката -- меньше 1, KickStreak)
+    [HideInInspector] public float incomingDamageMultiplier = 1f;
+
+    // Неуязвим (добиваем врага ударом в голову -- PlayerSlam)
+    [HideInInspector] public bool invulnerable;
     public event Action Died;
 
     private float pendingHeal;            // сколько ещё "дохиливается" по времени
@@ -23,6 +29,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     public void TakeDamage(float amount)
     {
+        if (invulnerable) return;
+        amount *= incomingDamageMultiplier;
         if (IsDead || amount <= 0f) return;
 
         Health = Mathf.Max(0f, Health - amount);
