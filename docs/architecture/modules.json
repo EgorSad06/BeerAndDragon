@@ -18,7 +18,7 @@
     },
     {
       "id": "Config", "status": "работает", "author": "EgorSad06", "layer": "core",
-      "responsibility": "Чтение и проверка game-config.json (targetFps, logLevel, decalPool)",
+      "responsibility": "Чтение и проверка game-config.json (targetFps, logLevel, decalPool, decalLimit — CR-001)",
       "contract": "GameConfig.TryParse(json) -> Values | ошибка; Load(args); Apply()",
       "files": ["Assets/Game/Scripts/Diagnostics/GameConfig.cs"], "location": "Assets/Game/Scripts/Diagnostics/GameConfig.cs",
       "dependsOn": ["Diagnostics", "ObjectPool"]
@@ -27,7 +27,7 @@
       "id": "Diagnostics", "status": "работает", "author": "EgorSad06", "layer": "core",
       "responsibility": "Журнал, версия сборки, запуск/завершение с кодом, smoke-прогон для CI",
       "contract": "GameLog.Info/Warn/Error/Verbose, Quit(code); BuildInfo.Full; -version, -ciSmoke N",
-      "files": ["Assets/Game/Scripts/Diagnostics/GameLog.cs", "Assets/Game/Scripts/Diagnostics/DiagnosticsRunner.cs", "Assets/Game/Scripts/Diagnostics/BuildInfo.cs"],
+      "files": ["Assets/Game/Scripts/Diagnostics/GameLog.cs", "Assets/Game/Scripts/Diagnostics/DiagnosticsRunner.cs", "Assets/Game/Scripts/Diagnostics/BuildInfo.cs", "Assets/Game/Scripts/Diagnostics/ProbeReport.cs", "Assets/Game/Scripts/Diagnostics/ProbeRunner.cs", "Assets/Game/Scripts/Diagnostics/LogSinkClient.cs"],
       "location": "Assets/Game/Scripts/Diagnostics/",
       "dependsOn": ["Config"]
     },
@@ -35,7 +35,7 @@
       "id": "Weapons", "status": "работает", "author": "EgorSad06", "layer": "gameplay",
       "responsibility": "Стрельба, меч, переключение оружия; точка сборки пула декалей",
       "contract": "Weapon: магазин, перезарядка, AddAmmo; WeaponSwitcher.Equip(name); Damageable",
-      "files": ["Assets/Game/Scripts/GunScript/Weapon.cs", "Assets/Game/Scripts/GunScript/AmmoMagazine.cs", "Assets/Game/Scripts/GunScript/Sword.cs", "Assets/Game/Scripts/GunScript/WeaponSwitcher.cs", "Assets/Game/Scripts/GunScript/WeaponSway.cs", "Assets/Game/Scripts/GunScript/Damageable.cs", "Assets/Game/Scripts/GunScript/RandomSpin.cs"],
+      "files": ["Assets/Game/Scripts/GunScript/Weapon.cs", "Assets/Game/Scripts/GunScript/AmmoMagazine.cs", "Assets/Game/Scripts/GunScript/WeaponSounds.cs", "Assets/Game/Scripts/GunScript/Sword.cs", "Assets/Game/Scripts/GunScript/WeaponSwitcher.cs", "Assets/Game/Scripts/GunScript/WeaponSway.cs", "Assets/Game/Scripts/GunScript/Damageable.cs", "Assets/Game/Scripts/GunScript/RandomSpin.cs"],
       "location": "Assets/Game/Scripts/GunScript/",
       "dependsOn": ["BulletHoles", "ObjectPool", "Config", "Diagnostics", "Items", "Movement", "Player"]
     },
@@ -87,6 +87,14 @@
       "contract": "будет определён в ПЗ по параллелизму",
       "files": [], "location": "—",
       "dependsOn": []
+    },
+    {
+      "id": "Lab", "status": "работает", "author": "EgorSad06", "layer": "tools",
+      "responsibility": "Эксперименты МДК.01.04 ПЗ-4 в собранной игре: таблица кучности дробовика (последовательная, Job System, разделяемая сводка), чтение набора файлов",
+      "contract": "-cpuProbe S -threads p [-parts n]; -raceProbe S -threads p -raceVariant racy|lock|interlocked|local; -ioPrepare / -ioProbe каталог -ioConcurrency k -ioCache warm|cold; -scene имя",
+      "files": ["Assets/Game/Scripts/Diagnostics/ExperimentProbes.cs", "Assets/Game/Scripts/Diagnostics/IoProbe.cs", "Assets/Game/Scripts/GunScript/ShotTable.cs", "Assets/Game/Scripts/GunScript/ShotTableJobs.cs"],
+      "location": "Assets/Game/Scripts/Diagnostics/, Assets/Game/Scripts/GunScript/",
+      "dependsOn": ["Diagnostics"]
     }
   ],
   "cycles": [

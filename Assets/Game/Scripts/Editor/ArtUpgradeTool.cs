@@ -52,8 +52,8 @@ public static class ArtUpgradeTool
 
     public static void PixelUi()
     {
-        string bars = UiDir + "/04.png", steps = UiDir + "/05.png";
-        if (!File.Exists(bars) || !File.Exists(steps))
+        string bars = UiDir + "/04.png";
+        if (!File.Exists(bars))
         {
             Debug.LogWarning("[Art] Нет Pixel UI pack 3 -- HUD остаётся прежним");
             return;
@@ -68,20 +68,10 @@ public static class ArtUpgradeTool
 
         Undo.RecordObject(hud, "Pixel HUD");
         // Координаты -- в пикселях листа от левого верхнего угла
-        hud.hpFrame = Crop(bars, new RectInt(0, 35, 48, 11), "UI_HpFrame");      // медная рамка
-        hud.hpEmpty = Crop(bars, new RectInt(291, 6, 42, 5), "UI_HpEmpty");
-        hud.hpFill = Crop(bars, new RectInt(51, 6, 42, 5), "UI_HpFill");          // красная
-        hud.hpTrail = Crop(bars, new RectInt(51, 22, 42, 5), "UI_HpTrail");       // жёлтая -- "след" урона
         hud.smallFrame = Crop(bars, new RectInt(3, 99, 42, 11), "UI_SmallFrame");
         hud.smallEmpty = Crop(bars, new RectInt(295, 70, 34, 5), "UI_SmallEmpty");
         hud.boostFill = Crop(bars, new RectInt(55, 118, 34, 5), "UI_BoostFill");  // зелёная
         hud.specialFill = Crop(bars, new RectInt(55, 86, 34, 5), "UI_SpecialFill"); // жёлтая
-
-        // Лесенка: в листе слева направо от полной к пустой, в HUD нужна от пустой к полной
-        const int frames = 8;
-        hud.speedSteps = new Sprite[frames];
-        for (int i = 0; i < frames; i++)
-            hud.speedSteps[frames - 1 - i] = Crop(steps, new RectInt(5 + 48 * i, 2, 37, 14), "UI_Speed" + (frames - 1 - i));
         EditorUtility.SetDirty(hud);
     }
 
@@ -109,7 +99,7 @@ public static class ArtUpgradeTool
         return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 
-    static Texture2D LoadReadable(string path)
+    internal static Texture2D LoadReadable(string path)
     {
         Texture2D t = new Texture2D(2, 2, TextureFormat.RGBA32, false);
         t.LoadImage(File.ReadAllBytes(path));
@@ -202,7 +192,7 @@ public static class ArtUpgradeTool
     }
 
     // Длинная ось банки -> +Y
-    static Matrix4x4 UprightMatrix(Mesh mesh)
+    internal static Matrix4x4 UprightMatrix(Mesh mesh)
     {
         Vector3 s = mesh.bounds.size;
         Quaternion r = Quaternion.identity;
@@ -419,7 +409,7 @@ public static class ArtUpgradeTool
 
     // ================= Общее =================
 
-    static GameObject MeshChild(string name, Transform parent, Mesh mesh, Material mat, Matrix4x4 local)
+    internal static GameObject MeshChild(string name, Transform parent, Mesh mesh, Material mat, Matrix4x4 local)
     {
         GameObject go = new GameObject(name);
         go.transform.SetParent(parent, false);
@@ -432,10 +422,10 @@ public static class ArtUpgradeTool
         return go;
     }
 
-    static Bounds TransformedBounds(Mesh mesh, Matrix4x4 m) =>
+    internal static Bounds TransformedBounds(Mesh mesh, Matrix4x4 m) =>
         G.BoundsOf(mesh.vertices.Select(v => m.MultiplyPoint3x4(v)).ToList());
 
-    static void SetIcon(string itemPath, Sprite icon)
+    internal static void SetIcon(string itemPath, Sprite icon)
     {
         ItemDefinition item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(itemPath);
         if (item == null || icon == null) return;
@@ -443,7 +433,7 @@ public static class ArtUpgradeTool
         EditorUtility.SetDirty(item);
     }
 
-    static Sprite SaveIcon(Texture2D tex, string name)
+    internal static Sprite SaveIcon(Texture2D tex, string name)
     {
         string path = G.IconsDir + "/" + name + ".png";
         G.SavePng(tex, path, true, true);
@@ -452,7 +442,7 @@ public static class ArtUpgradeTool
 
     // Маленький программный растеризатор: ортографическая проекция вдоль -Z, текстура по UV,
     // z-буфер, простая подсветка и чёрный контур. Нужен, чтобы иконка точно совпадала с моделью.
-    static Texture2D RenderIcon(Mesh mesh, Matrix4x4 view, Texture2D tex, int size, bool shade)
+    internal static Texture2D RenderIcon(Mesh mesh, Matrix4x4 view, Texture2D tex, int size, bool shade)
     {
         Vector3[] v = mesh.vertices.Select(p => view.MultiplyPoint3x4(p)).ToArray();
         Vector2[] uv = mesh.uv;

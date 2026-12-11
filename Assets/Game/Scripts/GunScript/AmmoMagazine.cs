@@ -30,7 +30,7 @@ public sealed class AmmoMagazine
     public int MagazineSize { get; }
     /// <summary>Предел запаса при подборе коробок (≥ 0).</summary>
     public int MaxReserve { get; }
-    /// <summary>Время перезарядки (или одного патрона в режиме «по одному»), секунды, ≥ 0.</summary>
+    /// <summary>Время перезарядки (или одного патрона в режиме «по одному»), секунды, конечное, ≥ 0.</summary>
     public float ReloadTime { get; }
     /// <summary>Бесконечный запас: перезарядка не тратит запас, коробки не подбираются.</summary>
     public bool InfiniteReserve { get; }
@@ -48,7 +48,7 @@ public sealed class AmmoMagazine
     /// <param name="magazineSize">Вместимость магазина, ≥ 1.</param>
     /// <param name="reserve">Стартовый запас, ≥ 0.</param>
     /// <param name="maxReserve">Предел запаса при подборе, ≥ 0.</param>
-    /// <param name="reloadTime">Время перезарядки, секунды, ≥ 0.</param>
+    /// <param name="reloadTime">Время перезарядки, секунды, конечное, ≥ 0 (NaN и +∞ — ошибка).</param>
     /// <param name="infiniteReserve">Бесконечный запас.</param>
     /// <param name="oneByOne">Заряжать по одному патрону.</param>
     /// <exception cref="ArgumentOutOfRangeException">Параметр вне допустимого диапазона.</exception>
@@ -58,7 +58,9 @@ public sealed class AmmoMagazine
         if (magazineSize < 1) throw new ArgumentOutOfRangeException(nameof(magazineSize), magazineSize, "магазин должен вмещать хотя бы 1 патрон");
         if (reserve < 0) throw new ArgumentOutOfRangeException(nameof(reserve), reserve, "запас не может быть отрицательным");
         if (maxReserve < 0) throw new ArgumentOutOfRangeException(nameof(maxReserve), maxReserve, "предел запаса не может быть отрицательным");
-        if (!(reloadTime >= 0f)) throw new ArgumentOutOfRangeException(nameof(reloadTime), reloadTime, "время перезарядки должно быть ≥ 0");
+        // DEF-1 (МДК.03.02 ПЗ-4): +∞ проходило проверку «≥ 0», и перезарядка не завершалась никогда (FR-WPN-04.1, спецификация 1.2)
+        if (!(reloadTime >= 0f) || float.IsInfinity(reloadTime))
+            throw new ArgumentOutOfRangeException(nameof(reloadTime), reloadTime, "время перезарядки должно быть конечным числом ≥ 0");
 
         MagazineSize = magazineSize;
         MaxReserve = maxReserve;

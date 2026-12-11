@@ -1,0 +1,103 @@
+=== 1. после запуска: сцена загружена, серия не началась
+> ps -o pid,nlwp,rss,vsz,time -p 1238
+    PID NLWP   RSS    VSZ     TIME
+   1238   46 183312 5802392 00:00:01
+> grep -E 'Threads|VmRSS|VmSize' /proc/1238/status
+VmSize:	 5802392 kB
+VmRSS:	  183312 kB
+Threads:	46
+> ls -l /proc/1238/fd | всего / по типам
+дескрипторов: 25
+      6 socket
+      4 /dev/*
+      3 /tmp/bd-obs/game.log
+      2 библиотеки/шрифты
+      2 /tmp/bd-linux/BeerAndDragon_Data/sharedassets1.assets.resS
+      1 resources
+      1 0
+      1 /tmp/bd-linux/BeerAndDragon_Data/sharedassets0.assets.resS
+      1 /tmp/bd-linux/BeerAndDragon_Data/resources.assets.resS
+      1 /tmp/bd-linux/BeerAndDragon_Data/resources.assets
+      1 /tmp/bd-linux/BeerAndDragon_Data/globalgamemanagers.assets.resS
+      1 /tmp/bd-linux/BeerAndDragon_Data/Resources/unity_builtin_extra
+> ls -l /proc/1238/fd | grep -E 'obs.csv|game_|\.log|socket' (дескрипторы собственного кода)
+10 -> socket:[15535]
+11 -> socket:[15536]
+18 -> /root/.config/unity3d/DefaultCompany/BeerAndDragon/logs/game_20261129_230827.log
+19 -> socket:[15538]
+6 -> socket:[15530]
+8 -> socket:[15531]
+9 -> socket:[15533]
+> ss -tnp | grep 5058
+ESTAB 0      0          127.0.0.1:52312    127.0.0.1:5058  users:(("BeerAndDragon.x",pid=1238,fd=19))
+ESTAB 0      0          127.0.0.1:5058     127.0.0.1:52312 users:(("python3",pid=1234,fd=4))         
+
+=== 2. во время сценария: серия идёт, отчёт открыт
+> ps -o pid,nlwp,rss,vsz,time -p 1238
+    PID NLWP   RSS    VSZ     TIME
+   1238   46 188816 5802408 00:00:04
+> grep -E 'Threads|VmRSS|VmSize' /proc/1238/status
+VmSize:	 5802408 kB
+VmRSS:	  188816 kB
+Threads:	46
+> ls -l /proc/1238/fd | всего / по типам
+дескрипторов: 26
+      6 socket
+      4 /dev/*
+      3 /tmp/bd-obs/game.log
+      2 библиотеки/шрифты
+      2 /tmp/bd-linux/BeerAndDragon_Data/sharedassets1.assets.resS
+      1 resources
+      1 0
+      1 /tmp/bd-obs/obs.csv.tmp
+      1 /tmp/bd-linux/BeerAndDragon_Data/sharedassets0.assets.resS
+      1 /tmp/bd-linux/BeerAndDragon_Data/resources.assets.resS
+      1 /tmp/bd-linux/BeerAndDragon_Data/resources.assets
+      1 /tmp/bd-linux/BeerAndDragon_Data/globalgamemanagers.assets.resS
+> ls -l /proc/1238/fd | grep -E 'obs.csv|game_|\.log|socket' (дескрипторы собственного кода)
+10 -> socket:[15535]
+11 -> socket:[15536]
+18 -> /root/.config/unity3d/DefaultCompany/BeerAndDragon/logs/game_20261129_230827.log
+19 -> socket:[15538]
+23 -> /tmp/bd-obs/obs.csv.tmp
+6 -> socket:[15530]
+8 -> socket:[15531]
+9 -> socket:[15533]
+> ss -tnp | grep 5058
+ESTAB 0      0          127.0.0.1:52312    127.0.0.1:5058  users:(("BeerAndDragon.x",pid=1238,fd=19))
+ESTAB 0      0          127.0.0.1:5058     127.0.0.1:52312 users:(("python3",pid=1234,fd=4))         
+
+=== 3. после сценария: отчёт опубликован, идёт -probeHold
+> ps -o pid,nlwp,rss,vsz,time -p 1238
+    PID NLWP   RSS    VSZ     TIME
+   1238   46 189712 5802408 00:00:16
+> grep -E 'Threads|VmRSS|VmSize' /proc/1238/status
+VmSize:	 5802408 kB
+VmRSS:	  189712 kB
+Threads:	46
+> ls -l /proc/1238/fd | всего / по типам
+дескрипторов: 26
+      6 socket
+      4 /dev/*
+      3 /tmp/bd-obs/game.log
+      2 библиотеки/шрифты
+      2 /tmp/bd-linux/BeerAndDragon_Data/sharedassets1.assets.resS
+      1 resources
+      1 0
+      1 /tmp/bd-linux/BeerAndDragon_Data/sharedassets1.resource
+      1 /tmp/bd-linux/BeerAndDragon_Data/sharedassets0.assets.resS
+      1 /tmp/bd-linux/BeerAndDragon_Data/resources.assets.resS
+      1 /tmp/bd-linux/BeerAndDragon_Data/resources.assets
+      1 /tmp/bd-linux/BeerAndDragon_Data/globalgamemanagers.assets.resS
+> ls -l /proc/1238/fd | grep -E 'obs.csv|game_|\.log|socket' (дескрипторы собственного кода)
+10 -> socket:[15535]
+11 -> socket:[15536]
+18 -> /root/.config/unity3d/DefaultCompany/BeerAndDragon/logs/game_20261129_230827.log
+19 -> socket:[15538]
+6 -> socket:[15530]
+8 -> socket:[15531]
+9 -> socket:[15533]
+> ss -tnp | grep 5058
+ESTAB 0      0          127.0.0.1:52312    127.0.0.1:5058  users:(("BeerAndDragon.x",pid=1238,fd=19))
+ESTAB 0      0          127.0.0.1:5058     127.0.0.1:52312 users:(("python3",pid=1234,fd=4))         
+

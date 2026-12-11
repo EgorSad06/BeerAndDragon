@@ -1,0 +1,42 @@
+Серия decal-alt: 6 вариантов x 5 кругов, прогрев 2, начало 2026-11-29 22:55
+Исполняемый файл: C:\Users\Huawei\bd-build\release\BeerAndDragon.exe
+  круг 1 bounded-60     timeMs=    44.521
+  круг 1 bounded-250    timeMs=   123.775
+  круг 1 bounded-1000   timeMs=   437.675
+  круг 1 linked-60      timeMs=    18.354
+  круг 1 linked-250     timeMs=    19.506
+  круг 1 linked-1000    timeMs=    19.024
+  круг 2 bounded-60     timeMs=    42.332
+  круг 2 bounded-250    timeMs=   129.211
+  круг 2 bounded-1000   timeMs=   453.963
+  круг 2 linked-60      timeMs=    18.563
+  круг 2 linked-250     timeMs=    18.373
+  круг 2 linked-1000    timeMs=    19.443
+  круг 3 bounded-60     timeMs=    42.425
+  круг 3 bounded-250    timeMs=   125.553
+  круг 3 bounded-1000   timeMs=   461.473
+  круг 3 linked-60      timeMs=    18.643
+  круг 3 linked-250     timeMs=    18.079
+  круг 3 linked-1000    timeMs=    19.136
+  круг 4 bounded-60     timeMs=    42.470
+  круг 4 bounded-250    timeMs=   127.108
+  круг 4 bounded-1000   timeMs=   454.676
+  круг 4 linked-60      timeMs=    18.852
+  круг 4 linked-250     timeMs=    18.180
+  круг 4 linked-1000    timeMs=    19.067
+  круг 5 bounded-60     timeMs=    42.451
+  круг 5 bounded-250    timeMs=   122.150
+  круг 5 bounded-1000   timeMs=   453.862
+  круг 5 linked-60      timeMs=    18.227
+  круг 5 linked-250     timeMs=    19.060
+  круг 5 linked-1000    timeMs=    18.911
+
+вариант               мин    медиана       макс  размах
+bounded-60         42.332     42.451     44.521    5.2%
+bounded-250       122.150    125.553    129.211    5.6%
+bounded-1000      437.675    453.963    461.473    5.2%
+linked-60          18.227     18.563     18.852    3.4%
+linked-250         18.079     18.373     19.506    7.8%
+linked-1000        18.911     19.067     19.443    2.8%
+
+Исходные значения: C:\Users\Huawei\BeerAndDragon\docs\pz04\data\decal-alt\raw.csv; обработка: C:\Users\Huawei\BeerAndDragon\docs\pz04\data\decal-alt\summary.csv

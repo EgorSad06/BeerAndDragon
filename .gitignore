@@ -131,3 +131,8 @@ tools/pz01/AsmInspect/obj/
 !tools/pz02/PoolDoc/PoolDoc.csproj
 tools/pz02/PoolDoc/bin/
 tools/pz02/PoolDoc/obj/
+.aider*
+
+# Python cache
+__pycache__/
+*.pyc

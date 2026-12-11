@@ -1,0 +1,2 @@
+Boombox -- Poly Haven, лицензия CC0 (public domain).
+Модель сконвертирована tools/blender/boombox_to_fbx.py: FBX + диффузные текстуры 1024 px.

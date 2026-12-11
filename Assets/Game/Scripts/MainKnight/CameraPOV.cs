@@ -26,6 +26,9 @@ public class CameraPOV : MonoBehaviour
     Vector2 recoilCurrent;
     Vector2 recoilTarget;
 
+    // Покачивание (CameraBob): кивок, поворот и крен в градусах поверх мыши и отдачи
+    public Vector3 Shake { get; set; }
+
     private void Start()
     {
         Cursor.lockState = CursorLockMode. Locked;
@@ -37,8 +40,10 @@ public class CameraPOV : MonoBehaviour
     {
         if (PlayerInputLock.Locked) return; // открыт инвентарь или игрок мёртв
 
-        float mouseX = Input.GetAxisRaw("Mouse X") * Time.deltaTime * sensX;
-        float mouseY = Input.GetAxisRaw("Mouse Y") * Time.deltaTime * sensY;
+        // чувствительность и инверсия -- из настроек игрока (GameSettings, страница SETTINGS в меню)
+        float sens = GameSettings.MouseSensitivity;
+        float mouseX = Input.GetAxisRaw("Mouse X") * Time.deltaTime * sensX * sens;
+        float mouseY = Input.GetAxisRaw("Mouse Y") * Time.deltaTime * sensY * sens * (GameSettings.InvertY ? -1f : 1f);
 
         yRotation += mouseX;
         xRotation -= mouseY;
@@ -48,15 +53,16 @@ public class CameraPOV : MonoBehaviour
         recoilCurrent = Vector2.Lerp(recoilCurrent, recoilTarget, Time.deltaTime * recoilSnappiness);
         recoilTarget = Vector2.Lerp(recoilTarget, Vector2.zero, Time.deltaTime * recoilReturnSpeed);
 
-        float pitch = Mathf.Clamp(xRotation + recoilCurrent.x, -90f, 90f);
-        transform.rotation = Quaternion.Euler(pitch, yRotation + recoilCurrent.y, 0);
+        float pitch = Mathf.Clamp(xRotation + recoilCurrent.x + Shake.x, -90f, 90f);
+        transform.rotation = Quaternion.Euler(pitch, yRotation + recoilCurrent.y + Shake.y, Shake.z);
         orientation.rotation = Quaternion.Euler(0, yRotation, 0);
     }
 
     // Вызывается оружием при выстреле: pitch -- вверх, yaw -- в сторону (градусы)
+    // Сила умножается на GameSettings.CameraKick (настройка «тряска камеры»)
     public void AddRecoil(float pitch, float yaw)
     {
-        recoilTarget += new Vector2(-pitch, yaw);
+        recoilTarget += new Vector2(-pitch, yaw) * GameSettings.CameraKick;
     }
 
 

@@ -17,6 +17,7 @@ public static class WeaponSetupTool
     const string ShotgunTex = ShotgunDir + "/Files/DoubleBarrelShotgun/Textures/DBShotgunText.png";
     const string ShellTex = ShotgunDir + "/Files/DoubleBarrelShotgun/Textures/shotgunShellTexture.jpg";
     const string BulletHoleTex = "Assets/Game/Assets/guns/tuff/bullet_holl.png";
+    const string ShotgunSounds = "Assets/Game/Assets/Sounds/Shotgun/";
 
     const string CigDir = "Assets/Game/Assets/things/PSXCigarette Pack[FIXED]";
     const string CigPackFbx = CigDir + "/CigarettePack/CigarettePacks/PackCigarettesStandard.fbx";
@@ -250,6 +251,10 @@ public static class WeaponSetupTool
         w.muzzleFlashPrefab = G.MuzzleFlashPrefab();
         w.muzzleFlashLifetime = 0.05f;
         w.audioSource = audio;
+        w.fireSound = AssetDatabase.LoadAssetAtPath<AudioClip>(ShotgunSounds + "shotgun_fire.ogg");
+        w.fireVolume = 0.56f;
+        w.reloadSound = AssetDatabase.LoadAssetAtPath<AudioClip>(ShotgunSounds + "shotgun_shell_insert.wav");
+        w.emptySound = AssetDatabase.LoadAssetAtPath<AudioClip>(ShotgunSounds + "shotgun_empty.wav");
         w.bulletHolePrefab = G.BulletHolePrefab(AssetDatabase.LoadAssetAtPath<Texture2D>(BulletHoleTex));
         w.flipDecalNormal = true; // у Quad лицевая сторона смотрит в -Z
         w.decalOffset = 0.01f;
@@ -320,11 +325,10 @@ public static class WeaponSetupTool
 
         GameObject root = new GameObject("Sword");
         root.transform.SetParent(holder, false);
-        root.transform.localPosition = new Vector3(0.28f, -0.32f, 0.4f);
+        root.transform.localPosition = new Vector3(-0.5f, -0.64f, 0.85f);   // как Sword.holdPosition
 
         GameObject pivot = new GameObject("Pivot");
         pivot.transform.SetParent(root.transform, false);
-        pivot.transform.localRotation = Quaternion.Euler(35f, -10f, 20f);
 
         GameObject model = G.MeshObject("Model", pivot.transform, G.SwordMesh(), steel, gold, leather);
         model.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;

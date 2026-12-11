@@ -1,0 +1,48 @@
+Серия io-cold: 7 вариантов x 5 кругов, прогрев 2, начало 2026-11-29 20:41
+Исполняемый файл: C:\Users\Huawei\bd-build\release\BeerAndDragon.exe
+  круг 1 cold-k1        timeMs=    51.724  checksum=33329606
+  круг 1 cold-k2        timeMs=    25.866  checksum=33329606
+  круг 1 cold-k4        timeMs=    15.396  checksum=33329606
+  круг 1 cold-k8        timeMs=     9.359  checksum=33329606
+  круг 1 cold-k16       timeMs=     6.907  checksum=33329606
+  круг 1 cold-k32       timeMs=     8.868  checksum=33329606
+  круг 1 cold-k64       timeMs=    11.225  checksum=33329606
+  круг 2 cold-k1        timeMs=    45.483  checksum=33329606
+  круг 2 cold-k2        timeMs=    28.301  checksum=33329606
+  круг 2 cold-k4        timeMs=    13.318  checksum=33329606
+  круг 2 cold-k8        timeMs=     8.423  checksum=33329606
+  круг 2 cold-k16       timeMs=     6.459  checksum=33329606
+  круг 2 cold-k32       timeMs=     8.280  checksum=33329606
+  круг 2 cold-k64       timeMs=    10.364  checksum=33329606
+  круг 3 cold-k1        timeMs=    49.854  checksum=33329606
+  круг 3 cold-k2        timeMs=    28.273  checksum=33329606
+  круг 3 cold-k4        timeMs=    13.867  checksum=33329606
+  круг 3 cold-k8        timeMs=     9.281  checksum=33329606
+  круг 3 cold-k16       timeMs=     7.334  checksum=33329606
+  круг 3 cold-k32       timeMs=     8.441  checksum=33329606
+  круг 3 cold-k64       timeMs=    11.481  checksum=33329606
+  круг 4 cold-k1        timeMs=    50.710  checksum=33329606
+  круг 4 cold-k2        timeMs=    44.638  checksum=33329606
+  круг 4 cold-k4        timeMs=    14.068  checksum=33329606
+  круг 4 cold-k8        timeMs=     9.612  checksum=33329606
+  круг 4 cold-k16       timeMs=     7.384  checksum=33329606
+  круг 4 cold-k32       timeMs=     8.568  checksum=33329606
+  круг 4 cold-k64       timeMs=    11.718  checksum=33329606
+  круг 5 cold-k1        timeMs=    46.433  checksum=33329606
+  круг 5 cold-k2        timeMs=    25.549  checksum=33329606
+  круг 5 cold-k4        timeMs=    14.507  checksum=33329606
+  круг 5 cold-k8        timeMs=     8.656  checksum=33329606
+  круг 5 cold-k16       timeMs=     6.721  checksum=33329606
+  круг 5 cold-k32       timeMs=     7.381  checksum=33329606
+  круг 5 cold-k64       timeMs=    19.490  checksum=33329606
+
+вариант               мин    медиана       макс  размах
+cold-k1            45.483     49.854     51.724   12.5%    320.9 МиБ/с
+cold-k2            25.549     28.273     44.638   67.5%    565.9 МиБ/с
+cold-k4            13.318     14.068     15.396   14.8%   1137.4 МиБ/с
+cold-k8             8.423      9.281      9.612   12.8%   1724.0 МиБ/с
+cold-k16            6.459      6.907      7.384   13.4%   2316.5 МиБ/с
+cold-k32            7.381      8.441      8.868   17.6%   1895.5 МиБ/с
+cold-k64           10.364     11.481     19.490   79.5%   1393.6 МиБ/с
+
+Исходные значения: C:\Users\Huawei\BeerAndDragon\docs\pz04\data\io-cold\raw.csv; обработка: C:\Users\Huawei\BeerAndDragon\docs\pz04\data\io-cold\summary.csv

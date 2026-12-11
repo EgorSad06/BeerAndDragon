@@ -1,0 +1,24 @@
+Серия decal-base: 3 вариантов x 5 кругов, прогрев 2, начало 2026-11-29 22:54
+Исполняемый файл: C:\Users\Huawei\bd-build\release\BeerAndDragon.exe
+  круг 1 bounded-60     timeMs=    41.805
+  круг 1 bounded-250    timeMs=   123.612
+  круг 1 bounded-1000   timeMs=   449.983
+  круг 2 bounded-60     timeMs=    42.306
+  круг 2 bounded-250    timeMs=   124.239
+  круг 2 bounded-1000   timeMs=   453.494
+  круг 3 bounded-60     timeMs=    42.261
+  круг 3 bounded-250    timeMs=   139.432
+  круг 3 bounded-1000   timeMs=   448.013
+  круг 4 bounded-60     timeMs=    42.601
+  круг 4 bounded-250    timeMs=   124.266
+  круг 4 bounded-1000   timeMs=   455.891
+  круг 5 bounded-60     timeMs=    42.705
+  круг 5 bounded-250    timeMs=   123.837
+  круг 5 bounded-1000   timeMs=   436.999
+
+вариант               мин    медиана       макс  размах
+bounded-60         41.805     42.306     42.705    2.1%
+bounded-250       123.612    124.239    139.432   12.7%
+bounded-1000      436.999    449.983    455.891    4.2%
+
+Исходные значения: C:\Users\Huawei\BeerAndDragon\docs\pz04\data\decal-base\raw.csv; обработка: C:\Users\Huawei\BeerAndDragon\docs\pz04\data\decal-base\summary.csv

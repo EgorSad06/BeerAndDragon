@@ -13,8 +13,21 @@ public class Damageable : MonoBehaviour, IDamageable
     public Color flashColor = Color.red;
     public float flashTime = 0.08f;
 
+    // Доля урона, которая проходит (щит в блоке -- меньше 1, парирование -- 0)
+    [HideInInspector] public float damageMultiplier = 1f;
+
     public float Health { get; private set; }
     public bool IsDead => Health <= 0f;
+
+    // Последнее попадание (TakeHit): точка и толчок; ноль -- урон пришёл без направления (TakeDamage)
+    public Vector3 LastHitPoint { get; private set; }
+    public Vector3 LastHitImpulse { get; private set; }
+
+    // Вызывается при каждом попадании (урон до множителя) -- например, чтобы щит дрогнул от удара
+    public event System.Action<float> Damaged;
+
+    // Вызывается один раз при смерти (до удаления) -- например, чтобы враг проиграл анимацию смерти
+    public event System.Action Died;
 
     private Renderer[] renderers;
     private MaterialPropertyBlock mpb;
@@ -31,8 +44,19 @@ public class Damageable : MonoBehaviour, IDamageable
 
     public void TakeDamage(float amount)
     {
-        if (IsDead) return;
+        TakeHit(amount, transform.position, Vector3.zero);
+    }
 
+    // Урон с местом и направлением удара -- по ним, например, разлетаются кости скелета
+    public void TakeHit(float amount, Vector3 point, Vector3 impulse)
+    {
+        if (IsDead) return;
+        LastHitPoint = point;
+        LastHitImpulse = impulse;
+
+        Damaged?.Invoke(amount);
+        amount *= damageMultiplier;
+        if (amount <= 0f) return;
         Health -= amount;
         flashTimer = flashTime;
         SetFlash(true);
@@ -69,6 +93,7 @@ public class Damageable : MonoBehaviour, IDamageable
 
     private void Die()
     {
+        Died?.Invoke();
         if (deathEffectPrefab != null)
             Instantiate(deathEffectPrefab, transform.position, Quaternion.identity);
 

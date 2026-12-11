@@ -15,8 +15,6 @@ public class KnightAnimator : MonoBehaviour
     public Rigidbody body;
     public KnightMovement movement;
     public SkaterController skater;
-    public WallClimb wallClimb;
-    public WallRunSurface wallRun;
     public WeaponSwitcher weaponSwitcher;
     public PlayerHealth health;
     public ItemUser itemUser;
@@ -33,6 +31,20 @@ public class KnightAnimator : MonoBehaviour
     [Header("Skate IK (ноги на деке)")]
     [Range(0.2f, 0.9f)] public float stanceWidth = 0.55f;   // доля половины длины доски
     public float flipFootLift = 0.22f;
+
+    [Header("Йога (YogaMiniGame)")]
+    public bool exercising;                 // асаны вместо обычных поз; виден и при камере у головы
+    public int exercisePose;                // номер асаны (по кругу, ExercisePoseCount штук)
+    [Range(0f, 1f)] public float exerciseWobble;   // промах -- рыцаря шатает
+    public const int ExercisePoseCount = 8;
+
+    [Header("Вечеринка (HarlequinParty)")]
+    public bool forceAirborne;
+    public bool showInCutscene;              // кат-сцена (посадка на ковёр): камера сбоку -- тело видно, даже если голова рядом с камерой              // поза прыжка, даже если KnightMovement выключен (кат-сцены: прыжок на ковёр)
+    public bool dancing;                    // лютый танец под музыку; виден и при камере у головы
+    public float danceBpm = 128f;
+    public float danceTime = -1f;           // время от первой сильной доли песни (ставит HarlequinParty); < 0 -- Time.time
+    public float danceSharpness = 24f;      // в танце позы меняются резче, чтобы попадать в долю
 
     public Transform HeadBone => boneHead;
     public Transform HandBone => handR;
@@ -105,8 +117,6 @@ public class KnightAnimator : MonoBehaviour
         if (body == null) body = player.GetComponent<Rigidbody>();
         if (movement == null) movement = player.GetComponent<KnightMovement>();
         if (skater == null) skater = player.GetComponent<SkaterController>();
-        if (wallClimb == null) wallClimb = player.GetComponent<WallClimb>();
-        if (wallRun == null) wallRun = player.GetComponent<WallRunSurface>();
         if (weaponSwitcher == null) weaponSwitcher = player.GetComponentInChildren<WeaponSwitcher>(true);
         if (health == null) health = player.GetComponent<PlayerHealth>();
         if (itemUser == null) itemUser = player.GetComponent<ItemUser>();
@@ -177,7 +187,8 @@ public class KnightAnimator : MonoBehaviour
         UpdateVisibility();
 
         Pose target = ItemUsePose(ComputeTargetPose(dt));
-        current = Pose.Lerp(current, target, 1f - Mathf.Exp(-poseSharpness * dt));
+        float sharp = dancing ? danceSharpness : poseSharpness;
+        current = Pose.Lerp(current, target, 1f - Mathf.Exp(-sharp * dt));
         ApplyPose(current);
         ApplyDeath(dt);
     }
@@ -199,7 +210,8 @@ public class KnightAnimator : MonoBehaviour
     private void UpdateVisibility()
     {
         if (!hideInFirstPerson || viewCamera == null || boneHead == null) return;
-        bool fp = Vector3.Distance(viewCamera.position, boneHead.position) < firstPersonDistance && (health == null || !health.IsDead);
+        if (health != null && health.IsDead) return;   // после смерти не меняем: камера падает (DeathCamera), своё тело ей видеть незачем
+        bool fp = !showInCutscene && !exercising && !dancing && Vector3.Distance(viewCamera.position, boneHead.position) < firstPersonDistance;
         if (fp == shadowOnly) return;
         shadowOnly = fp;
         foreach (Renderer r in renderers)
@@ -233,33 +245,24 @@ public class KnightAnimator : MonoBehaviour
             return p;
         }
 
+        if (exercising)
+            return ExercisePose(exercisePose, t, exerciseWobble);
+
+        if (dancing)
+            return DancePose(danceTime >= 0f ? danceTime : t, danceBpm);
+
         if (skater != null && skater.IsRiding)
             return SkatePose(p, t, speed, vel);
 
-        if (wallClimb != null && wallClimb.IsClinging)
-        {
-            // Висим на стене: руки вверх, ноги чуть согнуты
-            p.armL = 150f; p.armR = 150f; p.armOutL = 15f; p.armOutR = 15f; p.elbowL = 20f; p.elbowR = 20f;
-            p.legL = 15f; p.legR = -5f; p.kneeL = 40f; p.kneeR = 30f; p.headPitch = -25f;
-            return p;
-        }
-
         KnightMovement.MovementState state = movement != null ? movement.state : KnightMovement.MovementState.walking;
-        bool grounded = movement == null || movement.IsGrounded();
-        bool wallRunning = wallRun != null && wallRun.IsRunning;
+        bool grounded = !forceAirborne && (movement == null || movement.IsGrounded());
 
-        if (wallRunning)
+        if (state == KnightMovement.MovementState.sliding)
         {
-            p = RunCycle(p, Mathf.Max(speed, 8f), dt, 1.2f);
-            p.bodyPitch += 8f;
-            p.armOutL += 25f; p.armOutR += 25f;
-        }
-        else if (state == KnightMovement.MovementState.sliding)
-        {
-            // Подкат: одна нога вперёд, корпус назад
+            // Подкат: правая нога вперёд (её же видно от первого лица), корпус назад
             p.bodyPitch = -25f; p.bodyDrop = 0.45f;
-            p.legL = 70f; p.kneeL = 10f;
-            p.legR = 20f; p.kneeR = 95f;
+            p.legR = 70f; p.kneeR = 10f;
+            p.legL = 20f; p.kneeL = 95f;
             p.armL = 40f; p.armR = -20f; p.armOutL = 35f; p.armOutR = 45f; p.elbowL = 30f;
             p.headPitch = 10f;
         }
@@ -296,6 +299,147 @@ public class KnightAnimator : MonoBehaviour
         }
 
         return WeaponArms(p);
+    }
+
+    // Асаны мини-игры йоги: каждая следующая нелепее; всё мелко дрожит от натуги, промах -- шатает и подгибает колени
+    private static Pose ExercisePose(int index, float t, float wobble)
+    {
+        Pose p = default;
+        switch (((index % ExercisePoseCount) + ExercisePoseCount) % ExercisePoseCount)
+        {
+            case 0:     // «дерево»: правое колено вбок, руки над головой
+                p.legR = 30f; p.kneeR = 120f; p.legOutR = 55f;
+                p.armL = 170f; p.armR = 170f; p.armOutL = 10f; p.armOutR = 10f; p.elbowL = 25f; p.elbowR = 25f;
+                break;
+            case 1:     // «воин»: выпад, руки в стороны, корпус вполоборота
+                p.legL = 50f; p.kneeL = 60f; p.legR = -35f; p.bodyDrop = 0.22f; p.bodyYaw = 25f;
+                p.armOutL = 88f; p.armOutR = 88f; p.headPitch = -10f;
+                break;
+            case 2:     // наклон до пола
+                p.bodyPitch = 75f; p.armL = 80f; p.armR = 80f; p.headPitch = 20f;
+                break;
+            case 3:     // прогиб назад, руки к небу
+                p.bodyPitch = -45f; p.bodyDrop = 0.12f; p.kneeL = 25f; p.kneeR = 25f;
+                p.armL = 175f; p.armR = 175f; p.headPitch = -35f;
+                break;
+            case 4:     // «банан»: изгиб вбок
+                p.bodyRoll = 35f; p.armL = 170f; p.armOutL = 30f; p.armOutR = 20f; p.legOutL = 15f; p.legOutR = 15f;
+                break;
+            case 5:     // «крендель»: скрутка, руки узлом, колено вверх
+                p.bodyYaw = 60f; p.bodyRoll = -12f; p.legL = 20f; p.kneeL = 80f;
+                p.armL = 60f; p.armOutL = -40f; p.elbowL = 100f; p.armR = 70f; p.armOutR = 60f; p.elbowR = 90f;
+                break;
+            case 6:     // «журавль»: на одной ноге, другая назад, руки вперёд
+                p.bodyPitch = 40f; p.legR = -70f; p.kneeR = 10f; p.armL = 100f; p.armR = 100f; p.armOutL = 30f; p.armOutR = 30f;
+                break;
+            default:    // «стул»: присед, руки вверх
+                p.bodyDrop = 0.4f; p.bodyPitch = 20f; p.legL = 70f; p.legR = 70f; p.kneeL = 95f; p.kneeR = 95f;
+                p.armL = 150f; p.armR = 150f;
+                break;
+        }
+        float shake = Mathf.Sin(t * 23f) * 1.5f + Mathf.Sin(t * 2.4f) * 2f;
+        p.bodyRoll += shake + wobble * 25f * Mathf.Sin(t * 13f);
+        p.headPitch += wobble * 20f;
+        p.kneeL += wobble * 30f; p.kneeR += wobble * 30f;
+        p.armOutL += wobble * 40f; p.armOutR += wobble * 40f;
+        return p;
+    }
+
+    // Танец на вечеринке: каждые 8 долей -- новое движение (качает руками, трясёт головой, диско-палец, бег на месте,
+    // «вертолёт» руками, вприсядку); всё пружинит в такт, корпус мотается
+    public const int DanceMoveCount = 13;
+    public const int DanceMoveBeats = 8;   // одно движение -- два такта
+
+    // Номер движения в момент t: каждые 8 долей новое, порядок перемешан (5 и 13 взаимно просты -- за круг все 13),
+    // и каждый следующий круг сдвинут на одно, чтобы песня не повторялась одинаково
+    public static int DanceMove(float t, float bpm)
+    {
+        int idx = Mathf.FloorToInt(Mathf.Max(0f, t) * bpm / 60f / DanceMoveBeats);
+        int cycle = idx / DanceMoveCount;
+        return (idx * 5 + cycle) % DanceMoveCount;
+    }
+
+    private static Pose DancePose(float t, float bpm)
+    {
+        Pose p = default;
+        float beat = Mathf.Max(0f, t) * bpm / 60f;
+        float ph = beat * Mathf.PI * 2f;               // одна доля -- полный период
+        float bounce = Mathf.Abs(Mathf.Sin(ph * 0.5f)); // пружинка: на долю -- внизу
+        float sw = Mathf.Sin(ph * 0.5f);               // туда-сюда за две доли
+        float hit = Mathf.Pow(1f - Mathf.Repeat(beat, 1f), 3f);   // резкий удар в долю и затухание
+        p.bodyDrop = 0.06f + bounce * 0.12f;
+        p.kneeL = p.kneeR = 15f + bounce * 30f;
+        switch (DanceMove(t, bpm))
+        {
+            case 0:     // кулаки вверх по очереди
+                p.armL = 90f + 80f * Mathf.Max(0f, sw); p.armR = 90f + 80f * Mathf.Max(0f, -sw);
+                p.elbowL = p.elbowR = 60f; p.armOutL = p.armOutR = 25f;
+                p.bodyRoll = sw * 12f; p.headPitch = bounce * 15f;
+                break;
+            case 1:     // трясёт головой, руки «на гитаре»
+                p.headPitch = -25f + bounce * 55f; p.bodyPitch = bounce * 25f;
+                p.armL = 60f; p.elbowL = 80f; p.armOutL = -10f; p.armR = 30f + sw * 25f; p.elbowR = 50f;
+                break;
+            case 2:     // диско: правый палец в небо, левый -- в пол, бёдра в стороны
+                p.armR = sw > 0f ? 160f : 40f; p.armOutR = 35f; p.armL = sw > 0f ? -20f : 130f; p.armOutL = 30f;
+                p.bodyRoll = sw * 18f; p.bodyYaw = sw * 25f; p.legOutL = p.legOutR = 10f;
+                break;
+            case 3:     // бег на месте, руки работают
+                p.legL = 45f * Mathf.Max(0f, sw); p.legR = 45f * Mathf.Max(0f, -sw);
+                p.kneeL += 60f * Mathf.Max(0f, sw); p.kneeR += 60f * Mathf.Max(0f, -sw);
+                p.armL = -sw * 50f; p.armR = sw * 50f; p.elbowL = p.elbowR = 70f; p.bodyPitch = 10f;
+                break;
+            case 4:     // «вертолёт»: руки в стороны, корпус крутится
+                p.armOutL = p.armOutR = 90f; p.bodyYaw = Mathf.Sin(ph * 0.25f) * 70f; p.headPitch = -15f;
+                p.armL = sw * 30f; p.armR = -sw * 30f;
+                break;
+            case 5:     // вприсядку: ноги выбрасывает вперёд по очереди
+                p.bodyDrop = 0.35f + bounce * 0.1f; p.kneeL = sw > 0f ? 20f : 110f; p.kneeR = sw > 0f ? 110f : 20f;
+                p.legL = sw > 0f ? 60f : 80f; p.legR = sw > 0f ? 80f : 60f;
+                p.armOutL = p.armOutR = 70f; p.elbowL = p.elbowR = 30f; p.bodyPitch = -5f;
+                break;
+            case 6:     // «тук-тук»: правым кулаком стучит в невидимую дверь, левая рука в бок, голова кивает
+                p.armR = 85f + hit * 10f; p.elbowR = 35f + hit * 55f; p.armOutR = 5f;
+                p.armL = 10f; p.armOutL = 40f; p.elbowL = 110f;
+                p.bodyPitch = 8f + hit * 8f; p.headPitch = hit * 20f; p.bodyYaw = 15f;
+                break;
+            case 7:     // флосс: прямые руки болтаются вместе в одну сторону (одна спереди, другая сзади), бёдра -- в другую
+                p.armOutL = sw * 45f; p.armOutR = -sw * 45f;
+                p.armL = Mathf.Sin(ph) * 30f; p.armR = -Mathf.Sin(ph) * 30f;
+                p.bodyRoll = -sw * 14f; p.legOutL = p.legOutR = 6f; p.headPitch = -5f;
+                break;
+            case 8:     // прыжки «ноги вместе -- ноги врозь», руки хлопают над головой
+                p.armOutL = p.armOutR = 15f + 150f * bounce; p.elbowL = p.elbowR = 15f;
+                p.legOutL = p.legOutR = 20f * bounce;
+                p.bodyDrop = 0.12f - 0.22f * bounce; p.kneeL = p.kneeR = 30f * (1f - bounce);
+                break;
+            case 9:     // робот: на каждую долю резко новая поза, руки углом, голова поворачивается рывками
+            {
+                int st = Mathf.FloorToInt(beat) & 3;
+                p.bodyDrop = 0.05f; p.kneeL = p.kneeR = 10f;
+                p.armL = st == 1 ? 150f : 90f; p.elbowL = st == 1 ? 0f : 90f;
+                p.armR = st == 3 ? 150f : 90f; p.elbowR = st == 3 ? 0f : 90f;
+                p.armOutL = st == 2 ? 60f : 10f; p.armOutR = st == 0 ? 60f : 10f;
+                p.bodyYaw = st == 0 ? -30f : st == 2 ? 30f : 0f; p.headPitch = st == 1 ? 15f : st == 3 ? -15f : 0f;
+                break;
+            }
+            case 10:    // хлопки над головой, покачивается, колени по очереди
+                p.armL = p.armR = 165f; p.armOutL = p.armOutR = 8f + 30f * (1f - hit); p.elbowL = p.elbowR = 20f;
+                p.bodyRoll = sw * 15f; p.kneeL = 15f + 40f * Mathf.Max(0f, sw); p.kneeR = 15f + 40f * Mathf.Max(0f, -sw);
+                p.headPitch = -20f;
+                break;
+            case 11:    // твист: присел, корпус крутит туда-сюда каждую долю, руки согнуты и ходят навстречу
+                p.bodyDrop = 0.2f + bounce * 0.06f; p.kneeL = p.kneeR = 45f;
+                p.bodyYaw = Mathf.Sin(ph * 0.5f) * 40f; p.armL = 45f; p.armR = 45f; p.elbowL = p.elbowR = 95f;
+                p.armOutL = 25f - sw * 20f; p.armOutR = 25f + sw * 20f;
+                break;
+            default:    // «волна»: руки в стороны, по ним бежит волна от одной ладони к другой
+                p.armOutL = 85f + Mathf.Sin(ph * 0.5f) * 15f; p.armOutR = 85f + Mathf.Sin(ph * 0.5f - 1.6f) * 15f;
+                p.elbowL = 45f * Mathf.Max(0f, Mathf.Sin(ph * 0.5f + 0.8f)); p.elbowR = 45f * Mathf.Max(0f, Mathf.Sin(ph * 0.5f - 0.8f));
+                p.bodyRoll = Mathf.Sin(ph * 0.5f - 0.8f) * 10f; p.headPitch = Mathf.Sin(ph * 0.5f) * 10f;
+                break;
+        }
+        return p;
     }
 
     // Курим / пьём: правая рука ко рту, при питье голова запрокидывается

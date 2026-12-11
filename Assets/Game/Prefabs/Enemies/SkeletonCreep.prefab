@@ -1,0 +1,255 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &1366407493344639882
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 3cb3971b71ce5564c8e21f0085b9781f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3cb3971b71ce5564c8e21f0085b9781f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3cb3971b71ce5564c8e21f0085b9781f, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3cb3971b71ce5564c8e21f0085b9781f, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3cb3971b71ce5564c8e21f0085b9781f, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3cb3971b71ce5564c8e21f0085b9781f, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3cb3971b71ce5564c8e21f0085b9781f, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3cb3971b71ce5564c8e21f0085b9781f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3cb3971b71ce5564c8e21f0085b9781f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3cb3971b71ce5564c8e21f0085b9781f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 3cb3971b71ce5564c8e21f0085b9781f, type: 3}
+      propertyPath: m_Name
+      value: SkeletonCreep
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 3cb3971b71ce5564c8e21f0085b9781f, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: a808aa000db02c040ad98f86b0edb82c, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 3cb3971b71ce5564c8e21f0085b9781f, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3cb3971b71ce5564c8e21f0085b9781f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6570781992598575247}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3cb3971b71ce5564c8e21f0085b9781f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6524922459355330900}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3cb3971b71ce5564c8e21f0085b9781f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5541114136500514632}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3cb3971b71ce5564c8e21f0085b9781f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2823205459893038997}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3cb3971b71ce5564c8e21f0085b9781f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8360990919392382675}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3cb3971b71ce5564c8e21f0085b9781f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 935627288189956907}
+  m_SourcePrefab: {fileID: 100100000, guid: 3cb3971b71ce5564c8e21f0085b9781f, type: 3}
+--- !u!1 &2177241594379372251 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 3cb3971b71ce5564c8e21f0085b9781f, type: 3}
+  m_PrefabInstance: {fileID: 1366407493344639882}
+  m_PrefabAsset: {fileID: 0}
+--- !u!143 &6570781992598575247
+CharacterController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2177241594379372251}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Height: 1.8
+  m_Radius: 0.3
+  m_SlopeLimit: 45
+  m_StepOffset: 0.35
+  m_SkinWidth: 0.08
+  m_MinMoveDistance: 0.001
+  m_Center: {x: 0, y: 0.9, z: 0}
+--- !u!114 &6524922459355330900
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2177241594379372251}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02a146a419428244893540e60fe65bdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Damageable
+  maxHealth: 60
+  destroyOnDeath: 1
+  destroyDelay: 6
+  deathEffectPrefab: {fileID: 0}
+  flashColor: {r: 1, g: 0, b: 0, a: 1}
+  flashTime: 0.08
+  damageMultiplier: 1
+--- !u!114 &5541114136500514632
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2177241594379372251}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aed5a53ca6903fd4880d122a7b8b45c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SkeletonCreep
+  weapon: 
+  shieldPaints: []
+  shieldPaint: -1
+  blockedDamage: 0.2
+  parryTime: 0.35
+  attackClips:
+  - creep_attack1
+  - creep_attack2
+  - creep_attack3
+  hitClip: creep_hit
+  deathVariants: 2
+--- !u!114 &2823205459893038997
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2177241594379372251}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e812ca47437d6624eb0baaaf11a8fa9d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SkeletonDeath
+  mode: 2
+  scatterSpeed: 4.5
+  popUp: 1.5
+  boneDensity: 250
+  skipRenderers:
+  - BowStringMesh
+  ragdollMass: 20
+  ragdollImpulse: 35
+  ragdollTime: 1.3
+  remainsTime: 12
+  sinkTime: 2
+--- !u!114 &8360990919392382675
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2177241594379372251}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c32d2e674ab982442af15106bb17b428, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SkeletonSounds
+  boneCracks:
+  - {fileID: 8300000, guid: 17b20326b28f05f458f9520785c50b0b, type: 3}
+  - {fileID: 8300000, guid: b7463cad5d254a84a84348b25d2af100, type: 3}
+  - {fileID: 8300000, guid: 5b167639c438fb148aaef422c2daafd2, type: 3}
+  - {fileID: 8300000, guid: 0704a29c2a28f564197ee9c8b1f050d6, type: 3}
+  - {fileID: 8300000, guid: 6d728e775ea427549ab6c2a180c6c8ad, type: 3}
+  - {fileID: 8300000, guid: feab581fab3479a4d8683f5cbea7ab67, type: 3}
+  swings:
+  - {fileID: 8300000, guid: 72beabe75b3878649839b61faea3fe4c, type: 3}
+  - {fileID: 8300000, guid: fadca8eb03e585145adc192edc64232c, type: 3}
+  - {fileID: 8300000, guid: 110763da5bd1fe14c8b10360f951ac9b, type: 3}
+  - {fileID: 8300000, guid: 52f8cf20f13b0084f9676cf9ddd136d6, type: 3}
+  - {fileID: 8300000, guid: 37b89a61506fb7a42a6deec21f7b0db9, type: 3}
+  - {fileID: 8300000, guid: 787b92527ba118548b45982fbd448ab4, type: 3}
+  - {fileID: 8300000, guid: 228b7655048382e4a8a308c63f9a0044, type: 3}
+  bowShots: []
+  bowDraws: []
+  rattleInterval: {x: 5, y: 14}
+  rattleVolume: 0.25
+  swingVolume: 0.8
+  bowVolume: 0.7
+  drawVolume: 0.6
+  deathVolume: 0.9
+  maxDistance: 25
+--- !u!114 &935627288189956907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2177241594379372251}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 234987ac45565244786447f757736872, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SkeletonAI
+  role: 0
+  sightRange: 16
+  loseRange: 26
+  eyeHeight: 1.6
+  walkSpeed: 0.45
+  runSpeed: 3.1
+  runDistance: 4
+  strafeSpeed: 0
+  turnSpeed: 300
+  personalSpace: 0.9
+  attackRange: 1.6
+  hitReach: 2.1
+  hitAngle: 70
+  damage: 12
+  attackCooldown: 1
+  hitReactCooldown: 1.2
+  fidgetEvery: {x: 7, y: 14}
+  threatRange: 3.5
+  parryChance: 0.35
+  blockOnHitChance: 0.5
+  blockHold: 0.8
+  arrowPrefab: {fileID: 0}
+  minRange: 5
+  maxRange: 14
+  arrowSpeed: 28
+  arrowDamage: 10
+  shootCooldown: 1.2

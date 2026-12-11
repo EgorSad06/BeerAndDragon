@@ -9,7 +9,10 @@ public static class GeneratedAssets
 {
     public const string Dir = "Assets/Game/Assets/guns/Generated";
     public const string IconsDir = Dir + "/Icons";
-    public const string PrefabsDir = Dir + "/Prefabs";
+    // Все префабы игры -- в Assets/Game/Prefabs (по разделам); сгенерированные предметы -- Items, оружейные эффекты -- Weapons
+    public const string PrefabsRoot = "Assets/Game/Prefabs";
+    public const string PrefabsDir = PrefabsRoot + "/Items";
+    public const string WeaponPrefabsDir = PrefabsRoot + "/Weapons";
     public const string ItemsDir = Dir + "/Items";
 
     public const string Lit = "Universal Render Pipeline/Lit";
@@ -371,8 +374,9 @@ public static class GeneratedAssets
 
     public static GameObject SavePrefab(GameObject temp, string name)
     {
-        EnsureFolder(PrefabsDir);
-        string path = PrefabsDir + "/" + name + ".prefab";
+        string dir = name.StartsWith("BulletHole") || name.StartsWith("MuzzleFlash") ? WeaponPrefabsDir : PrefabsDir;
+        EnsureFolder(dir);
+        string path = dir + "/" + name + ".prefab";
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(temp, path);
         Object.DestroyImmediate(temp);
         return prefab;

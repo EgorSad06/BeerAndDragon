@@ -1,19 +1,23 @@
 using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
-// Здоровье игрока. Вешается на корень Player. Смерть -- перезапуск сцены через restartDelay.
+// Здоровье игрока. Вешается на корень Player. После смерти -- экран смерти (DeathScreen), перезапуск оттуда.
 public class PlayerHealth : MonoBehaviour, IDamageable
 {
     public float maxHealth = 100f;
-    public float restartDelay = 3f;
 
     public float Health { get; private set; }
     public bool IsDead { get; private set; }
     public bool CanHeal => !IsDead && Health + pendingHeal < maxHealth;
 
     public event Action<float> Damaged;   // сколько сняли
+
+    // Доля входящего урона, которая проходит (стрик подката -- меньше 1, KickStreak)
+    [HideInInspector] public float incomingDamageMultiplier = 1f;
+
+    // Неуязвим (добиваем врага ударом в голову -- PlayerSlam)
+    [HideInInspector] public bool invulnerable;
     public event Action Died;
 
     private float pendingHeal;            // сколько ещё "дохиливается" по времени
@@ -25,6 +29,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     public void TakeDamage(float amount)
     {
+        if (invulnerable) return;
+        amount *= incomingDamageMultiplier;
         if (IsDead || amount <= 0f) return;
 
         Health = Mathf.Max(0f, Health - amount);
@@ -66,19 +72,12 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     private void Die()
     {
         IsDead = true;
-        GameLog.Info("Player", "Игрок погиб, перезапуск сцены через " + restartDelay + " с");
+        GameLog.Info("Player", "Игрок погиб");
         PlayerInputLock.Locked = true;
 
         KnightMovement movement = GetComponent<KnightMovement>();
         if (movement != null) movement.enabled = false;
 
         Died?.Invoke();
-        Invoke(nameof(Restart), restartDelay);
-    }
-
-    private void Restart()
-    {
-        PlayerInputLock.Locked = false;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }

@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e52aaf2cf2487641b2c41987e9c3db9, type: 3}
+  m_Name: IntroCutscene
+  m_EditorClassIdentifier:
+  slides:
+  - image: {fileID: 2800000, guid: 48b6412878ea4b00b587682bacf6736f, type: 3}
+    text: Queen Teto ruled the kingdom for years.
+    fadeIn: 0.6
+    flash: 0
+    shake: 0
+    zoom: 1.12
+    pan: {x: 0, y: 0.25}
+    moveTime: 9
+    loop: {fileID: 8300000, guid: bf3f27938d7c4a3eb6e3d3f3f6bfd72a, type: 3}
+    sting: {fileID: 0}
+  - image: {fileID: 2800000, guid: d4fe27c8f49041529322cc02f457b269, type: 3}
+    text: But an evil spirit burst into her castle...
+    fadeIn: 0
+    flash: 1
+    shake: 1.0
+    zoom: 1.15
+    pan: {x: 0, y: -0.4}
+    moveTime: 9
+    loop: {fileID: 8300000, guid: 696c9be93f3346928b530bb6cdf130c3, type: 3}
+    sting: {fileID: 8300000, guid: 3d9e25218e3d47d3bb9fe7d58940e494, type: 3}
+  - image: {fileID: 2800000, guid: 68088cf8e5374577a4fbd7dd9d4cb1c7, type: 3}
+    text: And turned her into a pear! The kingdom fell into chaos.
+    fadeIn: 0
+    flash: 1
+    shake: 1.5
+    zoom: 1.2
+    pan: {x: -0.3, y: 0}
+    moveTime: 9
+    loop: {fileID: 8300000, guid: 4c78edc0cded40a082a60775d9d9bbb1, type: 3}
+    sting: {fileID: 8300000, guid: 3d9e25218e3d47d3bb9fe7d58940e494, type: 3}
+  - image: {fileID: 2800000, guid: 8bc39f6c9c514913ba807d7dac5031ea, type: 3}
+    text: And this is you, drunk on a bench, the only knight not on vacation.
+    fadeIn: 0
+    flash: 0
+    shake: 0
+    zoom: 1.06
+    pan: {x: 0.5, y: 0}
+    moveTime: 9
+    loop: {fileID: 8300000, guid: 501211ccd5f743f49b427c6f0a2ffbb6, type: 3}
+    sting: {fileID: 8300000, guid: 046a7bba52fb4e639378a1f9e202e881, type: 3}
+  - image: {fileID: 2800000, guid: d9cf5d805e7542d39453a85109641527, type: 3}
+    text: And you must save her!
+    fadeIn: 0
+    flash: 1
+    shake: 0.6
+    zoom: 1.12
+    pan: {x: -0.4, y: 0.2}
+    moveTime: 9
+    loop: {fileID: 8300000, guid: aab167c817f9462ab4b9d86b33cc471b, type: 3}
+    sting: {fileID: 8300000, guid: 3d9e25218e3d47d3bb9fe7d58940e494, type: 3}
+  endSting: {fileID: 8300000, guid: 3879dd04a1a346229dbef79babdb7499, type: 3}
+  musicVolume: 0.9
+  startFade: 1.2
+  endFade: 3
+  textDelay: 0.35
+  charsPerSecond: 28
+  hintDelay: 3

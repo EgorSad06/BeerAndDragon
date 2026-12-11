@@ -7,17 +7,29 @@ using UnityEngine.UI;
 //  - хотбар сверху (1..9), выбранное оружие подсвечено;
 //  - Tab -- рюкзак под хотбаром: перетащи слот на слот или кликни по двум слотам, чтобы поменять местами;
 //    ПКМ по расходнику -- использовать;
-//  - HP слева снизу (пиксельная полоска из Pixel UI pack, если спрайты назначены), таймер энергетика над ним,
-//    справа от HP -- спидометр;
+//  - портрет рыцаря слева снизу (PlayerPortrait: живая 3D-голова в рамке) -- он же показывает здоровье;
+//  - справа от портрета -- таймер энергетика (пиксельная полоска из Pixel UI pack, если спрайты назначены);
 //  - патроны справа снизу (в магазине / в запасе);
-//  - прицел, всплывающие сообщения, красная вспышка при уроне, экран смерти.
-public class GameHUD : MonoBehaviour
+//  - прицел, всплывающие сообщения, красная вспышка при уроне;
+//  - пауза на Esc -- отдельный PauseMenu, экран смерти -- отдельный DeathScreen (свои канвы поверх HUD).
+// У уровней с темой (LevelUiTheme: Lvl1, Lvl2) вместо сумки -- бумажка уровня справа (InventoryPaper) с вкладкой квестов,
+// свои рамки предметов и портрета, своя пауза. Тема выбирается по имени сцены (или вручную: uiFromScene = false).
+public class GameHUD : MonoBehaviour, IInventorySlotHost
 {
     [Header("Refs (найдутся сами)")]
     public Inventory inventory;
     public PlayerHealth health;
     public PlayerStatusEffects effects;
     public WeaponSwitcher weaponSwitcher;
+
+    [Header("UI уровня")]
+    [Tooltip("Тема по имени сцены (Lvl1 -- лес, Lvl2 -- голова кота, остальные -- обычный HUD)")]
+    public bool uiFromScene = true;
+    public LevelUiStyle uiStyle = LevelUiStyle.Default;
+
+    public LevelUiTheme Theme { get; private set; }
+    public InventoryPaper Paper { get; private set; }
+    public LowHealthSign LowSign { get; private set; }
 
     [Header("Look")]
     public Sprite ammoIcon;
@@ -29,24 +41,21 @@ public class GameHUD : MonoBehaviour
     public Color bagMetal = new Color(0.9f, 0.72f, 0.32f);
     public Color slotSelectedColor = new Color(0.85f, 0.62f, 0.2f, 0.95f);
     public Color slotPickedColor = new Color(0.3f, 0.65f, 0.95f, 0.95f);
-    public Color healthColor = new Color(0.78f, 0.12f, 0.1f);
     public Color boostColor = new Color(0.45f, 0.95f, 0.2f);
     public int slotSize = 84;
     public int slotSpacing = 6;
 
     [Header("Pixel UI (назначает Tools > BeerAndDragon > Apply New Art)")]
-    public Sprite hpFrame;
-    public Sprite hpEmpty, hpFill, hpTrail;       // полоски 42x5, внутри рамки со сдвигом (3, 3)
     public Sprite smallFrame;
     public Sprite smallEmpty, boostFill, specialFill; // полоски 34x5, внутри рамки со сдвигом (4, 3)
-    public Sprite[] speedSteps;                   // лесенка спидометра: от пустой до полной
     public int pixelScale = 7;                    // во сколько раз увеличиваем пиксели
-    public float speedometerMax = 30f;            // м/с, при которых лесенка полная
 
-    public bool HasPixelBars => hpFrame != null && hpEmpty != null && hpFill != null;
+    public bool HasPixelBars => smallFrame != null && smallEmpty != null && boostFill != null;
 
     private Font font;
     private RectTransform root;
+    private PlayerPortrait portrait;
+    private float hudLeft = 32f;                  // левый край таймера энергетика -- справа от портрета
 
     private InventorySlotView[] slotViews;
     private GameObject backpackPanel;
@@ -58,21 +67,11 @@ public class GameHUD : MonoBehaviour
     private int pickedSlot = -1;   // первый клик при обмене кликами
     private int dragFrom = -1;
 
-    private RectTransform healthFill, healthTrail;
-    private Image healthFillImage, healthTrailImage;   // пиксельный вариант: заполнение через fillAmount
-    private Text healthText;
-    private float trailValue = 1f;
 
     private GameObject boostRoot;
     private RectTransform boostFillRect;
     private Image boostFillImage;
     private Text boostText;
-
-    private Rigidbody playerBody;
-    private Image speedImage;
-    private Text speedText;
-    private float shownSpeed;
-    private int lastKmh = -1;
 
     private GameObject ammoRoot;
     private Text ammoMagText, ammoReserveText, reloadText;
@@ -85,7 +84,6 @@ public class GameHUD : MonoBehaviour
     private const float MessageLifetime = 2.5f;
 
     private Image damageFlash;
-    private GameObject deathScreen;
 
     void Awake()
     {
@@ -98,19 +96,28 @@ public class GameHUD : MonoBehaviour
         if (health == null) health = FindFirstObjectByType<PlayerHealth>();
         if (effects == null) effects = FindFirstObjectByType<PlayerStatusEffects>();
         if (weaponSwitcher == null) weaponSwitcher = FindFirstObjectByType<WeaponSwitcher>(FindObjectsInactive.Include);
-        if (health != null) playerBody = health.GetComponent<Rigidbody>();
+
+        Theme = LevelUiTheme.For(uiFromScene ? LevelUiTheme.StyleForScene(gameObject.scene.name) : uiStyle);
 
         EnsureEventSystem();
         BuildCanvas();
         BuildCrosshair();
         BuildDamageFlash();
-        if (HasPixelBars) BuildPixelHealth();
-        else BuildHealth();
-        BuildSpeedometer();
+        portrait = PlayerPortrait.Create(root, health, Theme);
+        hudLeft = portrait.RightEdge + 16f;
+        LowSign = LowHealthSign.Create(root, health, new Vector2(portrait.CenterX, portrait.TopEdge + 74f), 130f);   // мало HP -- «курить можно»
+        if (HasPixelBars) BuildPixelBoost();
+        else BuildBoost();
         BuildAmmo();
         BuildMessages();
-        BuildInventory();
-        BuildDeathScreen();
+        if (Theme == null) BuildInventory();
+        else if (inventory != null)
+        {
+            QuestDirector.SyncNow();                         // журнал заданий -- по сюжету (QuestBook)
+            Paper = InventoryPaper.Create(root, inventory, Theme, font, QuestLog.Current);
+        }
+        PauseMenu.Create(transform, health, inventory, Theme);
+        DeathScreen.Create(transform, health);
 
         if (inventory != null)
         {
@@ -143,9 +150,7 @@ public class GameHUD : MonoBehaviour
 
     void Update()
     {
-        UpdateHealth();
         UpdateBoost();
-        UpdateSpeedometer();
         UpdateAmmo();
         UpdateMessages();
         AnimateBag();
@@ -202,31 +207,13 @@ public class GameHUD : MonoBehaviour
         Stretch(damageFlash.rectTransform);
     }
 
-    private void BuildHealth()
+    // Энергетик -- полоска внизу справа от портрета, видна, пока действует (здоровье показывает сам портрет)
+    private void BuildBoost()
     {
-        const float w = 420f, h = 34f;
-        RectTransform box = NewRect("Health", root);
-        Place(box, Vector2.zero, Vector2.zero, new Vector2(32 + w * 0.5f, 40 + h * 0.5f), new Vector2(w, h));
-
-        Image frame = NewImage("Frame", box, new Color(0f, 0f, 0f, 0.7f));
-        Stretch(frame.rectTransform, -3f);
-
-        healthTrail = NewImage("Trail", box, new Color(1f, 0.9f, 0.8f, 0.9f)).rectTransform;
-        FillRect(healthTrail, 1f);
-        healthFill = NewImage("Fill", box, healthColor).rectTransform;
-        FillRect(healthFill, 1f);
-
-        healthText = NewText("Text", box, 22, TextAnchor.MiddleCenter, Color.white);
-        Stretch(healthText.rectTransform);
-
-        Text label = NewText("Label", box, 18, TextAnchor.LowerLeft, new Color(1f, 0.85f, 0.7f));
-        label.text = "ЗДОРОВЬЕ";
-        Place(label.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(60f, 16f), new Vector2(200f, 24f));
-
-        // Энергетик -- полоска над HP
+        const float w = 420f;
         boostRoot = NewRect("Boost", root).gameObject;
         RectTransform b = (RectTransform)boostRoot.transform;
-        Place(b, Vector2.zero, Vector2.zero, new Vector2(32 + w * 0.5f, 40 + h + 40f), new Vector2(w, 10f));
+        Place(b, Vector2.zero, Vector2.zero, new Vector2(hudLeft + w * 0.5f, 50f), new Vector2(w, 10f));
         Image bFrame = NewImage("Frame", b, new Color(0f, 0f, 0f, 0.7f));
         Stretch(bFrame.rectTransform, -2f);
         boostFillRect = NewImage("Fill", b, boostColor).rectTransform;
@@ -234,82 +221,23 @@ public class GameHUD : MonoBehaviour
         boostText = NewText("Text", b, 18, TextAnchor.LowerLeft, boostColor);
         Place(boostText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(150f, 16f), new Vector2(300f, 24f));
         boostRoot.SetActive(false);
-        hudRightOfHealth = 32f + w;
     }
 
-    private float hudRightOfHealth = 452f;   // правый край блока здоровья -- от него ставим спидометр
-
-    // HP из Pixel UI pack: рамка 48x11, внутри полоска 42x5 со сдвигом (3, 3). Пиксели увеличены в pixelScale раз.
-    private void BuildPixelHealth()
+    // Энергетик из Pixel UI pack: рамка 42x11, полоска 34x5 со сдвигом (4, 3). Пиксели увеличены в pixelScale раз.
+    private void BuildPixelBoost()
     {
-        float k = pixelScale;
-        Vector2 frameSize = new Vector2(48f, 11f) * k;
-        RectTransform box = NewRect("Health", root);
-        Place(box, Vector2.zero, Vector2.zero, new Vector2(32f, 36f) + frameSize * 0.5f, frameSize);
-
-        PixelImage("Frame", box, hpFrame, Vector2.zero, frameSize);
-        Vector2 barPos = new Vector2(3f, 3f) * k, barSize = new Vector2(42f, 5f) * k;
-        PixelImage("Empty", box, hpEmpty, barPos, barSize);
-        if (hpTrail != null) healthTrailImage = FilledImage(PixelImage("Trail", box, hpTrail, barPos, barSize));
-        healthFillImage = FilledImage(PixelImage("Fill", box, hpFill, barPos, barSize));
-
-        healthText = NewText("Text", box, 26, TextAnchor.MiddleCenter, Color.white);
-        Place(healthText.rectTransform, Vector2.zero, Vector2.zero, barPos + barSize * 0.5f, barSize);
-
-        Text label = NewText("Label", box, 20, TextAnchor.LowerLeft, new Color(1f, 0.85f, 0.7f));
-        label.text = "ЗДОРОВЬЕ";
-        Place(label.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(100f, 14f), new Vector2(200f, 24f));
-
-        // Энергетик -- маленькая полоска над HP: рамка 42x11, полоска 34x5 со сдвигом (4, 3)
-        if (smallFrame != null && smallEmpty != null && boostFill != null)
-        {
-            float ks = k * 0.8f;
-            Vector2 smallSize = new Vector2(42f, 11f) * ks;
-            boostRoot = NewRect("Boost", root).gameObject;
-            RectTransform b = (RectTransform)boostRoot.transform;
-            Place(b, Vector2.zero, Vector2.zero, new Vector2(32f, 36f + frameSize.y + 44f) + smallSize * 0.5f, smallSize);
-            PixelImage("Frame", b, smallFrame, Vector2.zero, smallSize);
-            Vector2 sPos = new Vector2(4f, 3f) * ks, sSize = new Vector2(34f, 5f) * ks;
-            PixelImage("Empty", b, smallEmpty, sPos, sSize);
-            boostFillImage = FilledImage(PixelImage("Fill", b, boostFill, sPos, sSize));
-            boostText = NewText("Text", b, 18, TextAnchor.LowerLeft, boostColor);
-            Place(boostText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(150f, 14f), new Vector2(300f, 24f));
-            boostRoot.SetActive(false);
-        }
-        else
-        {
-            boostRoot = NewRect("Boost", root).gameObject;
-            RectTransform b = (RectTransform)boostRoot.transform;
-            Place(b, Vector2.zero, Vector2.zero, new Vector2(32f + frameSize.x * 0.5f, 36f + frameSize.y + 40f), new Vector2(frameSize.x, 10f));
-            Stretch(NewImage("Frame", b, new Color(0f, 0f, 0f, 0.7f)).rectTransform, -2f);
-            boostFillRect = NewImage("Fill", b, boostColor).rectTransform;
-            FillRect(boostFillRect, 1f);
-            boostText = NewText("Text", b, 18, TextAnchor.LowerLeft, boostColor);
-            Place(boostText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(150f, 16f), new Vector2(300f, 24f));
-            boostRoot.SetActive(false);
-        }
-
-        hudRightOfHealth = 32f + frameSize.x;
-    }
-
-    // Спидометр: пиксельная лесенка (горит больше ступенек -- быстрее) + км/ч
-    private void BuildSpeedometer()
-    {
-        RectTransform box = NewRect("Speedometer", root);
-        float k = pixelScale * 0.75f;
-        Vector2 stepsSize = new Vector2(37f, 14f) * k;
-        Place(box, Vector2.zero, Vector2.zero, new Vector2(hudRightOfHealth + 40f, 36f) + stepsSize * 0.5f, stepsSize);
-
-        if (speedSteps != null && speedSteps.Length > 0 && speedSteps[0] != null)
-            speedImage = PixelImage("Steps", box, speedSteps[0], Vector2.zero, stepsSize);
-
-        speedText = NewText("Speed", box, 40, TextAnchor.LowerLeft, Color.white);
-        speedText.fontStyle = FontStyle.Bold;
-        Place(speedText.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(110f, 30f), new Vector2(180f, 60f));
-
-        Text label = NewText("Label", box, 20, TextAnchor.LowerLeft, new Color(1f, 0.85f, 0.7f));
-        label.text = "СКОРОСТЬ";
-        Place(label.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(100f, 14f), new Vector2(200f, 24f));
+        float ks = pixelScale * 0.8f;
+        Vector2 smallSize = new Vector2(42f, 11f) * ks;
+        boostRoot = NewRect("Boost", root).gameObject;
+        RectTransform b = (RectTransform)boostRoot.transform;
+        Place(b, Vector2.zero, Vector2.zero, new Vector2(hudLeft, 36f) + smallSize * 0.5f, smallSize);
+        PixelImage("Frame", b, smallFrame, Vector2.zero, smallSize);
+        Vector2 sPos = new Vector2(4f, 3f) * ks, sSize = new Vector2(34f, 5f) * ks;
+        PixelImage("Empty", b, smallEmpty, sPos, sSize);
+        boostFillImage = FilledImage(PixelImage("Fill", b, boostFill, sPos, sSize));
+        boostText = NewText("Text", b, 18, TextAnchor.LowerLeft, boostColor);
+        Place(boostText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(150f, 14f), new Vector2(300f, 24f));
+        boostRoot.SetActive(false);
     }
 
     private Image PixelImage(string name, RectTransform parent, Sprite sprite, Vector2 bottomLeft, Vector2 size)
@@ -502,37 +430,7 @@ public class GameHUD : MonoBehaviour
         return view;
     }
 
-    private void BuildDeathScreen()
-    {
-        Image bg = NewImage("Death", root, new Color(0.25f, 0f, 0f, 0.6f));
-        Stretch(bg.rectTransform);
-        Text t = NewText("Text", bg.rectTransform, 110, TextAnchor.MiddleCenter, new Color(0.9f, 0.1f, 0.1f));
-        t.text = "ПОТРАЧЕНО";
-        t.fontStyle = FontStyle.Bold;
-        Stretch(t.rectTransform);
-        deathScreen = bg.gameObject;
-        deathScreen.SetActive(false);
-    }
-
     // ---------------- Update ----------------
-
-    private void UpdateHealth()
-    {
-        if (health == null || (healthFill == null && healthFillImage == null)) return;
-        float v = Mathf.Clamp01(health.Health / Mathf.Max(1f, health.maxHealth));
-        trailValue = trailValue > v ? Mathf.MoveTowards(trailValue, v, Time.deltaTime * 0.6f) : v;
-        if (healthFillImage != null)
-        {
-            healthFillImage.fillAmount = v;
-            if (healthTrailImage != null) healthTrailImage.fillAmount = trailValue;
-        }
-        else
-        {
-            FillRect(healthFill, v);
-            FillRect(healthTrail, trailValue);
-        }
-        healthText.text = $"{Mathf.CeilToInt(health.Health)} / {Mathf.CeilToInt(health.maxHealth)}";
-    }
 
     private void UpdateBoost()
     {
@@ -544,28 +442,6 @@ public class GameHUD : MonoBehaviour
         if (boostFillImage != null) boostFillImage.fillAmount = v;
         else FillRect(boostFillRect, v);
         boostText.text = $"ЭНЕРГЕТИК  x{effects.SpeedMultiplier:0.#}  {effects.SpeedBoostRemaining:0.0}с";
-    }
-
-    private void UpdateSpeedometer()
-    {
-        if (speedText == null || playerBody == null) return;
-        Vector3 v = playerBody.linearVelocity;
-        v.y = 0f;
-        shownSpeed = Mathf.Lerp(shownSpeed, v.magnitude, Time.deltaTime * 8f);
-
-        float t = Mathf.Clamp01(shownSpeed / Mathf.Max(1f, speedometerMax));
-        if (speedImage != null)
-        {
-            int i = Mathf.Clamp(Mathf.RoundToInt(t * (speedSteps.Length - 1)), 0, speedSteps.Length - 1);
-            if (speedSteps[i] != null && speedImage.sprite != speedSteps[i]) speedImage.sprite = speedSteps[i];
-        }
-        int kmh = Mathf.RoundToInt(shownSpeed * 3.6f);
-        if (kmh != lastKmh)
-        {
-            lastKmh = kmh;
-            speedText.text = kmh + " <size=22>км/ч</size>";
-        }
-        speedText.color = Color.Lerp(Color.white, new Color(1f, 0.45f, 0.2f), Mathf.InverseLerp(0.6f, 1f, t));
     }
 
     private void UpdateAmmo()
@@ -661,7 +537,6 @@ public class GameHUD : MonoBehaviour
     {
         if (inventory != null) inventory.SetOpen(false);
         PlayerInputLock.Locked = true;
-        if (deathScreen != null) deathScreen.SetActive(true);
     }
 
     private void OnInventoryOpenChanged(bool open)
@@ -692,7 +567,7 @@ public class GameHUD : MonoBehaviour
 
     // --- вызывается из InventorySlotView ---
 
-    internal void SlotClicked(int index, PointerEventData.InputButton button)
+    public void SlotClicked(int index, PointerEventData.InputButton button)
     {
         if (inventory == null || !inventory.IsOpen) return;
 
@@ -716,7 +591,7 @@ public class GameHUD : MonoBehaviour
         RefreshSlots();
     }
 
-    internal void SlotBeginDrag(int index, PointerEventData e)
+    public void SlotBeginDrag(int index, PointerEventData e)
     {
         if (inventory == null || !inventory.IsOpen || inventory.Slots[index].IsEmpty) return;
         dragFrom = index;
@@ -727,12 +602,12 @@ public class GameHUD : MonoBehaviour
         RefreshSlots();
     }
 
-    internal void SlotDrag(PointerEventData e)
+    public void SlotDrag(PointerEventData e)
     {
         if (dragFrom >= 0) dragGhost.rectTransform.position = e.position;
     }
 
-    internal void SlotDrop(int index)
+    public void SlotDrop(int index)
     {
         if (dragFrom < 0) return;
         int from = dragFrom;
@@ -740,13 +615,13 @@ public class GameHUD : MonoBehaviour
         inventory.Swap(from, index);
     }
 
-    internal void SlotEndDrag()
+    public void SlotEndDrag()
     {
         dragFrom = -1;
         dragGhost.gameObject.SetActive(false);
     }
 
-    internal void SlotHover(int index, bool enter)
+    public void SlotHover(int index, bool enter)
     {
         if (tooltipText == null || inventory == null || !inventory.IsOpen) return;
         InventorySlot s = inventory.Slots[index];

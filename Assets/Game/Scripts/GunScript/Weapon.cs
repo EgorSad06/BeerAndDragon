@@ -81,6 +81,12 @@ public class Weapon : MonoBehaviour
     [Header("Self knockback / отдача в игрока")]
     public Rigidbody playerBody;            // найдётся сам (Rigidbody на корне игрока)
     public float selfKnockback = 0f;        // >0 -- выстрел толкает игрока назад от прицела (shotgun jump)
+    // Чтобы на shotgun jump нельзя было улететь: каждый следующий выстрел в воздухе толкает вверх слабее
+    // (сброс -- на земле), а выше maxKnockbackRiseSpeed выстрелы игрока вверх не разгоняют
+    [Range(0f, 1f)] public float airKnockbackFalloff = 0.5f;
+    public float maxKnockbackRiseSpeed = 7f;
+    private int airShots;
+    private KnightMovement mover;
 
     [Header("Magazine / Reload")]
     public string ammoType = "shells";      // коробки AmmoPickup с таким же типом пополняют запас
@@ -119,8 +125,10 @@ public class Weapon : MonoBehaviour
     public GameObject impactPrefab;
     public float impactLifetime = 1f;
     public AudioSource audioSource;
-    public AudioClip fireSound;
-    public AudioClip reloadSound;
+    public AudioClip fireSound;             // не назначен -- выстрел генерируется в коде (WeaponSounds)
+    [Range(0f, 1f)] public float fireVolume = 0.56f;  // выстрел тише записи
+    public AudioClip reloadSound;           // вставка одного патрона: звучит на каждый патрон; не назначен --
+                                            // вся перезарядка одним сгенерированным звуком (WeaponSounds)
     public AudioClip emptySound;            // не назначен -- щелчок генерируется в коде (FR-WPN-03.1)
 
     [Header("Bullet holes (decals)")]
@@ -128,7 +136,7 @@ public class Weapon : MonoBehaviour
     public bool flipDecalNormal = false;
     public float decalOffset = 0.01f;
     public float decalLifetime = 20f;       // 0 = никогда не удалять по времени
-    public int maxDecals = 60;
+    public int maxDecals = 60;              // с CR-001 не используется: лимит -- параметр конфигурации decalLimit (GameConfig)
     public LayerMask decalIgnoreLayers;
     private BulletHoles bulletHoles;          // потребитель пула; реализацию пула выбирает SetupBulletHoles
 
@@ -173,6 +181,7 @@ public class Weapon : MonoBehaviour
         }
         if (cameraLook == null) cameraLook = GetComponentInParent<CameraPOV>();
         if (playerBody == null && owner != null) playerBody = owner.GetComponent<Rigidbody>();
+        if (playerBody != null) mover = playerBody.GetComponent<KnightMovement>();
 
         if (recoilTransform != null)
         {
@@ -193,7 +202,8 @@ public class Weapon : MonoBehaviour
     // только IObjectPool<GameObject>. Декали создаются заранее (Prewarm), чтобы в бою не было Instantiate.
     private void SetupBulletHoles()
     {
-        if (bulletHolePrefab == null || maxDecals <= 0) return;
+        int limit = GameConfig.DecalLimit;   // CR-001: лимит из файла конфигурации, 1..1000, по умолчанию 60
+        if (bulletHolePrefab == null || limit <= 0) return;
 
         Transform root = new GameObject("[BulletHoles] " + name).transform;
         IObjectPool<GameObject> pool = ObjectPoolFactory.Create(GameConfig.DecalPoolKind,
@@ -203,13 +213,13 @@ public class Weapon : MonoBehaviour
                 go.SetActive(false);
                 return go;
             },
-            maxDecals, PoolOverflow.ReuseOldest,
+            limit, PoolOverflow.ReuseOldest,
             onGet: go => go.SetActive(true),
             onRelease: go => go.SetActive(false));
-        GameLog.Verbose("Weapon", $"{name}: заготовка {maxDecals} декалей");
-        pool.Prewarm(maxDecals);
+        GameLog.Verbose("Weapon", $"{name}: заготовка {limit} декалей");
+        pool.Prewarm(limit);
         bulletHoles = new BulletHoles(pool, decalOffset, decalLifetime, flipDecalNormal);
-        GameLog.Verbose("Weapon", $"{name}: пул декалей {pool.GetType().Name}, лимит {maxDecals}");
+        GameLog.Verbose("Weapon", $"{name}: пул декалей {pool.GetType().Name}, лимит {limit}");
     }
 
     // Переключение оружия выключает объект -- прерываем перезарядку/передёргивание,
@@ -230,6 +240,7 @@ public class Weapon : MonoBehaviour
 
     void Update()
     {
+        if (mover != null && mover.IsGrounded()) airShots = 0;
         TickReload();
         HandleInput();
         bulletHoles?.Tick(Time.time);
@@ -367,6 +378,14 @@ public class Weapon : MonoBehaviour
         return Mathf.Lerp(1f, minMultiplier, Mathf.InverseLerp(start, end, distance));
     }
 
+    // Множитель урона владельца (стрик подката, PlayerStatusEffects); нет игрока выше по иерархии -- 1
+    private PlayerStatusEffects ownerEffects;
+    private float OwnerDamageMultiplier()
+    {
+        if (ownerEffects == null) ownerEffects = GetComponentInParent<PlayerStatusEffects>();
+        return ownerEffects != null ? ownerEffects.DamageMultiplier : 1f;
+    }
+
     private void FireSinglePellet(Vector3 origin, Vector3 dir)
     {
         Vector3 endPoint = origin + dir * range;
@@ -376,10 +395,13 @@ public class Weapon : MonoBehaviour
             endPoint = hit.point;
 
             float mult = FalloffMultiplier(hit.distance, falloffStart, falloffEnd, minDamageMultiplier);
+            float dmg = damage * mult * OwnerDamageMultiplier();   // бонус стрика подката
 
             IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
-            if (damageable != null)
-                damageable.TakeDamage(damage * mult);
+            if (damageable is Damageable target)
+                target.TakeHit(dmg, hit.point, dir * hitForce * mult);
+            else if (damageable != null)
+                damageable.TakeDamage(dmg);
 
             if (hit.rigidbody != null && !hit.rigidbody.isKinematic)
                 hit.rigidbody.AddForceAtPosition(dir * hitForce * mult, hit.point, ForceMode.Impulse);
@@ -405,6 +427,7 @@ public class Weapon : MonoBehaviour
         {
             RaycastHit h = hitBuffer[i];
             if (owner != null && h.transform.IsChildOf(owner)) continue;
+            if (InvisibleWall.Is(h.collider)) continue;   // невидимые стены пули не останавливают
             if (h.distance < bestDist)
             {
                 bestDist = h.distance;
@@ -445,6 +468,7 @@ public class Weapon : MonoBehaviour
         if (bulletHolePrefab == null) return;
         if (((1 << hit.collider.gameObject.layer) & decalIgnoreLayers) != 0) return;
         if (hit.rigidbody != null) return; // на летающих ящиках дырки выглядят странно
+        if (hit.collider is CharacterController) return; // капсула врага -- не его тело: дырка повисла бы в воздухе
 
         bulletHoles?.Place(hit.point, hit.normal, Random.Range(0f, 360f), Time.time);
     }
@@ -457,7 +481,22 @@ public class Weapon : MonoBehaviour
         kickTarget += new Vector3(-viewKickPitch, Random.Range(-2f, 2f), viewKickBack);
 
         if (playerBody != null && selfKnockback > 0f)
-            playerBody.AddForce(-aimDir * selfKnockback, ForceMode.VelocityChange);
+            playerBody.AddForce(SelfKnockback(aimDir), ForceMode.VelocityChange);
+    }
+
+    // Толчок игрока от выстрела: вверх -- слабее с каждым выстрелом в воздухе и не быстрее maxKnockbackRiseSpeed
+    public Vector3 SelfKnockback(Vector3 aimDir)
+    {
+        Vector3 push = -aimDir * selfKnockback;
+        if (mover != null && mover.IsGrounded()) airShots = 0;
+        if (push.y > 0f)
+        {
+            push.y *= Mathf.Pow(airKnockbackFalloff, airShots);
+            float vy = playerBody != null ? playerBody.linearVelocity.y : 0f;
+            push.y = Mathf.Clamp(maxKnockbackRiseSpeed - vy, 0f, push.y);
+        }
+        airShots++;
+        return push;
     }
 
     private void UpdateViewKick()
@@ -478,7 +517,26 @@ public class Weapon : MonoBehaviour
         if (!Ammo.TryStartReload(Time.time)) return;
         if (animator != null)
             animator.SetTrigger(reloadTrigger);
-        PlayReloadSound();
+        if (reloadSound != null && !reloadOneByOne) StartCoroutine(ShellSoundsRoutine(ShellsToLoad()));
+        else PlayReloadSound();
+    }
+
+    // Сколько патронов войдёт за эту перезарядку (до её завершения)
+    private int ShellsToLoad()
+    {
+        int room = Ammo.MagazineSize - Ammo.Magazine;
+        return Mathf.Max(1, Ammo.InfiniteReserve ? room : Mathf.Min(room, Ammo.Reserve));
+    }
+
+    // Обычная перезарядка (все патроны разом): звук вставки на каждый патрон, равномерно за reloadTime
+    private IEnumerator ShellSoundsRoutine(int shells)
+    {
+        float step = reloadTime / shells;
+        for (int i = 0; i < shells && Ammo.IsReloading; i++)
+        {
+            PlayReloadSound();
+            yield return new WaitForSeconds(step);
+        }
     }
 
     private void TickReload()
@@ -491,8 +549,9 @@ public class Weapon : MonoBehaviour
 
     private void PlayReloadSound()
     {
-        if (audioSource != null && reloadSound != null)
-            audioSource.PlayOneShot(reloadSound);
+        AudioClip clip = reloadSound != null ? reloadSound : (Application.isBatchMode ? null : WeaponSounds.Reload);
+        if (audioSource != null && clip != null)
+            audioSource.PlayOneShot(clip);
     }
 
     private IEnumerator CycleRoutine()
@@ -513,8 +572,10 @@ public class Weapon : MonoBehaviour
         if (animator != null)
             animator.SetTrigger(fireTrigger);
 
-        if (audioSource != null && fireSound != null)
-            audioSource.PlayOneShot(fireSound);
+        // Звук не назначен -- сгенерированный (WeaponSounds), в batchmode без звука
+        AudioClip shot = fireSound != null ? fireSound : (Application.isBatchMode ? null : WeaponSounds.RandomShot());
+        if (audioSource != null && shot != null)
+            audioSource.PlayOneShot(shot, fireVolume);
 
         if (muzzleFlashPrefab != null && muzzlePoint != null)
         {

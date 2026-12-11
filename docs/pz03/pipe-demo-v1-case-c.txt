@@ -1,0 +1,9 @@
+[writer pid=2956] ������ ������: OSError: [Errno 22] Invalid argument
+Exception ignored in: <_io.TextIOWrapper name='<stdout>' mode='w' encoding='utf-8'>
+OSError: [Errno 22] Invalid argument
+Python 3.12.8, win32, родитель pid=23976
+
+=== В. Приёмник закрывает конец чтения, пока писатель ещё пишет (10 кадров по 0,3 с)
+Предсказание: очередная запись писателя завершается ошибкой разрыва канала (Windows: EPIPE/EINVAL), писатель выходит с кодом 32; в POSIX без обработчика его остановил бы SIGPIPE.
+[reader pid=23976] принят первый кадр: 'кадр 1 от pid 2956'; закрываю конец чтения
+Наблюдение: код писателя 120 -> расхождение

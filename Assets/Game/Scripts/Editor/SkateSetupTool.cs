@@ -58,6 +58,7 @@ public static class SkateSetupTool
             placed++;
         }
 
+        placed += WhiskeySetupTool.PlaceInScene();   // виски -- если уже собран (Tools > BeerAndDragon > Setup Whiskey)
         EditorSceneManager.MarkSceneDirty(group.scene);
         Debug.Log($"[Pickups] Разложено предметов: {placed} (объект LevelPickups). Сохрани сцену.");
     }
@@ -322,7 +323,7 @@ public static class SkateSetupTool
 
     static Vector2 Flat2(Vector3 v) => new Vector2(v.x, v.z);
 
-    static bool GroundAt(float x, float z, out Vector3 point)
+    internal static bool GroundAt(float x, float z, out Vector3 point)
     {
         if (Physics.Raycast(new Vector3(x, 60f, z), Vector3.down, out RaycastHit hit, 200f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
         {
@@ -343,30 +344,217 @@ static class PendingSceneSetup
 {
     const string Marker = "Library/BeerAndDragon_PendingSetup.txt";
 
+    static bool queued;
+
     static PendingSceneSetup()
     {
-        if (File.Exists(Marker)) EditorApplication.delayCall += TryRun;
+        Queue();
+        // метка могла появиться уже после перекомпиляции (скрипты собрались раньше, чем её записали) --
+        // проверяем и тогда, когда окно Unity снова в фокусе
+        EditorApplication.focusChanged -= OnFocus;
+        EditorApplication.focusChanged += OnFocus;
+    }
+
+    static void OnFocus(bool focused)
+    {
+        if (focused) Queue();
+    }
+
+    static void Queue()
+    {
+        if (queued || !File.Exists(Marker)) return;
+        queued = true;
+        EditorApplication.delayCall += TryRun;
     }
 
     static void TryRun()
     {
+        queued = false;
         if (!File.Exists(Marker)) return;
         if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating)
         {
+            queued = true;
             EditorApplication.delayCall += TryRun;
             return;
         }
-        if (Object.FindFirstObjectByType<KnightMovement>() == null) return; // не та сцена -- ждём следующей перекомпиляции
-
-        string tasks = File.ReadAllText(Marker);
-        File.Delete(Marker);
-
-        if (tasks.Contains("pickups")) SkateSetupTool.PlaceLevelPickups();
-        if (tasks.Contains("skate")) SkateSetupTool.SetupSkateboard();
-        if (tasks.Contains("knight")) KnightSetupTool.SetupKnight();
-        if (tasks.Contains("use")) ItemUseSetupTool.Setup();
-        if (tasks.Contains("sound")) SkateSoundsSetupTool.Setup();
-        if (tasks.Contains("art")) ArtUpgradeTool.Apply();
-        Debug.Log("[BeerAndDragon] Автонастройка сцены выполнена. Нажми Ctrl+S, чтобы сохранить сцену.");
+        // Задачи через пробел. "packs" -- ассеты, сцена не нужна; "ground" -- земля, только в Lvl1; "trees" -- кисть
+        // деревьев, в сцене с Terrain; остальное -- в сцене
+        // с игроком. Что пока нельзя выполнить (не та сцена) -- остаётся в метке до следующей перекомпиляции.
+        var tasks = File.ReadAllText(Marker).Split(new[] { ' ', (char)10, (char)13 }, System.StringSplitOptions.RemoveEmptyEntries).Where(t => t.Length > 0).ToList();
+        bool ran = false;
+        if (tasks.Remove("packs"))
+        {
+            AssetPrepTool.Prepare();
+            ran = true;
+        }
+        if (tasks.Remove("lvl2"))                 // второй уровень: кабинет в тумане (сохранённый Lvl2, открытая сцена не меняется)
+        {
+            Level2Tool.ApplyToSavedScene();
+            ran = true;
+        }
+        if (tasks.Remove("lvl2station"))          // второй уровень: пересобрать только вокзал (камин и остальное -- как есть)
+        {
+            Level2Tool.ApplyStationOnly();
+            ran = true;
+        }
+        if (tasks.Remove("lvl2fish"))             // второй уровень: только рыбы в небе
+        {
+            Level2Tool.ApplySkyFishOnly();
+            ran = true;
+        }
+        if (tasks.Remove("lvl2moon"))             // второй уровень: только кот-луна в небе
+        {
+            Level2Tool.ApplySkyMoonOnly();
+            ran = true;
+        }
+        if (tasks.Remove("lvl2yoga"))             // второй уровень: только класс йоги (друзья Арлекино и Йог-мастер Лимон)
+        {
+            Level2Tool.ApplyYogaOnly();
+            ran = true;
+        }
+        if (tasks.Remove("lvl2story"))            // второй уровень: диалоги и сюжет из «диалог.docx» (НПС, йога, вход в дом)
+        {
+            Level2Tool.ApplyStoryOnly();
+            ran = true;
+        }
+        if (tasks.Remove("lvl2park"))             // второй уровень: скейт-парк, мини-лесок и дорожки (остальное -- как есть)
+        {
+            Level2Tool.ApplyParkOnly();
+            ran = true;
+        }
+        if (tasks.Remove("lvl2booth"))            // второй уровень: касса Jolygolf на перроне и поезд в коридор (остальное -- как есть)
+        {
+            Level2Tool.ApplyBoothOnly();
+            ran = true;
+        }
+        if (tasks.Remove("mazewire"))             // Lvl2_Boombox: провод от кнопки к тумблеру двери -- жёлтый (только материал)
+        {
+            BoomboxLevelTool.ApplyWireColorOnly();
+            ran = true;
+        }
+        if (tasks.Remove("noparkour"))            // все сцены: снять с игрока остатки удалённого паркура (WallClimb, WallRunSurface)
+        {
+            ParkourCleanupTool.Run();
+            ran = true;
+        }
+        if (tasks.Remove("lvl2quests"))           // второй уровень: убрать заглушку задания, Лимон -- только после задания Арлекино
+        {
+            Level2Tool.ApplyQuestsOnly();
+            ran = true;
+        }
+        if (tasks.Remove("boombox"))              // Lvl2_Boombox: лабиринт музыкального центра (пересобрать) + «Вход» у колонки на Lvl2
+        {
+            BoomboxLevelTool.Create(true);
+            ran = true;
+        }
+        if (tasks.Remove("specialtest"))          // SampleScene: тестовый особый предмет (экран «вау»)
+        {
+            SpecialItemTestTool.Apply();
+            ran = true;
+        }
+        if (tasks.Remove("corridorfix"))          // правит сохранённые Lvl2_Corridor и Lvl2, открытую сцену не трогает
+        {
+            CorridorTool.PatchScenes();
+            ran = true;
+        }
+        if (tasks.Contains("ground") && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Lvl1")
+        {
+            tasks.Remove("ground");
+            GroundSetupTool.Make();
+            ran = true;
+        }
+        bool hasTerrain = Object.FindFirstObjectByType<Terrain>() != null;
+        if (tasks.Contains("look") && hasTerrain)
+        {
+            tasks.Remove("look");
+            GroundSetupTool.RefreshLook();
+            ran = true;
+        }
+        if (tasks.Contains("player") && hasTerrain && Object.FindFirstObjectByType<KnightMovement>() == null)
+        {
+            tasks.Remove("player");
+            PlayerToSceneTool.AddPlayer();
+            ran = true;
+        }
+        if (tasks.Contains("walls") && hasTerrain)
+        {
+            tasks.Remove("walls");
+            InvisibleWallTool.WallInTerrains();
+            ran = true;
+        }
+        if (tasks.Contains("zone") && hasTerrain)
+        {
+            tasks.Remove("zone");
+            EventZoneTool.AddExample();
+            ran = true;
+        }
+        if (tasks.Contains("furries") && hasTerrain)
+        {
+            tasks.Remove("furries");
+            FurrySetupTool.BuildPrefab();
+            FurrySetupTool.PlaceZones();
+            ran = true;
+        }
+        if (tasks.Contains("haze") && hasTerrain)
+        {
+            tasks.Remove("haze");
+            ForestHazeTool.Add();
+            ran = true;
+        }
+        if (tasks.Contains("layout") && hasTerrain)
+        {
+            tasks.Remove("layout");
+            ForestLayoutTool.Apply();
+            ran = true;
+        }
+        if (tasks.Contains("loot") && hasTerrain)
+        {
+            tasks.Remove("loot");
+            ForestLayoutTool.PlaceFurryLootMenu();
+            ran = true;
+        }
+        if (tasks.Contains("paths") && hasTerrain)
+        {
+            tasks.Remove("paths");
+            ForestEdgeTool.Apply();
+            ran = true;
+        }
+        if (tasks.Contains("npc") && hasTerrain)
+        {
+            tasks.Remove("npc");
+            NpcSetupTool.BuildAndPlace();
+            ran = true;
+        }
+        if (tasks.Contains("exit") && hasTerrain)
+        {
+            tasks.Remove("exit");
+            LevelExitTool.Apply();
+            ran = true;
+        }
+        if (tasks.Contains("trees") && hasTerrain)
+        {
+            tasks.Remove("trees");
+            TreeBrushTool.Add();
+            ran = true;
+        }
+        string[] terrainTasks = { "ground", "trees", "look", "player", "walls", "zone", "furries", "haze", "layout", "loot", "paths", "npc", "exit" };   // эти -- только в сцене с Terrain (Lvl1)
+        if (tasks.Any(t => !terrainTasks.Contains(t)) && Object.FindFirstObjectByType<KnightMovement>() != null)
+        {
+            if (tasks.Contains("pickups")) SkateSetupTool.PlaceLevelPickups();
+            if (tasks.Contains("skate")) SkateSetupTool.SetupSkateboard();
+            if (tasks.Contains("knight")) KnightSetupTool.SetupKnight();
+            if (tasks.Contains("use")) ItemUseSetupTool.Setup();
+            if (tasks.Contains("sound")) SkateSoundsSetupTool.Setup();
+            if (tasks.Contains("art")) ArtUpgradeTool.Apply();
+            if (tasks.Contains("whiskey")) WhiskeySetupTool.Setup();
+            if (tasks.Contains("vfx")) VfxShowcaseTool.Place();
+            if (tasks.Contains("nausea")) RetroLookSetupTool.AddNausea();
+            tasks.RemoveAll(t => !terrainTasks.Contains(t));
+            ran = true;
+        }
+        if (tasks.Count == 0) File.Delete(Marker);
+        else File.WriteAllText(Marker, string.Join(" ", tasks));
+        if (!ran) return;
+        Debug.Log("[BeerAndDragon] Автонастройка выполнена. Нажми Ctrl+S, чтобы сохранить сцену и ассеты.");
     }
 }

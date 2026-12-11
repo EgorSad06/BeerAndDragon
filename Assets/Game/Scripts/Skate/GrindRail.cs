@@ -102,6 +102,7 @@ public class GrindRail : MonoBehaviour
 
     void OnDrawGizmos()
     {
+        if (DebugGizmos.Hidden) return;   // в окне Game во время игры не рисуем
         Gizmos.color = new Color(1f, 0.85f, 0.1f);
         Gizmos.DrawLine(Start, End);
         Gizmos.DrawSphere(Start, 0.05f);

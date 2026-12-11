@@ -74,6 +74,7 @@ public class Inventory : MonoBehaviour
     void Update()
     {
         if (health != null && health.IsDead) return;
+        if (PauseMenu.IsPaused || DialogueBox.IsOpen || SpecialItemReveal.IsOpen) return;   // на паузе и в разговоре ни рюкзак, ни хотбар не трогаем
 
         if (Input.GetKeyDown(toggleKey) || (IsOpen && Input.GetKeyDown(KeyCode.Escape)))
             SetOpen(!IsOpen);
@@ -213,6 +214,7 @@ public class Inventory : MonoBehaviour
                 if (showMessage) HudMessages.Post("Здоровье и так полное");
                 return false;
             case ItemDefinition.ConsumableEffect.SpeedBoost:
+            case ItemDefinition.ConsumableEffect.DamageBoost:
                 return effects != null;
         }
         return false;
@@ -238,6 +240,10 @@ public class Inventory : MonoBehaviour
                 break;
             case ItemDefinition.ConsumableEffect.SpeedBoost:
                 if (effects != null) effects.ApplySpeedBoost(item.amount, item.duration);
+                break;
+            case ItemDefinition.ConsumableEffect.DamageBoost:
+                if (effects != null) effects.ApplyDrunk(item.amount, item.duration);
+                HudMessages.Post($"Урон x{item.amount:0.#} на {item.duration:0} с. Мир шатается...");
                 break;
         }
 
@@ -272,6 +278,41 @@ public class Inventory : MonoBehaviour
 
         RefreshSelection();
         Changed?.Invoke();
+    }
+
+    // Быстрый перенос (Shift+клик в инвентаре): из хотбара -- в рюкзак, из рюкзака -- в хотбар.
+    // Сначала докидываем в такие же неполные стопки, остаток -- в первый пустой слот. false -- переносить некуда.
+    public bool QuickMove(int index)
+    {
+        if (Slots == null || index < 0 || index >= Slots.Length || Slots[index].IsEmpty) return false;
+        bool fromHotbar = index < hotbarSize;
+        int first = fromHotbar ? hotbarSize : 0;
+        int end = fromHotbar ? Slots.Length : hotbarSize;
+        InventorySlot src = Slots[index];
+        int max = Mathf.Max(1, src.item.maxStack);
+        int before = src.count;
+
+        for (int i = first; i < end && src.count > 0; i++)
+        {
+            InventorySlot s = Slots[i];
+            if (s.item != src.item || s.count <= 0 || s.count >= max) continue;
+            int put = Mathf.Min(max - s.count, src.count);
+            s.count += put;
+            src.count -= put;
+        }
+        for (int i = first; i < end && src.count > 0; i++)
+        {
+            if (!Slots[i].IsEmpty) continue;
+            Slots[i].item = src.item;
+            Slots[i].count = src.count;
+            src.count = 0;
+        }
+
+        if (src.count == before) return false;
+        if (src.count <= 0) src.Clear();
+        RefreshSelection();
+        Changed?.Invoke();
+        return true;
     }
 
     // После перестановок: выделение следует за оружием в руках. Если оружие ушло

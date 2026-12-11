@@ -2,19 +2,30 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// Один слот инвентаря на экране. Создаётся GameHUD, вся логика -- там.
+// Кто показывает ячейки инвентаря: GameHUD (кожаная сумка) или InventoryPaper (бумажка уровня). Вся логика -- там.
+public interface IInventorySlotHost
+{
+    void SlotClicked(int index, PointerEventData.InputButton button);
+    void SlotBeginDrag(int index, PointerEventData e);
+    void SlotDrag(PointerEventData e);
+    void SlotDrop(int index);
+    void SlotEndDrag();
+    void SlotHover(int index, bool enter);
+}
+
+// Один слот инвентаря на экране. Создаётся хостом (IInventorySlotHost), вся логика -- там.
 public class InventorySlotView : MonoBehaviour,
     IPointerClickHandler, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler,
     IPointerEnterHandler, IPointerExitHandler
 {
-    private GameHUD hud;
+    private IInventorySlotHost hud;
     private int index;
     private Image highlight;
     private Image icon;
     private Text countText;
     private Text nameFallback;   // если у предмета нет иконки -- пишем имя
 
-    public void Init(GameHUD owner, int slotIndex, Image iconImage, Text count, Image highlightFrame)
+    public void Init(IInventorySlotHost owner, int slotIndex, Image iconImage, Text count, Image highlightFrame)
     {
         hud = owner;
         index = slotIndex;

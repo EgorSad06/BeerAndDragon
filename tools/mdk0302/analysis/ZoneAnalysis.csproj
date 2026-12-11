@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Быстрый контур статического анализа участка «Оружие и попадания» (МДК.03.02 ПЗ-3, Quality Gate v1, критерий К2).
+       Анализаторы Roslyn из .NET SDK, без Unity и без лицензии; область — файлы участка, не зависящие от Unity
+       (правила магазина, таблица кучности, отчёт прогона, пул декалей). Запуск (локально и в CI _checks.yml):
+         dotnet build tools/mdk0302/analysis/ZoneAnalysis.csproj -nologo
+       Набор правил — zone.globalconfig рядом (обоснование — docs/mdk0302/quality-gate-v1.md).
+       Блокируют (ошибка сборки = задание CI неуспешно): правила из WarningsAsErrors ниже.
+       Остальные включённые правила — предупреждения. Отчёт SARIF: build/mdk0302/analysis.sarif. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest-all</AnalysisLevel>
+    <!-- CA2000 — дескриптор не освобождается на пути ошибки (риск: незакрытый файл отчёта, R-SYS-1);
+         CA1304/CA1305/CA1307/CA1309/CA1310 — результат зависит от языка системы (риск: дробная запятая в CSV
+         и разборе чисел на русской Windows — пропущенный дефект ПЗ-3, находка A6);
+         CA2201 — зарезервированные типы исключений (обработчик не отличит ошибку программы от отказа среды). -->
+    <WarningsAsErrors>CA2000;CA1304;CA1305;CA1307;CA1309;CA1310;CA2201</WarningsAsErrors>
+    <ErrorLog>$(MSBuildThisFileDirectory)../../../build/mdk0302/analysis.sarif,version=2.1</ErrorLog>
+  </PropertyGroup>
+  <ItemGroup>
+    <GlobalAnalyzerConfigFiles Include="zone.globalconfig" />
+    <Compile Include="../../../Assets/Game/Scripts/GunScript/AmmoMagazine.cs" />
+    <Compile Include="../../../Assets/Game/Scripts/GunScript/ShotTable.cs" />
+    <Compile Include="../../../Assets/Game/Scripts/Diagnostics/ProbeReport.cs" />
+    <Compile Include="../../../Assets/Game/Scripts/Core/IObjectPool.cs" />
+    <Compile Include="../../../Assets/Game/Scripts/Core/BoundedPool.cs" />
+    <Compile Include="../../../Assets/Game/Scripts/Core/LinkedPool.cs" />
+    <Compile Include="../../../Assets/Game/Scripts/Core/ObjectPoolFactory.cs" />
+  </ItemGroup>
+</Project>

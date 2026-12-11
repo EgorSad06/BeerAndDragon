@@ -126,6 +126,20 @@
       "find": "else nextLoadAt += ReloadTime;",
       "replace": "else nextLoadAt = now + ReloadTime;",
       "what": "помпа: после паузы кадра следующий патрон отсчитывается от позднего кадра, а не от момента прошлого патрона (П4, режим по одному)"
+    },
+    {
+      "id": "ammo-infinite-reload",
+      "file": "Assets/Game/Scripts/GunScript/AmmoMagazine.cs",
+      "find": "if (!(reloadTime >= 0f) || float.IsInfinity(reloadTime))",
+      "replace": "if (!(reloadTime >= 0f))",
+      "what": "DEF-1 возвращается: время перезарядки +∞ принимается, перезарядка не завершается никогда (FR-WPN-04.1, МДК.03.02 ПЗ-4)"
+    },
+    {
+      "id": "probe-report-leak",
+      "file": "Assets/Game/Scripts/Diagnostics/ProbeReport.cs",
+      "find": "report?.Dispose();",
+      "replace": "/* report?.Dispose(); */",
+      "what": "находка A1 возвращается: при исключении непредусмотренного типа в Open дескриптор и временный файл остаются (МДК.03.02 ПЗ-3)"
     }
   ]
 }

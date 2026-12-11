@@ -1,0 +1,20 @@
+# ptrace_trace: pid 1238: BeerAndDragon.x86_64 -batchmode -nographics -logFile game.log -config /mnt/c/Users/Huawei/BeerAndDragon/tools/pz03/../pz04/configs/decal-bounded-1000.json -decalProbe 100000 -probeRepeat 6 -probeDelay 6 -probeHold 6 -probeOut obs.csv -logSink 127.0.0.1:5058 -probeQuit
+# собственная фаза: вызовы, порождённые кодом участка (GameLog, LogSinkClient, ProbeReport); загрузка среды и библиотек опущена
+   1.8526 [1238/1238] openat(-100, "/root/.config/unity3d/DefaultCompany/BeerAndDragon/logs/game_20261129_230827.log", 0x241) = 18
+   1.8687 [1238/1238] socket(2, 1, 6) = 19
+   1.8743 [1238/1238] connect(19, 553394112) = 0
+   1.8883 [1238/1238] sendto(19, …, 139) = 139
+   1.8944 [1238/1238] sendto(19, …, 104) = 104
+   1.8950 [1238/1238] sendto(19, …, 347) = 347
+   ...    (ещё sendto(19, …) -- по одному на строку журнала)
+   8.5298 [1238/1238] openat(-100, "/tmp/bd-obs/obs.csv.tmp", 0x241) = 23
+  20.5904 [1238/1238] write(23, …, 394) = 394
+  20.5907 [1238/1238] fsync(23, 0) = 0
+  20.5912 [1238/1238] close(23, 0) = 0
+  20.5921 [1238/1238] rename("/tmp/bd-obs/obs.csv.tmp") = 0
+  26.6114 [1238/1238] shutdown(19, 1) = 0
+  26.6125 [1238/1238] shutdown(19, 0) = -1 (errno 107)
+  26.6126 [1238/1238] close(19, 0) = 0
+
+# всего sendto(19, …) = 20: кадров журнала, принятых приёмником, 20 (sink.txt); последний: 26.6105 [1238/1238] sendto(19, …, 64) = 64
+# завершён с кодом 0, 27.74 с
