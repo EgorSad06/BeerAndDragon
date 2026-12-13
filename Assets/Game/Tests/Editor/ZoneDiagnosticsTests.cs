@@ -64,8 +64,16 @@ namespace BeerAndDragon.Tests
         [System.Runtime.InteropServices.DllImport("kernel32.dll")]
         private static extern IntPtr GetCurrentProcess();
 
+        // На Linux (Unity-тесты в CI, game-ci) kernel32 нет: там дескрипторы процесса -- записи /proc/self/fd.
         internal static int Handles()
         {
+            if (!System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.Windows))
+            {
+                if (!Directory.Exists("/proc/self/fd")) Assert.Ignore("нет ни WinAPI, ни /proc/self/fd -- дескрипторы не посчитать");
+                int fds = Directory.GetFileSystemEntries("/proc/self/fd").Length;
+                Assert.Greater(fds, 0, "наблюдатель не работает: 0 дескрипторов");
+                return fds;
+            }
             Assert.IsTrue(GetProcessHandleCount(GetCurrentProcess(), out uint n), "GetProcessHandleCount");
             Assert.Greater(n, 0u, "наблюдатель не работает: 0 дескрипторов");
             return (int)n;
