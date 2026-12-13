@@ -2,108 +2,630 @@
   "legend": "A -> B: исходный код A зависит от контракта или типов B (ссылается на них). Направление вызова может отличаться: Weapons вызывает реализацию пула, но зависит только от IObjectPool и фабрики. Проверка: python ci/check_module_map.py",
   "modules": [
     {
-      "id": "ObjectPool", "status": "работает", "author": "EgorSad06", "layer": "core",
+      "id": "ObjectPool",
+      "status": "работает",
+      "author": "EgorSad06",
+      "layer": "core",
       "responsibility": "Выдача и переиспользование объектов с жёстким лимитом; правило переиспользования самого старого",
       "contract": "IObjectPool<T>: Get / Release / Prewarm / IsActive, счётчики; ошибки — docs/modules/object-pool.md",
-      "files": ["Assets/Game/Scripts/Core/*.cs"], "location": "Assets/Game/Scripts/Core/",
+      "files": [
+        "Assets/Game/Scripts/Core/BoundedPool.cs",
+        "Assets/Game/Scripts/Core/IObjectPool.cs",
+        "Assets/Game/Scripts/Core/LinkedPool.cs",
+        "Assets/Game/Scripts/Core/ObjectPoolFactory.cs"
+      ],
+      "location": "Assets/Game/Scripts/Core/",
       "dependsOn": []
     },
     {
-      "id": "BulletHoles", "status": "работает", "author": "EgorSad06", "layer": "domain",
+      "id": "BulletHoles",
+      "status": "работает",
+      "author": "EgorSad06",
+      "layer": "domain",
       "responsibility": "Постановка дырок от пуль на поверхность и снятие по истечении времени; прогон -decalProbe",
       "contract": "BulletHoles(IObjectPool<GameObject>, offset, lifetime, flip): Place(point, normal, spin, now), Tick(now)",
-      "files": ["Assets/Game/Scripts/GunScript/BulletHoles.cs", "Assets/Game/Scripts/GunScript/BulletHoleProbe.cs"],
+      "files": [
+        "Assets/Game/Scripts/GunScript/BulletHoles.cs",
+        "Assets/Game/Scripts/GunScript/BulletHoleProbe.cs"
+      ],
       "location": "Assets/Game/Scripts/GunScript/BulletHoles.cs",
-      "dependsOn": ["ObjectPool", "Diagnostics"]
+      "dependsOn": [
+        "ObjectPool",
+        "Diagnostics"
+      ]
     },
     {
-      "id": "Config", "status": "работает", "author": "EgorSad06", "layer": "core",
+      "id": "Config",
+      "status": "работает",
+      "author": "EgorSad06",
+      "layer": "core",
       "responsibility": "Чтение и проверка game-config.json (targetFps, logLevel, decalPool, decalLimit — CR-001)",
       "contract": "GameConfig.TryParse(json) -> Values | ошибка; Load(args); Apply()",
-      "files": ["Assets/Game/Scripts/Diagnostics/GameConfig.cs"], "location": "Assets/Game/Scripts/Diagnostics/GameConfig.cs",
-      "dependsOn": ["Diagnostics", "ObjectPool"]
+      "files": [
+        "Assets/Game/Scripts/Diagnostics/GameConfig.cs"
+      ],
+      "location": "Assets/Game/Scripts/Diagnostics/GameConfig.cs",
+      "dependsOn": [
+        "ObjectPool",
+        "Diagnostics"
+      ]
     },
     {
-      "id": "Diagnostics", "status": "работает", "author": "EgorSad06", "layer": "core",
+      "id": "Diagnostics",
+      "status": "работает",
+      "author": "EgorSad06",
+      "layer": "core",
       "responsibility": "Журнал, версия сборки, запуск/завершение с кодом, smoke-прогон для CI",
       "contract": "GameLog.Info/Warn/Error/Verbose, Quit(code); BuildInfo.Full; -version, -ciSmoke N",
-      "files": ["Assets/Game/Scripts/Diagnostics/GameLog.cs", "Assets/Game/Scripts/Diagnostics/DiagnosticsRunner.cs", "Assets/Game/Scripts/Diagnostics/BuildInfo.cs", "Assets/Game/Scripts/Diagnostics/ProbeReport.cs", "Assets/Game/Scripts/Diagnostics/ProbeRunner.cs", "Assets/Game/Scripts/Diagnostics/LogSinkClient.cs"],
+      "files": [
+        "Assets/Game/Scripts/Diagnostics/GameLog.cs",
+        "Assets/Game/Scripts/Diagnostics/DiagnosticsRunner.cs",
+        "Assets/Game/Scripts/Diagnostics/BuildInfo.cs",
+        "Assets/Game/Scripts/Diagnostics/ProbeReport.cs",
+        "Assets/Game/Scripts/Diagnostics/ProbeRunner.cs",
+        "Assets/Game/Scripts/Diagnostics/LogSinkClient.cs"
+      ],
       "location": "Assets/Game/Scripts/Diagnostics/",
-      "dependsOn": ["Config"]
+      "dependsOn": [
+        "Config"
+      ]
     },
     {
-      "id": "Weapons", "status": "работает", "author": "EgorSad06", "layer": "gameplay",
+      "id": "Weapons",
+      "status": "работает",
+      "author": "EgorSad06",
+      "layer": "gameplay",
       "responsibility": "Стрельба, меч, переключение оружия; точка сборки пула декалей",
       "contract": "Weapon: магазин, перезарядка, AddAmmo; WeaponSwitcher.Equip(name); Damageable",
-      "files": ["Assets/Game/Scripts/GunScript/Weapon.cs", "Assets/Game/Scripts/GunScript/AmmoMagazine.cs", "Assets/Game/Scripts/GunScript/WeaponSounds.cs", "Assets/Game/Scripts/GunScript/Sword.cs", "Assets/Game/Scripts/GunScript/WeaponSwitcher.cs", "Assets/Game/Scripts/GunScript/WeaponSway.cs", "Assets/Game/Scripts/GunScript/Damageable.cs", "Assets/Game/Scripts/GunScript/RandomSpin.cs"],
+      "files": [
+        "Assets/Game/Scripts/GunScript/Weapon.cs",
+        "Assets/Game/Scripts/GunScript/AmmoMagazine.cs",
+        "Assets/Game/Scripts/GunScript/WeaponSounds.cs",
+        "Assets/Game/Scripts/GunScript/Sword.cs",
+        "Assets/Game/Scripts/GunScript/WeaponSwitcher.cs",
+        "Assets/Game/Scripts/GunScript/WeaponSway.cs",
+        "Assets/Game/Scripts/GunScript/Damageable.cs",
+        "Assets/Game/Scripts/GunScript/RandomSpin.cs",
+        "Assets/Game/Scripts/GunScript/RifleControls.cs",
+        "Assets/Game/Scripts/GunScript/SwordTrail.cs"
+      ],
       "location": "Assets/Game/Scripts/GunScript/",
-      "dependsOn": ["BulletHoles", "ObjectPool", "Config", "Diagnostics", "Items", "Movement", "Player"]
+      "dependsOn": [
+        "ObjectPool",
+        "BulletHoles",
+        "Config",
+        "Diagnostics",
+        "Movement",
+        "Player",
+        "Items",
+        "UI",
+        "Core"
+      ]
     },
     {
-      "id": "Movement", "status": "работает", "author": "EgorSad06", "layer": "gameplay",
+      "id": "Movement",
+      "status": "работает",
+      "author": "EgorSad06",
+      "layer": "gameplay",
       "responsibility": "Передвижение рыцаря, камера, бег по стенам",
       "contract": "KnightMovement, CameraPOV (Yaw, AddRecoil), WallClimb, WallRunSurface",
-      "files": ["Assets/Game/Scripts/MainKnight/*.cs"], "location": "Assets/Game/Scripts/MainKnight/",
-      "dependsOn": ["Player"]
+      "files": [
+        "Assets/Game/Scripts/MainKnight/*.cs"
+      ],
+      "location": "Assets/Game/Scripts/MainKnight/",
+      "dependsOn": [
+        "Weapons",
+        "Player",
+        "UI",
+        "Core"
+      ]
     },
     {
-      "id": "Player", "status": "работает", "author": "EgorSad06", "layer": "gameplay",
+      "id": "Player",
+      "status": "работает",
+      "author": "EgorSad06",
+      "layer": "gameplay",
       "responsibility": "Здоровье, эффекты, блокировка ввода, анимация рыцаря, вид от 3-го лица",
       "contract": "PlayerHealth.TakeDamage/Heal, PlayerStatusEffects, PlayerInputLock, KnightAnimator",
-      "files": ["Assets/Game/Scripts/Player/*.cs"], "location": "Assets/Game/Scripts/Player/",
-      "dependsOn": ["Diagnostics", "Items", "Movement", "Skate", "Weapons"]
+      "files": [
+        "Assets/Game/Scripts/Player/*.cs"
+      ],
+      "location": "Assets/Game/Scripts/Player/",
+      "dependsOn": [
+        "Diagnostics",
+        "Weapons",
+        "Movement",
+        "Items",
+        "Skate",
+        "Core",
+        "Rendering",
+        "Enemies"
+      ]
     },
     {
-      "id": "Items", "status": "работает", "author": "EgorSad06", "layer": "gameplay",
+      "id": "Items",
+      "status": "работает",
+      "author": "EgorSad06",
+      "layer": "gameplay",
       "responsibility": "Инвентарь (стопки, обмен), подбор, использование предметов",
       "contract": "Inventory.Add/Swap/Use/CompleteUse; ItemDefinition; ItemUser",
-      "files": ["Assets/Game/Scripts/Items/*.cs"], "location": "Assets/Game/Scripts/Items/",
-      "dependsOn": ["Diagnostics", "Movement", "Player", "Skate", "Weapons"]
+      "files": [
+        "Assets/Game/Scripts/Items/*.cs"
+      ],
+      "location": "Assets/Game/Scripts/Items/",
+      "dependsOn": [
+        "Diagnostics",
+        "Weapons",
+        "Movement",
+        "Player",
+        "Skate",
+        "UI",
+        "Core",
+        "Dialogue",
+        "Quests"
+      ]
     },
     {
-      "id": "Skate", "status": "работает", "author": "EgorSad06", "layer": "gameplay",
+      "id": "Skate",
+      "status": "работает",
+      "author": "EgorSad06",
+      "layer": "gameplay",
       "responsibility": "Катание, трюки, грайнд, очки, звуки",
       "contract": "SkaterController (состояния, события TrickAdded/ComboLanded), GrindRail, Skateboard",
-      "files": ["Assets/Game/Scripts/Skate/*.cs"], "location": "Assets/Game/Scripts/Skate/",
-      "dependsOn": ["Diagnostics", "Items", "Movement", "Player", "UI", "Weapons"]
+      "files": [
+        "Assets/Game/Scripts/Skate/*.cs"
+      ],
+      "location": "Assets/Game/Scripts/Skate/",
+      "dependsOn": [
+        "Diagnostics",
+        "Weapons",
+        "Movement",
+        "Player",
+        "Items",
+        "UI",
+        "Core",
+        "Dialogue",
+        "Quests",
+        "Enemies",
+        "Level"
+      ]
     },
     {
-      "id": "UI", "status": "работает", "author": "EgorSad06", "layer": "presentation",
+      "id": "UI",
+      "status": "работает",
+      "author": "EgorSad06",
+      "layer": "presentation",
       "responsibility": "HUD: здоровье, спидометр, патроны, сумка-инвентарь",
       "contract": "GameHUD (строится из кода), InventorySlotView, UISprites",
-      "files": ["Assets/Game/Scripts/UI/*.cs"], "location": "Assets/Game/Scripts/UI/",
-      "dependsOn": ["Items", "Player", "Weapons"]
+      "files": [
+        "Assets/Game/Scripts/UI/*.cs"
+      ],
+      "location": "Assets/Game/Scripts/UI/",
+      "dependsOn": [
+        "Diagnostics",
+        "Weapons",
+        "Movement",
+        "Player",
+        "Items",
+        "Core",
+        "Dialogue",
+        "Quests",
+        "Enemies",
+        "Level"
+      ]
     },
     {
-      "id": "EditorTools", "status": "работает", "author": "EgorSad06", "layer": "tooling",
-      "responsibility": "Инструменты редактора: сборка в двух режимах, генерация ассетов, настройка сцены (в игру не входят)",
-      "contract": "BuildTool.BuildDevelopment/BuildRelease; меню Tools > BeerAndDragon",
-      "files": ["Assets/Game/Scripts/Editor/*.cs"], "location": "Assets/Game/Scripts/Editor/",
-      "dependsOn": ["Diagnostics", "Items", "Movement", "Player", "Skate", "UI", "Weapons"]
+      "id": "Core",
+      "status": "работает",
+      "author": "EgorSad06",
+      "layer": "core",
+      "responsibility": "Общие службы игры: настройки, раскладка клавиш, сохранения, хост корутин, отладочные гизмо",
+      "contract": "GameSettings; KeyBindings.Get/Down/Held; SaveGame.Save/Load/Slots; CoroutineHost.Run",
+      "files": [
+        "Assets/Game/Scripts/Core/CoroutineHost.cs",
+        "Assets/Game/Scripts/Core/DebugGizmos.cs",
+        "Assets/Game/Scripts/Core/GameSettings.cs",
+        "Assets/Game/Scripts/Core/KeyBindings.cs",
+        "Assets/Game/Scripts/Core/SaveGame.cs"
+      ],
+      "location": "Assets/Game/Scripts/Core/",
+      "dependsOn": [
+        "Diagnostics",
+        "Movement",
+        "Player",
+        "Items",
+        "UI",
+        "Quests",
+        "Level"
+      ]
     },
     {
-      "id": "BatchRaycast", "status": "план", "author": "EgorSad06", "layer": "core",
-      "responsibility": "Пакетные лучи дроби через Job System (направление B, SP-2)",
-      "contract": "будет определён в ПЗ по параллелизму",
-      "files": [], "location": "—",
+      "id": "Rendering",
+      "status": "работает",
+      "author": "EgorSad06",
+      "layer": "core",
+      "responsibility": "Пост-эффекты URP: ретро-палитра и тошнота",
+      "contract": "RetroColorFeature/RetroColorVolume, NauseaFeature (ScriptableRendererFeature)",
+      "files": [
+        "Assets/Game/Scripts/Rendering/*.cs"
+      ],
+      "location": "Assets/Game/Scripts/Rendering/",
       "dependsOn": []
     },
     {
-      "id": "Lab", "status": "работает", "author": "EgorSad06", "layer": "tools",
+      "id": "Dialogue",
+      "status": "работает",
+      "author": "EgorSad06",
+      "layer": "domain",
+      "responsibility": "Диалоги с NPC: окно, ветки ответов, мини-игры по ходу диалога",
+      "contract": "DialogueNpc.Talk(); DialogueBox.Show(stage); DialogueStage (ScriptableObject)",
+      "files": [
+        "Assets/Game/Scripts/Dialogue/*.cs"
+      ],
+      "location": "Assets/Game/Scripts/Dialogue/",
+      "dependsOn": [
+        "Weapons",
+        "Movement",
+        "Player",
+        "Items",
+        "UI",
+        "Core",
+        "Quests",
+        "Enemies",
+        "Level"
+      ]
+    },
+    {
+      "id": "Quests",
+      "status": "работает",
+      "author": "EgorSad06",
+      "layer": "domain",
+      "responsibility": "Задания: журнал, выбор задания, указатель-мишура к цели",
+      "contract": "QuestLog.Add/Complete; QuestBook; QuestGuide; QuestTracker",
+      "files": [
+        "Assets/Game/Scripts/Quests/*.cs"
+      ],
+      "location": "Assets/Game/Scripts/Quests/",
+      "dependsOn": [
+        "Movement",
+        "Player",
+        "Items",
+        "UI",
+        "Dialogue",
+        "Level",
+        "Boss"
+      ]
+    },
+    {
+      "id": "Enemies",
+      "status": "работает",
+      "author": "EgorSad06",
+      "layer": "domain",
+      "responsibility": "Враги: скелеты и фурри, их тактики и зоны появления",
+      "contract": "SkeletonAI, SkeletonTactics, SkeletonSpawnZone; IDamageable",
+      "files": [
+        "Assets/Game/Scripts/Enemies/*.cs"
+      ],
+      "location": "Assets/Game/Scripts/Enemies/",
+      "dependsOn": [
+        "Weapons",
+        "Movement",
+        "Player",
+        "Core",
+        "Level"
+      ]
+    },
+    {
+      "id": "Level",
+      "status": "работает",
+      "author": "EgorSad06",
+      "layer": "domain",
+      "responsibility": "Сценарии уровней: двери, переходы, музыка, станция, мост, замок, туториал",
+      "contract": "SceneTransition/LoadingScreen, LevelMusic, ExitDoor, QuestKeys, TutorialDirector",
+      "files": [
+        "Assets/Game/Scripts/Level/**/*.cs"
+      ],
+      "location": "Assets/Game/Scripts/Level/",
+      "dependsOn": [
+        "Diagnostics",
+        "Weapons",
+        "Movement",
+        "Player",
+        "Items",
+        "Skate",
+        "UI",
+        "Core",
+        "Dialogue",
+        "Quests",
+        "Enemies",
+        "Boss"
+      ]
+    },
+    {
+      "id": "Boss",
+      "status": "работает",
+      "author": "EgorSad06",
+      "layer": "domain",
+      "responsibility": "Боссы и финал: свинья, Вендиго, вертолёт, финальный экран",
+      "contract": "PigBossFight, WendigoFight/WendigoBoss, TetoPrincess, EndingScreen.Play()",
+      "files": [
+        "Assets/Game/Scripts/Boss/*.cs"
+      ],
+      "location": "Assets/Game/Scripts/Boss/",
+      "dependsOn": [
+        "Diagnostics",
+        "Weapons",
+        "Movement",
+        "Player",
+        "Items",
+        "UI",
+        "Core",
+        "Dialogue",
+        "Quests",
+        "Enemies",
+        "Level"
+      ]
+    },
+    {
+      "id": "EditorTools",
+      "status": "работает",
+      "author": "EgorSad06",
+      "layer": "tooling",
+      "responsibility": "Инструменты редактора: сборка в двух режимах, генерация ассетов, настройка сцены (в игру не входят)",
+      "contract": "BuildTool.BuildDevelopment/BuildRelease; меню Tools > BeerAndDragon",
+      "files": [
+        "Assets/Game/Scripts/Editor/*.cs"
+      ],
+      "location": "Assets/Game/Scripts/Editor/",
+      "dependsOn": [
+        "Diagnostics",
+        "Weapons",
+        "Movement",
+        "Player",
+        "Items",
+        "Skate",
+        "UI",
+        "Rendering",
+        "Dialogue",
+        "Quests",
+        "Enemies",
+        "Level",
+        "Boss"
+      ]
+    },
+    {
+      "id": "BatchRaycast",
+      "status": "план",
+      "author": "EgorSad06",
+      "layer": "core",
+      "responsibility": "Пакетные лучи дроби через Job System (направление B, SP-2)",
+      "contract": "будет определён в ПЗ по параллелизму",
+      "files": [],
+      "location": "—",
+      "dependsOn": []
+    },
+    {
+      "id": "Lab",
+      "status": "работает",
+      "author": "EgorSad06",
+      "layer": "tools",
       "responsibility": "Эксперименты МДК.01.04 ПЗ-4 в собранной игре: таблица кучности дробовика (последовательная, Job System, разделяемая сводка), чтение набора файлов",
       "contract": "-cpuProbe S -threads p [-parts n]; -raceProbe S -threads p -raceVariant racy|lock|interlocked|local; -ioPrepare / -ioProbe каталог -ioConcurrency k -ioCache warm|cold; -scene имя",
-      "files": ["Assets/Game/Scripts/Diagnostics/ExperimentProbes.cs", "Assets/Game/Scripts/Diagnostics/IoProbe.cs", "Assets/Game/Scripts/GunScript/ShotTable.cs", "Assets/Game/Scripts/GunScript/ShotTableJobs.cs"],
+      "files": [
+        "Assets/Game/Scripts/Diagnostics/ExperimentProbes.cs",
+        "Assets/Game/Scripts/Diagnostics/IoProbe.cs",
+        "Assets/Game/Scripts/GunScript/ShotTable.cs",
+        "Assets/Game/Scripts/GunScript/ShotTableJobs.cs"
+      ],
       "location": "Assets/Game/Scripts/Diagnostics/, Assets/Game/Scripts/GunScript/",
-      "dependsOn": ["Diagnostics"]
+      "dependsOn": [
+        "Diagnostics"
+      ]
     }
   ],
   "cycles": [
-    { "between": ["Config", "Diagnostics"], "why": "GameLog при старте загружает конфигурацию (GameConfig.Load), а GameConfig пишет в журнал и берёт аргументы через GameLog. Оба — инфраструктура старта; разорвать можно выносом разбора аргументов в отдельный CommandLine." },
-    { "between": ["Movement", "Player"], "why": "Передвижение читает PlayerInputLock (лежит в Player), а KnightAnimator и ThirdPersonCamera читают состояние передвижения. Исторически блокировка ввода живёт в Player; план — вынести её в общий модуль ввода." },
-    { "between": ["Items", "Player"], "why": "Предметы применяют эффекты к PlayerHealth/PlayerStatusEffects, а KnightAnimator проигрывает позы ItemUser (курение, питьё)." },
-    { "between": ["Items", "Weapons"], "why": "Inventory выбирает оружие через WeaponSwitcher, а WeaponSwitcher проверяет наличие Inventory (FindFirstObjectByType) для выбора оружия по умолчанию." },
-    { "between": ["Items", "Skate"], "why": "ItemUser не даёт пить/курить на скейте (SkaterController), а SkaterController не даёт встать на доску при открытой сумке (Inventory)." },
-    { "between": ["Player", "Skate"], "why": "KnightAnimator ставит ноги по доске (SkaterController), а SkaterController наносит урон при падении (PlayerHealth) и учитывает ускорение (PlayerStatusEffects)." },
-    { "between": ["Player", "Weapons"], "why": "KnightAnimator анимирует руки по состоянию Sword/Weapon, а оружие проверяет PlayerInputLock." }
+    {
+      "between": [
+        "Config",
+        "Diagnostics"
+      ],
+      "why": "GameLog при старте загружает конфигурацию (GameConfig.Load), а GameConfig пишет в журнал и берёт аргументы через GameLog. Оба — инфраструктура старта; разорвать можно выносом разбора аргументов в отдельный CommandLine."
+    },
+    {
+      "between": [
+        "Movement",
+        "Player"
+      ],
+      "why": "Передвижение читает PlayerInputLock (лежит в Player), а KnightAnimator и ThirdPersonCamera читают состояние передвижения. Исторически блокировка ввода живёт в Player; план — вынести её в общий модуль ввода."
+    },
+    {
+      "between": [
+        "Items",
+        "Player"
+      ],
+      "why": "Предметы применяют эффекты к PlayerHealth/PlayerStatusEffects, а KnightAnimator проигрывает позы ItemUser (курение, питьё)."
+    },
+    {
+      "between": [
+        "Items",
+        "Weapons"
+      ],
+      "why": "Inventory выбирает оружие через WeaponSwitcher, а WeaponSwitcher проверяет наличие Inventory (FindFirstObjectByType) для выбора оружия по умолчанию."
+    },
+    {
+      "between": [
+        "Items",
+        "Skate"
+      ],
+      "why": "ItemUser не даёт пить/курить на скейте (SkaterController), а SkaterController не даёт встать на доску при открытой сумке (Inventory)."
+    },
+    {
+      "between": [
+        "Player",
+        "Skate"
+      ],
+      "why": "KnightAnimator ставит ноги по доске (SkaterController), а SkaterController наносит урон при падении (PlayerHealth) и учитывает ускорение (PlayerStatusEffects)."
+    },
+    {
+      "between": [
+        "Player",
+        "Weapons"
+      ],
+      "why": "KnightAnimator анимирует руки по состоянию Sword/Weapon, а оружие проверяет PlayerInputLock."
+    },
+    {
+      "between": [
+        "Boss",
+        "Level"
+      ],
+      "why": "Boss обращается к CastleRun, CorridorReturn, LevelMusic и др. из Level, а Level — к BossArena из Boss. Модули игрового сценария связаны через MonoBehaviour-компоненты на одной сцене (поиск через FindFirstObjectByType и статические Current/Instance); развязка через события — отдельная задача, на поведение не влияет."
+    },
+    {
+      "between": [
+        "Boss",
+        "Quests"
+      ],
+      "why": "Boss обращается к GameFlags, QuestLog, QuestStatus из Quests, а Quests — к AttackHelicopter, BossExitDoor, PigBoss и др. из Boss. Модули игрового сценария связаны через MonoBehaviour-компоненты на одной сцене (поиск через FindFirstObjectByType и статические Current/Instance); развязка через события — отдельная задача, на поведение не влияет."
+    },
+    {
+      "between": [
+        "Core",
+        "Items"
+      ],
+      "why": "Core обращается к Inventory из Items, а Items — к KeyBindings из Core. Модули игрового сценария связаны через MonoBehaviour-компоненты на одной сцене (поиск через FindFirstObjectByType и статические Current/Instance); развязка через события — отдельная задача, на поведение не влияет."
+    },
+    {
+      "between": [
+        "Core",
+        "Level"
+      ],
+      "why": "Core обращается к CastleRun, CheckpointState, InventorySnapshot и др. из Level, а Level — к CoroutineHost, KeyBindings из Core. Модули игрового сценария связаны через MonoBehaviour-компоненты на одной сцене (поиск через FindFirstObjectByType и статические Current/Instance); развязка через события — отдельная задача, на поведение не влияет."
+    },
+    {
+      "between": [
+        "Core",
+        "Movement"
+      ],
+      "why": "Core обращается к CameraPOV из Movement, а Movement — к DebugGizmos, GameSettings, KeyBindings из Core. Модули игрового сценария связаны через MonoBehaviour-компоненты на одной сцене (поиск через FindFirstObjectByType и статические Current/Instance); развязка через события — отдельная задача, на поведение не влияет."
+    },
+    {
+      "between": [
+        "Core",
+        "Player"
+      ],
+      "why": "Core обращается к PlayerHealth, PlayerInputLock из Player, а Player — к DebugGizmos, GameSettings, KeyBindings из Core. Модули игрового сценария связаны через MonoBehaviour-компоненты на одной сцене (поиск через FindFirstObjectByType и статические Current/Instance); развязка через события — отдельная задача, на поведение не влияет."
+    },
+    {
+      "between": [
+        "Core",
+        "UI"
+      ],
+      "why": "Core обращается к ItemWheel, LoadingScreen из UI, а UI — к GameSettings, KeyBindings, SaveGame из Core. Модули игрового сценария связаны через MonoBehaviour-компоненты на одной сцене (поиск через FindFirstObjectByType и статические Current/Instance); развязка через события — отдельная задача, на поведение не влияет."
+    },
+    {
+      "between": [
+        "Dialogue",
+        "Items"
+      ],
+      "why": "Dialogue обращается к Inventory, ItemDefinition из Items, а Items — к DialogueBox из Dialogue. Модули игрового сценария связаны через MonoBehaviour-компоненты на одной сцене (поиск через FindFirstObjectByType и статические Current/Instance); развязка через события — отдельная задача, на поведение не влияет."
+    },
+    {
+      "between": [
+        "Dialogue",
+        "Level"
+      ],
+      "why": "Dialogue обращается к LevelMusic, PlayerReach, SceneTransition из Level, а Level — к Dialogue, DialogueBox, DialogueNpc и др. из Dialogue. Модули игрового сценария связаны через MonoBehaviour-компоненты на одной сцене (поиск через FindFirstObjectByType и статические Current/Instance); развязка через события — отдельная задача, на поведение не влияет."
+    },
+    {
+      "between": [
+        "Dialogue",
+        "Quests"
+      ],
+      "why": "Dialogue обращается к GameFlags, QuestBook из Quests, а Quests — к DialogueBox, DialogueNpc, YogaClass из Dialogue. Модули игрового сценария связаны через MonoBehaviour-компоненты на одной сцене (поиск через FindFirstObjectByType и статические Current/Instance); развязка через события — отдельная задача, на поведение не влияет."
+    },
+    {
+      "between": [
+        "Dialogue",
+        "UI"
+      ],
+      "why": "Dialogue обращается к KeyText, PauseMenu, ScreenCaption и др. из UI, а UI — к DialogueBox, YogaMiniGame из Dialogue. Модули игрового сценария связаны через MonoBehaviour-компоненты на одной сцене (поиск через FindFirstObjectByType и статические Current/Instance); развязка через события — отдельная задача, на поведение не влияет."
+    },
+    {
+      "between": [
+        "Enemies",
+        "Level"
+      ],
+      "why": "Enemies обращается к MazeNav из Level, а Level — к FurryEnemy, SkeletonAI, SkeletonCreep и др. из Enemies. Модули игрового сценария связаны через MonoBehaviour-компоненты на одной сцене (поиск через FindFirstObjectByType и статические Current/Instance); развязка через события — отдельная задача, на поведение не влияет."
+    },
+    {
+      "between": [
+        "Enemies",
+        "Player"
+      ],
+      "why": "Enemies обращается к PlayerHealth из Player, а Player — к FurryEnemy, SkeletonAI, SkeletonCreep из Enemies. Модули игрового сценария связаны через MonoBehaviour-компоненты на одной сцене (поиск через FindFirstObjectByType и статические Current/Instance); развязка через события — отдельная задача, на поведение не влияет."
+    },
+    {
+      "between": [
+        "Items",
+        "Quests"
+      ],
+      "why": "Items обращается к Quest из Quests, а Quests — к HudMessages, ItemUser из Items. Модули игрового сценария связаны через MonoBehaviour-компоненты на одной сцене (поиск через FindFirstObjectByType и статические Current/Instance); развязка через события — отдельная задача, на поведение не влияет."
+    },
+    {
+      "between": [
+        "Items",
+        "UI"
+      ],
+      "why": "Items обращается к ItemWheel, PauseMenu, SpecialItemReveal из UI, а UI — к HudMessages, Inventory, ItemDefinition и др. из Items. Модули игрового сценария связаны через MonoBehaviour-компоненты на одной сцене (поиск через FindFirstObjectByType и статические Current/Instance); развязка через события — отдельная задача, на поведение не влияет."
+    },
+    {
+      "between": [
+        "Level",
+        "Quests"
+      ],
+      "why": "Level обращается к GameFlags, QuestBook из Quests, а Quests — к BridgePhone, BridgeRun, CastleLever и др. из Level. Модули игрового сценария связаны через MonoBehaviour-компоненты на одной сцене (поиск через FindFirstObjectByType и статические Current/Instance); развязка через события — отдельная задача, на поведение не влияет."
+    },
+    {
+      "between": [
+        "Level",
+        "Skate"
+      ],
+      "why": "Level обращается к SkateSummoner из Skate, а Skate — к PlayerReach из Level. Модули игрового сценария связаны через MonoBehaviour-компоненты на одной сцене (поиск через FindFirstObjectByType и статические Current/Instance); развязка через события — отдельная задача, на поведение не влияет."
+    },
+    {
+      "between": [
+        "Level",
+        "UI"
+      ],
+      "why": "Level обращается к Cutscene, DroneFeed, GameHUD и др. из UI, а UI — к HarlequinParty, PlayerReach, SceneCarry из Level. Модули игрового сценария связаны через MonoBehaviour-компоненты на одной сцене (поиск через FindFirstObjectByType и статические Current/Instance); развязка через события — отдельная задача, на поведение не влияет."
+    },
+    {
+      "between": [
+        "Movement",
+        "UI"
+      ],
+      "why": "Movement обращается к ItemWheel, PauseMenu из UI, а UI — к CameraPOV, EventZone, KnightMovement из Movement. Модули игрового сценария связаны через MonoBehaviour-компоненты на одной сцене (поиск через FindFirstObjectByType и статические Current/Instance); развязка через события — отдельная задача, на поведение не влияет."
+    },
+    {
+      "between": [
+        "Movement",
+        "Weapons"
+      ],
+      "why": "Movement обращается к IDamageable из Weapons, а Weapons — к CameraPOV, InvisibleWall, KnightMovement из Movement. Модули игрового сценария связаны через MonoBehaviour-компоненты на одной сцене (поиск через FindFirstObjectByType и статические Current/Instance); развязка через события — отдельная задача, на поведение не влияет."
+    },
+    {
+      "between": [
+        "Quests",
+        "UI"
+      ],
+      "why": "Quests обращается к CutscenePlayer, GameHUD, LevelUiStyle и др. из UI, а UI — к Quest, QuestBook, QuestDirector и др. из Quests. Модули игрового сценария связаны через MonoBehaviour-компоненты на одной сцене (поиск через FindFirstObjectByType и статические Current/Instance); развязка через события — отдельная задача, на поведение не влияет."
+    },
+    {
+      "between": [
+        "UI",
+        "Weapons"
+      ],
+      "why": "UI обращается к RifleControls, Weapon, WeaponSwitcher из Weapons, а Weapons — к ItemWheel из UI. Модули игрового сценария связаны через MonoBehaviour-компоненты на одной сцене (поиск через FindFirstObjectByType и статические Current/Instance); развязка через события — отдельная задача, на поведение не влияет."
+    }
   ]
 }
