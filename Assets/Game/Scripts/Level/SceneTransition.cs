@@ -39,6 +39,7 @@ public class SceneTransition : MonoBehaviour
     {
         LastScene = scene;
         if (!Application.isPlaying || Busy) return;
+        SceneCarry.Capture(scene);                                   // предметы, патроны и здоровье -- с собой
         var go = new GameObject("SceneTransition", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
         DontDestroyOnLoad(go);
         var t = go.AddComponent<SceneTransition>();
@@ -331,7 +332,7 @@ public class SceneTransition : MonoBehaviour
     }
 
     private static bool SkipPressed() =>
-        Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Escape);
+        Input.GetKeyDown(KeyBindings.Map(KeyCode.Space)) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyBindings.Map(KeyCode.E)) || Input.GetKeyDown(KeyCode.Escape);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics() { Busy = false; LastScene = null; Video = null; skipRequested = false; }

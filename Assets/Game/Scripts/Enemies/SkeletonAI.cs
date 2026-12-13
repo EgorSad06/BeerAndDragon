@@ -38,6 +38,8 @@ public class SkeletonAI : MonoBehaviour
     public float attackRange = 1.6f;        // с какого расстояния начинать удар
     public float hitReach = 2.1f;           // докуда достаёт удар
     public float hitAngle = 70f;
+    public float hitHeight = 1.1f;          // ноги игрока выше стольких метров над ногами скелета -- не достаёт
+                                            // (игрок над толпой, на ящике, в прыжке): не бьёт и не попадает
     public float damage = 12f;
     public float attackCooldown = 1.0f;
 
@@ -88,6 +90,9 @@ public class SkeletonAI : MonoBehaviour
 
     public bool Aggro => aggro;
 
+    // Тревога: заметил игрока, где бы тот ни был (в замке последние скелеты секции сами идут искать игрока)
+    public void Alert() => aggro = true;
+
     void Awake()
     {
         creep = GetComponent<SkeletonCreep>();
@@ -129,7 +134,25 @@ public class SkeletonAI : MonoBehaviour
     public void Unfreeze()
     {
         frozenUntil = 0f;
-        if (frozenAnimator != null) frozenAnimator.speed = 1f;
+        if (frozenAnimator != null) frozenAnimator.speed = SpeedScale;
+    }
+
+    // Быстрее в k раз (коридоры замка Lvl3): шаг, бег, обход боком и анимации вместе -- ноги не скользят,
+    // удары и выстрелы тоже чаще. Повторный вызов -- от исходных скоростей
+    public float SpeedScale { get; private set; } = 1f;
+
+    public void SetSpeedScale(float k)
+    {
+        k = Mathf.Max(0.1f, k);
+        float r = k / SpeedScale;
+        walkSpeed *= r;
+        runSpeed *= r;
+        strafeSpeed *= r;
+        attackCooldown /= r;
+        shootCooldown /= r;
+        SpeedScale = k;
+        var anim = GetComponent<Animator>();
+        if (anim != null && !Frozen) anim.speed = k;
     }
 
     // Отпихнуть вбок (подкат игрока раздвигает толпу): скелет отъезжает и на миг сбивается с шага
@@ -211,6 +234,12 @@ public class SkeletonAI : MonoBehaviour
             MoveTowards(target, dist > runDistance && runSpeed > 0f ? runSpeed : walkSpeed);
             return;
         }
+        if (!CanReach(player))
+        {
+            Stand();
+            Face(target);
+            return;
+        }
         if (Time.time >= nextAttack && FacingAngle(target) < 30f)
         {
             Stand();
@@ -263,7 +292,8 @@ public class SkeletonAI : MonoBehaviour
     {
         PlayerHealth player = FindPlayer();
         if (player == null || player.IsDead) return;
-        if (SkeletonTactics.InStrike(transform.position, transform.forward, player.transform.position, hitReach, hitAngle))
+        if (CanReach(player) &&
+            SkeletonTactics.InStrike(transform.position, transform.forward, player.transform.position, hitReach, hitAngle))
             player.TakeDamage(damage);
     }
 
@@ -334,7 +364,10 @@ public class SkeletonAI : MonoBehaviour
         if (Time.time >= nextRepath)
         {
             nextRepath = Time.time + 0.5f;
-            if (!NavMesh.CalculatePath(transform.position, target, NavMesh.AllAreas, path)) path.ClearCorners();
+            Vector3 a = transform.position, b = target;    // концы -- на сетку путей (игрок стоит выше пола)
+            if (NavMesh.SamplePosition(a, out NavMeshHit ha, 1.5f, NavMesh.AllAreas)) a = ha.position;
+            if (NavMesh.SamplePosition(b, out NavMeshHit hb, 2.5f, NavMesh.AllAreas)) b = hb.position;
+            if (!NavMesh.CalculatePath(a, b, NavMesh.AllAreas, path)) path.ClearCorners();
         }
         if (path.corners.Length > 1)
         {
@@ -374,7 +407,8 @@ public class SkeletonAI : MonoBehaviour
         if (lookAt.HasValue) Face(lookAt.Value);
         else if (v.sqrMagnitude > 0.0001f) TurnTo(v);
         // анимация -- по скорости относительно взгляда (шаг вперёд, назад, вбок)
-        creep.SetMove(Vector3.Dot(v, transform.forward), Vector3.Dot(v, transform.right));
+        // в аниматор -- исходная скорость: клип тот же, а быстрее его крутит animator.speed (SetSpeedScale)
+        creep.SetMove(Vector3.Dot(v, transform.forward) / SpeedScale, Vector3.Dot(v, transform.right) / SpeedScale);
     }
 
     private void Stand()
@@ -409,6 +443,21 @@ public class SkeletonAI : MonoBehaviour
     }
 
     private static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+
+    // Достаёт ли удар по высоте: ноги игрока (низ его коллайдера) -- не выше hitHeight над ногами скелета и не
+    // глубоко под ним
+    private static CapsuleCollider playerBody;
+
+    private bool CanReach(PlayerHealth player)
+    {
+        if (playerBody == null || !playerBody.transform.IsChildOf(player.transform))
+        {
+            var move = player.GetComponentInChildren<KnightMovement>();
+            playerBody = move != null && move.capsule != null ? move.capsule : player.GetComponentInChildren<CapsuleCollider>();
+        }
+        float feet = playerBody != null ? playerBody.bounds.min.y : player.transform.position.y;
+        return SkeletonTactics.InReachHeight(transform.position.y, feet, hitHeight);
+    }
 
     private static PlayerHealth FindPlayer()
     {

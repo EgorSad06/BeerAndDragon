@@ -31,7 +31,7 @@ public class PlayerPortrait : MonoBehaviour
 
     // UI
     private RectTransform content;
-    private RawImage face, ghostA, ghostB;
+    private RawImage face, ghostA, ghostB, overrideFace;
     private Image flash, skull, skullBack;
     private readonly List<(Image img, int level, float alpha)> blood = new List<(Image, int, float)>();
 
@@ -466,6 +466,27 @@ public class PlayerPortrait : MonoBehaviour
         }
     }
 
+    // Вместо рыцаря -- картинка (мини-игра Lvl3_Bridge: играем за солдата-ларпера). null -- снова рыцарь.
+    public bool Overridden => overrideFace != null && overrideFace.gameObject.activeSelf;
+
+    public void SetOverride(Texture tex)
+    {
+        if (overrideFace == null)
+        {
+            overrideFace = NewRaw("Override", content, Color.white);
+            overrideFace.transform.SetSiblingIndex(face.transform.GetSiblingIndex() + 1);
+        }
+        bool on = tex != null;
+        overrideFace.texture = tex;
+        overrideFace.gameObject.SetActive(on);
+        face.gameObject.SetActive(!on);
+        ghostA.gameObject.SetActive(false);
+        ghostB.gameObject.SetActive(false);
+        if (cam != null) cam.enabled = !on && level < 10;
+        shake = 1f;                                       // портрет встряхивает, как при смене уровня
+        if (!on && level >= 0) ApplyLevel();
+    }
+
     private void ApplyLevel()
     {
         bool dead = level >= 10;
@@ -476,13 +497,13 @@ public class PlayerPortrait : MonoBehaviour
         skull.gameObject.SetActive(dead);
         skullBack.gameObject.SetActive(dead);
         flash.gameObject.SetActive(!dead);
-        if (cam != null) cam.enabled = !dead;
+        if (cam != null) cam.enabled = !dead && !Overridden;
         foreach (var b in blood)
         {
             b.img.gameObject.SetActive(!dead && level >= b.level);
             b.img.color = new Color(1f, 1f, 1f, b.alpha);
         }
-        bool triple = level >= 9 && !dead && face.enabled;
+        bool triple = level >= 9 && !dead && face.enabled && !Overridden;
         ghostA.gameObject.SetActive(triple);
         ghostB.gameObject.SetActive(triple);
         face.color = new Color(1f, 1f, 1f, triple ? 0.55f : 1f);   // три полупрозрачных рыцаря поверх друг друга

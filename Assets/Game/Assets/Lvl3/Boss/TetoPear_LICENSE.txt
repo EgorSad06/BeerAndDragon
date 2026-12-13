@@ -1,0 +1,11 @@
+Model Information:
+* title:	Teto Pear
+* source:	https://sketchfab.com/3d-models/teto-pear-1724d5a36c77481ebbb65692b62cbba0
+* author:	BluCat (https://sketchfab.com/triduvc69420)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Teto Pear" (https://sketchfab.com/3d-models/teto-pear-1724d5a36c77481ebbb65692b62cbba0) by BluCat (https://sketchfab.com/triduvc69420) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

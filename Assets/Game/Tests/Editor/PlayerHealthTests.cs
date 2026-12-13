@@ -13,11 +13,16 @@ public class PlayerHealthTests
         health = go.AddComponent<PlayerHealth>();
         health.maxHealth = 100f;
         TestUtil.CallAwake(health);
+        now = 10f;
+        PlayerHealth.Clock = () => now;
     }
+
+    private float now;
 
     [TearDown]
     public void TearDown()
     {
+        PlayerHealth.Clock = () => Time.time;
         Object.DestroyImmediate(go);
         PlayerInputLock.Locked = false; // смерть блокирует ввод -- возвращаем как было
     }
@@ -67,6 +72,44 @@ public class PlayerHealthTests
         Assert.IsTrue(health.IsDead);
         Assert.AreEqual(1, damagedEvents);
         Assert.AreEqual(1, diedEvents);
+    }
+
+    [Test]
+    public void Volley_WithinWindow_CountsAsOneHit()
+    {
+        int events = 0;
+        health.Damaged += _ => events++;
+        health.TakeDamage(12f);           // три стрелы: 0, 0.1, 0.29 с
+        now += 0.1f;
+        health.TakeDamage(12f);
+        now += 0.19f;
+        health.TakeDamage(12f);
+        Assert.AreEqual(88f, health.Health, 0.001f, "залп -- как одна стрела");
+        Assert.AreEqual(1, events);
+    }
+
+    [Test]
+    public void AfterWindow_NextHitCountsAgain()
+    {
+        health.TakeDamage(12f);
+        now += 0.31f;
+        health.TakeDamage(12f);
+        Assert.AreEqual(76f, health.Health, 0.001f);
+    }
+
+    [Test]
+    public void StrongerHitInWindow_AddsOnlyDifference()
+    {
+        float last = 0f;
+        health.Damaged += a => last = a;
+        health.TakeDamage(12f);
+        now += 0.05f;
+        health.TakeDamage(30f);           // удар мечом сразу за стрелой -- итого как самое сильное
+        Assert.AreEqual(70f, health.Health, 0.001f);
+        Assert.AreEqual(18f, last, 0.001f);
+        now += 0.05f;
+        health.TakeDamage(500f);          // смертельное -- всё равно смерть
+        Assert.IsTrue(health.IsDead);
     }
 
     [Test]

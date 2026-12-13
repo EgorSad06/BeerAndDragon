@@ -427,6 +427,39 @@ static class PendingSceneSetup
             Level2Tool.ApplyBoothOnly();
             ran = true;
         }
+        if (tasks.Remove("lvl3"))                 // третий уровень: сцена Lvl3 (пересобрать), в Build Settings
+        {
+            Level3Tool.Create();
+            ran = true;
+        }
+        if (tasks.Remove("lvl3bridge"))           // третий уровень, мост к башне: сцена Lvl3_Bridge (пересобрать), в Build Settings
+        {
+            Level3Tool.CreateBridge();
+            ran = true;
+        }
+        if (tasks.Remove("tutorial"))             // сон-обучение: летающий остров с сержантом (сцена Tutorial, пересобрать)
+        {
+            ItemCatalogTool.Refresh();            // и список предметов для сохранений (Resources/ItemCatalog)
+            TutorialTool.CreateTutorial();
+            ran = true;
+        }
+        if (tasks.Remove("buildall"))             // сборки Release: Windows и Linux (build/Windows, build/Linux), с иконкой
+        {
+            File.WriteAllText(Marker, string.Join(" ", tasks));      // метку -- до сборки: она долгая, а при ошибке не повторять
+            if (tasks.Count == 0) File.Delete(Marker);
+            BuildTool.BuildAll();
+            ran = true;
+        }
+        if (tasks.Remove("catalog"))              // список предметов для сохранений + префаб скейта (Resources/ItemCatalog)
+        {
+            ItemCatalogTool.Refresh();
+            ran = true;
+        }
+        if (tasks.Remove("lvl3tower"))            // третий уровень: крыша башни, арена финального босса (Lvl3_Tower, пересобрать)
+        {
+            Level3Tool.CreateTower();
+            ran = true;
+        }
         if (tasks.Remove("mazewire"))             // Lvl2_Boombox: провод от кнопки к тумблеру двери -- жёлтый (только материал)
         {
             BoomboxLevelTool.ApplyWireColorOnly();

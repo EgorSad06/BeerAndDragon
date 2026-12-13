@@ -19,11 +19,10 @@ public struct ItemStack
     public int count;
 }
 
-// Инвентарь игрока. Слоты [0..hotbarSize) -- хотбар сверху экрана (кнопки 1..9),
-// остальные -- рюкзак, виден только в открытом инвентаре (Tab).
-//
-// Кнопка на слоте с оружием -- достать это оружие.
-// Кнопка на слоте с расходником -- сразу использовать (оружие остаётся в руках).
+// Инвентарь игрока -- просто склад того, что подобрал: на экране ячеек больше нет.
+//  - оружие (первые hotbarSize ячеек) -- в рамке слева сверху (WeaponFrame), колесо мыши его листает;
+//  - расходники (виски, энергетик, сигареты) -- в колесе на Tab (ItemWheel): UseItem / CountOf;
+//  - J -- журнал заданий (InventoryPaper): IsOpen / SetOpen -- открыт ли он (камера стоит, курсор виден).
 public class Inventory : MonoBehaviour
 {
     public int hotbarSize = 9;
@@ -31,7 +30,7 @@ public class Inventory : MonoBehaviour
     public List<ItemStack> startingItems = new List<ItemStack>();
 
     [Header("Input")]
-    public KeyCode toggleKey = KeyCode.Tab;
+    [System.NonSerialized] public KeyCode journalKey = KeyCode.J;   // в старых сценах тут лежал Tab -- не берём его
     public bool scrollSwitchesWeapons = true;
 
     [Header("Refs (найдутся сами)")]
@@ -74,16 +73,13 @@ public class Inventory : MonoBehaviour
     void Update()
     {
         if (health != null && health.IsDead) return;
-        if (PauseMenu.IsPaused || DialogueBox.IsOpen || SpecialItemReveal.IsOpen) return;   // на паузе и в разговоре ни рюкзак, ни хотбар не трогаем
+        if (PauseMenu.IsPaused || DialogueBox.IsOpen || SpecialItemReveal.IsOpen) return;   // на паузе и в разговоре -- ни журнала, ни оружия
+        if (ItemWheel.IsOpen) return;                                                         // выбираем предмет на колесе
 
-        if (Input.GetKeyDown(toggleKey) || (IsOpen && Input.GetKeyDown(KeyCode.Escape)))
+        if ((Input.GetKeyDown(KeyBindings.Map(journalKey)) && (IsOpen || !PlayerInputLock.Locked)) || (IsOpen && Input.GetKeyDown(KeyCode.Escape)))
             SetOpen(!IsOpen);
 
         if (IsOpen) return;
-
-        for (int i = 0; i < Mathf.Min(hotbarSize, 9); i++)
-            if (Input.GetKeyDown(KeyCode.Alpha1 + i))
-                SelectHotbar(i);
 
         if (scrollSwitchesWeapons)
         {
@@ -205,6 +201,42 @@ public class Inventory : MonoBehaviour
         return true;
     }
 
+    // Сколько всего таких предметов (во всех ячейках)
+    public int CountOf(ItemDefinition item)
+    {
+        int n = 0;
+        if (item == null || Slots == null) return 0;
+        foreach (InventorySlot s in Slots) if (s.item == item) n += s.count;
+        return n;
+    }
+
+    // Первый расходник с таким эффектом (Heal -- сигареты, SpeedBoost -- энергетик, DamageBoost -- виски); null -- нет
+    public ItemDefinition FindConsumable(ItemDefinition.ConsumableEffect effect)
+    {
+        if (Slots == null) return null;
+        foreach (InventorySlot s in Slots)
+            if (!s.IsEmpty && s.item.kind == ItemDefinition.ItemKind.Consumable && s.item.effect == effect) return s.item;
+        return null;
+    }
+
+    // Использовать предмет, где бы он ни лежал (колесо на Tab). false -- нет его или сейчас нельзя
+    public bool UseItem(ItemDefinition item)
+    {
+        if (item == null || Slots == null) return false;
+        int index = System.Array.FindIndex(Slots, sl => sl.item == item && sl.count > 0);
+        return index >= 0 && Use(index);
+    }
+
+    // Оружие в инвентаре по порядку ячеек (для рамки оружия)
+    public List<ItemDefinition> Weapons()
+    {
+        var list = new List<ItemDefinition>();
+        if (Slots == null) return list;
+        for (int i = 0; i < hotbarSize && i < Slots.Length; i++)
+            if (!Slots[i].IsEmpty && Slots[i].item.kind == ItemDefinition.ItemKind.Weapon) list.Add(Slots[i].item);
+        return list;
+    }
+
     public bool CanApply(ItemDefinition item, bool showMessage)
     {
         switch (item.effect)
@@ -317,6 +349,25 @@ public class Inventory : MonoBehaviour
 
     // После перестановок: выделение следует за оружием в руках. Если оружие ушло
     // из хотбара в рюкзак -- берём первое оружие из хотбара (или убираем всё).
+    // Разложить предметы как на сохранении (CheckpointState). Оружие, которого в снимке нет, а сейчас есть
+    // (выдали после сохранения), остаётся -- докладывается в свободные слоты.
+    public void RestoreSlots(IList<(ItemDefinition item, int count)> saved)
+    {
+        var weaponsNow = new List<ItemDefinition>();
+        foreach (InventorySlot s in Slots)
+            if (!s.IsEmpty && s.item.kind == ItemDefinition.ItemKind.Weapon) weaponsNow.Add(s.item);
+        for (int i = 0; i < Slots.Length; i++)
+        {
+            bool has = i < saved.Count && saved[i].item != null && saved[i].count > 0;
+            Slots[i].item = has ? saved[i].item : null;
+            Slots[i].count = has ? saved[i].count : 0;
+        }
+        foreach (ItemDefinition w in weaponsNow)
+            if (CountOf(w) == 0) Add(w, 1, silent: true);
+        Changed?.Invoke();
+        RefreshSelection();
+    }
+
     private void RefreshSelection()
     {
         string current = weaponSwitcher != null ? weaponSwitcher.CurrentName : null;

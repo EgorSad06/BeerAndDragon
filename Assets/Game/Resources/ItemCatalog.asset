@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8c0f4635aa4493cb6c97a3c0af1047b, type: 3}
+  m_Name: ItemCatalog
+  m_EditorClassIdentifier: 
+  items:
+  - {fileID: 11400000, guid: a361b1562c5615d4bb2092afc28e0dbf, type: 2}
+  - {fileID: 11400000, guid: 529e2ad1293066e48a976aea1f2dbd4a, type: 2}
+  - {fileID: 11400000, guid: f098b2a1b6b1ba449b78c5e51d00ce2c, type: 2}
+  - {fileID: 11400000, guid: adfdd38473a6785449b900e869758b21, type: 2}
+  - {fileID: 11400000, guid: 799bd4596eef70d4682966e298d39ada, type: 2}
+  - {fileID: 11400000, guid: 5947ffe66bc8cf7429e3d6d3a78125ee, type: 2}
+  - {fileID: 11400000, guid: b35dd7d6a975a0944ae2dd34d9fea52b, type: 2}
+  - {fileID: 11400000, guid: b8c4383d6c5bd1545b6423c833467e58, type: 2}
+  - {fileID: 11400000, guid: d0a4236b94b8c6e40b71bb8e0585b788, type: 2}
+  skateboard: {fileID: 8102252132568828232, guid: 9b88b4498002c8445a8c65f690f536d3, type: 3}

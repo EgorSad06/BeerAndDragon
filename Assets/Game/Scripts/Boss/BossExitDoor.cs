@@ -80,7 +80,7 @@ public class BossExitDoor : MonoBehaviour
         if (!Up || PlayerInputLock.Locked) return;
         if (!PlayerReach.CanReach(transform.position + Vector3.up * 1.5f, useDistance)) return;
         DialogueBox.Get().RequestPrompt(prompt);
-        if (Input.GetKeyDown(useKey)) Open();
+        if (Input.GetKeyDown(KeyBindings.Map(useKey))) Open();
     }
 
     public void Open()

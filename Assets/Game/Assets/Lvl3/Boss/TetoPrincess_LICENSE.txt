@@ -1,0 +1,4 @@
+"Kasane Teto PSP (With Bones)" by zHairezt (https://sketchfab.com/zHairezt)
+Source: https://sketchfab.com/3d-models/kasane-teto-psp-with-bones-6aefc70c7ee24fe394840d3df73b33a7
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: converted to FBX, pose baked as rest pose, scaled to 1 m, new keyframed animations (Idle, Scared, Cheer) -- tools/blender/lvl3_princess.py

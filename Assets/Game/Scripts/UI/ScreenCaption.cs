@@ -55,6 +55,7 @@ public class ScreenCaption : MonoBehaviour
         c.menuFont = Resources.Load<Font>(MainMenu.Folder + "PirataOne-Regular");
         c.cyrillicFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         c.label = SpeedLines.NewText("Caption", go.transform, c.menuFont != null ? c.menuFont : c.cyrillicFont, 64);
+        KeyText.Attach(c.label);
         RectTransform r = c.label.rectTransform;
         r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f);
         r.anchoredPosition = new Vector2(0f, -190f);

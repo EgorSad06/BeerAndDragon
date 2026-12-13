@@ -132,4 +132,13 @@ public sealed class AmmoMagazine
         Reserve += take;
         return take;
     }
+
+    /// <summary>Вернуть состояние с сохранения: патроны в магазине (0..MagazineSize) и запас (0..MaxReserve,
+    /// при бесконечном запасе не меняется); перезарядка прерывается.</summary>
+    public void Restore(int magazine, int reserve)
+    {
+        IsReloading = false;
+        Magazine = Math.Max(0, Math.Min(MagazineSize, magazine));
+        if (!InfiniteReserve) Reserve = Math.Max(0, Math.Min(MaxReserve, reserve));
+    }
 }

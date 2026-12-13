@@ -38,6 +38,15 @@ public class WeaponSwitcher : MonoBehaviour
             current.localPosition = Vector3.Lerp(current.localPosition, rest, Time.deltaTime * equipSpeed);
     }
 
+    // Новое оружие посреди игры (АК от Астольфо): дочерним к держателю, со своей позой покоя, пока убрано
+    public void Register(Transform weapon)
+    {
+        if (weapon == null) return;
+        if (weapon.parent != transform) weapon.SetParent(transform, false);
+        if (!restPositions.ContainsKey(weapon)) restPositions[weapon] = weapon.localPosition;
+        if (weapon != current) weapon.gameObject.SetActive(false);
+    }
+
     // null/пустое имя -- убрать оружие. Возвращает true, если такое оружие есть и оно в руках.
     public bool Equip(string weaponName)
     {

@@ -400,6 +400,8 @@ public class SpecialItemReveal : MonoBehaviour
         title.fontStyle = FontStyle.Bold;
         desc = Label(go.transform, "Description", r.description, font, 32, new Color(0.95f, 0.93f, 1f), new Vector2(0.5f, 0f), new Vector2(0f, 135f), 1300f);
         hint = Label(go.transform, "Hint", HintText, font, 28, Color.white, new Vector2(0.5f, 0f), new Vector2(0f, 60f), 1200f);
+        KeyText.Attach(desc);
+        KeyText.Attach(hint);
 
         var f = new GameObject("Flash", typeof(RectTransform), typeof(Image));
         f.transform.SetParent(go.transform, false);

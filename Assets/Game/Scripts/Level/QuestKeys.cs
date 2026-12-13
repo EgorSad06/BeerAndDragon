@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-// Подобранные ключи (по id, например «lvl1_exit»). Живут, пока идёт игра; сохранений пока нет.
+// Подобранные ключи (по id, например «lvl1_exit»). Живут, пока идёт игра; попадают в сохранение (SaveGame).
 // Changed -- добавили ключ (журнал заданий, QuestDirector, пересчитывает задания).
 public static class QuestKeys
 {
@@ -15,6 +15,8 @@ public static class QuestKeys
     {
         if (!string.IsNullOrEmpty(id) && keys.Add(id)) Changed?.Invoke(id);
     }
+
+    public static IEnumerable<string> All => keys;
 
     public static void Clear()
     {

@@ -10,16 +10,39 @@ using UnityEngine;
 //  - DeathFog -- дымка, тайлится (шейдер её прокручивает).
 // Картинки главного меню (Resources/UI/Menu, их грузит MainMenu): спрайты UI без сжатия -- фоны 1920x1080
 // и рамки кнопок; мип-карты, чтобы уменьшенные рамки не рябили.
+// Картинки HUD (Resources/UI/Hud: колесо предметов, рамка оружия -- tools/sprites/hud_wheel.py) -- так же: спрайты
+// без сжатия и без подгонки к степени двойки (иначе кольцо и диск колеса сплющивает). Так же -- картинки UI третьего
+// уровня (Resources/UI/Levels/Lvl3: черепа, смерть со свитком, граната, лента, ящики -- tools/sprites/lvl3_ui.py).
+// Картинки финала (Resources/UI/Ending, их грузит EndingScreen; tools/sprites/ending_pictures.py): ending_* --
+// пиксель-арт маленького размера, без сглаживания (Point) и без сжатия, иначе квадраты расплываются; lemon -- с
+// прозрачностью, обычное сглаживание.
 public class PortraitTextureImporter : AssetPostprocessor
 {
+    private const string EndingFolder = "Assets/Game/Resources/UI/Ending/";
     private const string Folder = "Assets/Game/Resources/UI/Portrait/";
     private const string DeathFolder = "Assets/Game/Resources/UI/Death/";
     private const string MenuFolder = "Assets/Game/Resources/UI/Menu/";
+    private const string HudFolder = "Assets/Game/Resources/UI/Hud/";
+    private const string Lvl3Folder = "Assets/Game/Resources/UI/Levels/Lvl3/";
 
     void OnPreprocessTexture()
     {
         string path = assetPath.Replace('\\', '/');
-        if (path.StartsWith(MenuFolder))
+        if (path.StartsWith(EndingFolder))
+        {
+            TextureImporter e = (TextureImporter)assetImporter;
+            bool pixel = System.IO.Path.GetFileName(path).StartsWith("ending_");
+            e.textureType = TextureImporterType.Default;
+            e.alphaIsTransparency = !pixel;
+            e.mipmapEnabled = false;
+            e.npotScale = TextureImporterNPOTScale.None;
+            e.filterMode = pixel ? FilterMode.Point : FilterMode.Bilinear;
+            e.wrapMode = TextureWrapMode.Clamp;
+            e.maxTextureSize = 2048;
+            e.textureCompression = TextureImporterCompression.Uncompressed;
+            return;
+        }
+        if (path.StartsWith(MenuFolder) || path.StartsWith(HudFolder) || path.StartsWith(Lvl3Folder))
         {
             TextureImporter m = (TextureImporter)assetImporter;
             m.textureType = TextureImporterType.Sprite;

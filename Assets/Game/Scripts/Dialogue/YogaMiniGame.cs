@@ -304,7 +304,7 @@ public class YogaMiniGame : MonoBehaviour
         if (Rhythm.Sliding)
         {
             Vector2 ball = n.PointAt((now - n.time) / Mathf.Max(0.01f, n.length));
-            bool held = autoPlay || Input.GetMouseButton(0) || Input.GetKey(KeyCode.Z) || Input.GetKey(KeyCode.X);
+            bool held = autoPlay || Input.GetKey(KeyBindings.Map(KeyCode.Mouse0)) || Input.GetKey(KeyCode.Z) || Input.GetKey(KeyCode.X);
             bool onBall = autoPlay || PointerNear(ball, circleSize * 0.5f * followRadius);
             YogaRhythm.Grade s = Rhythm.Slide(now, dt, held, onBall);
             if (s == YogaRhythm.Grade.None) return;
@@ -329,7 +329,7 @@ public class YogaMiniGame : MonoBehaviour
         }
         else
         {
-            if (!(Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Z) || Input.GetKeyDown(KeyCode.X))) return;
+            if (!(Input.GetKeyDown(KeyBindings.Map(KeyCode.Mouse0)) || Input.GetKeyDown(KeyCode.Z) || Input.GetKeyDown(KeyCode.X))) return;
             onCircle = PointerNear(n.pos, circleSize * 0.55f);
         }
         YogaRhythm.Grade g = Rhythm.Click(now, onCircle);
@@ -482,6 +482,7 @@ public class YogaMiniGame : MonoBehaviour
         }
 
         hintText = NewText("Hint", transform, 28, TextAnchor.MiddleCenter);
+        KeyText.Attach(hintText);
         RectTransform h = hintText.rectTransform;
         h.anchorMin = h.anchorMax = new Vector2(0.5f, 1f);
         h.anchoredPosition = new Vector2(fieldOffset.x, -60f);

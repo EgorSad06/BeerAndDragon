@@ -7,6 +7,7 @@ public class LevelUiTests
 {
     [TestCase("Lvl1", LevelUiStyle.Forest)]
     [TestCase("Lvl2", LevelUiStyle.CatHead)]
+    [TestCase("Lvl3", LevelUiStyle.War)]
     [TestCase("SampleScene", LevelUiStyle.Default)]
     [TestCase("Lvl2_Corridor", LevelUiStyle.Default)]
     [TestCase("MainMenu", LevelUiStyle.Default)]
@@ -26,16 +27,45 @@ public class LevelUiTests
 
     [TestCase(LevelUiStyle.Forest)]
     [TestCase(LevelUiStyle.CatHead)]
+    [TestCase(LevelUiStyle.War)]
     public void Theme_AllSpritesLoad(LevelUiStyle style)
     {
         LevelUiTheme t = LevelUiTheme.For(style);
         Assert.AreEqual(style, t.style);
         Assert.IsNotNull(t.Load(t.paperSprite), "бумажка");
-        Assert.IsNotNull(t.Load(t.itemFrameSprite), "рамка предмета");
+        if (t.itemFrameSprite != null) Assert.IsNotNull(t.Load(t.itemFrameSprite), "рамка предмета");
+        if (t.weaponFrame != null) Assert.IsNotNull(t.Load(t.weaponFrame), "рамка оружия");
+        if (t.wheelCenter != null) Assert.IsNotNull(t.Load(t.wheelCenter), "середина колеса");
+        if (t.wheelLine != null) Assert.IsNotNull(t.Load(t.wheelLine), "разделитель колеса");
+        if (t.ammoIcon != null) Assert.IsNotNull(t.Load(t.ammoIcon), "значок патронов");
+        if (t.ammoIconReload != null) Assert.IsNotNull(t.Load(t.ammoIconReload), "значок перезарядки");
         if (t.paperBackground != null) Assert.IsNotNull(t.Load(t.paperBackground), "фон бумажки");
         if (t.portraitFrame != null) Assert.IsNotNull(t.Load(t.portraitFrame), "рамка портрета");
         if (t.pauseButtons == PauseButtonStyle.Disc) Assert.IsNotNull(t.Load(t.pauseButtonSprite), "диск");
+        if (t.pauseButtons == PauseButtonStyle.AmmoBox)
+        {
+            Assert.IsNotNull(t.Load(t.pauseButtonSprite), "ящик");
+            Assert.IsNotNull(t.Load(t.pauseButtonHoverSprite), "открытый ящик");
+        }
         Assert.IsFalse(string.IsNullOrEmpty(t.paperTitle));
+    }
+
+    // Lvl3: свой HUD целиком -- рамка оружия из черепов размером с лягушачью на Lvl2, окно внутри картинки
+    [Test]
+    public void War_HasOwnHud()
+    {
+        LevelUiTheme war = LevelUiTheme.For(LevelUiStyle.War);
+        Sprite frame = war.Load(war.weaponFrame);
+        Assert.IsNotNull(frame);
+        RectInt w = war.weaponFrameWindowPx;
+        Assert.That(w.xMin > 0 && w.yMin > 0 && w.xMax < frame.rect.width && w.yMax < frame.rect.height, "окно внутри рамки");
+        Assert.AreEqual(frame.rect.width, frame.texture.width, "без подгонки к степени двойки");
+        // лягушачья рамка: 430x425 x WeaponFrame.Scale, сама полоса -- 430x353 (лягушки торчат сверху и снизу)
+        Vector2 size = frame.rect.size * war.weaponFrameScale;
+        Assert.AreEqual(430f * WeaponFrame.Scale, size.x, 8f, "по ширине -- как рамка на Lvl2");
+        Assert.That(size.y, Is.InRange(353f * WeaponFrame.Scale, 425f * WeaponFrame.Scale), "по высоте -- как рамка на Lvl2");
+        Assert.IsNotNull(war.ammoIconReload);
+        Assert.AreEqual(PauseButtonStyle.AmmoBox, war.pauseButtons, "пауза -- ящики с патронами");
     }
 
     [Test]
@@ -52,23 +82,19 @@ public class LevelUiTests
         Assert.Greater(b.z, 150f, "кнопки окна не тянутся");
     }
 
-    // Бумажка помещается на экран 1920x1080 рядом с хотбаром, а сетка рюкзака -- внутри её содержимого
-    [TestCase(LevelUiStyle.Forest)]
-    [TestCase(LevelUiStyle.CatHead)]
-    public void Paper_FitsScreen_AndGridFitsPaper(LevelUiStyle style)
+    // Бумажка журнала (J) помещается на экран 1920x1080 справа, под рамкой оружия слева место остаётся.
+    // Свиток смерти (Lvl3) -- шире (смерть вокруг свитка), место под задания на нём меньше.
+    [TestCase(LevelUiStyle.Forest, 0.4f, 400f)]
+    [TestCase(LevelUiStyle.CatHead, 0.4f, 400f)]
+    [TestCase(LevelUiStyle.War, 0.47f, 330f)]
+    public void Paper_FitsScreen(LevelUiStyle style, float maxWidth, float minContent)
     {
         LevelUiTheme t = LevelUiTheme.For(style);
         Assert.LessOrEqual(t.paperSize.y, 1080f - 2f * 50f, "по высоте");
-        Assert.LessOrEqual(t.paperSize.x, 1920f * 0.4f, "по ширине -- справа, не на весь экран");
-
-        float contentW = t.paperSize.x - t.contentInsets.x - t.contentInsets.z;
+        Assert.LessOrEqual(t.paperSize.x, 1920f * maxWidth, "по ширине -- справа, не на весь экран");
         float contentH = t.paperSize.y - t.contentInsets.y - t.contentInsets.w;
-        float step = t.slotSize + t.slotSpacing;
-        float gridW = t.columns * step - t.slotSpacing + 2f * t.itemFrameOutset;
-        int rows = Mathf.CeilToInt(18 / (float)t.columns);   // рюкзак игрока -- 18 ячеек
-        float gridH = rows * step + 2f * t.itemFrameOutset;
-        Assert.LessOrEqual(gridW, contentW, "сетка по ширине");
-        Assert.LessOrEqual(gridH + 50f + 14f + 200f, contentH, "вкладки + сетка + описание по высоте");
+        Assert.Greater(contentH, minContent, "под задания есть место");
+        Assert.Greater(t.paperSize.x - t.contentInsets.x - t.contentInsets.z, 330f, "и по ширине");
     }
 
     // ---- Shift+клик: Inventory.QuickMove ----

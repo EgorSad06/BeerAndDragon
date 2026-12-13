@@ -37,7 +37,7 @@ public class MazeButton : MonoBehaviour
         if (PlayerInputLock.Locked) return;
         if (!PlayerReach.CanReach(transform.position, useDistance)) return;
         DialogueBox.Get().RequestPrompt(prompt);
-        if (Input.GetKeyDown(useKey)) Press();
+        if (Input.GetKeyDown(KeyBindings.Map(useKey))) Press();
     }
 
     public void Press()

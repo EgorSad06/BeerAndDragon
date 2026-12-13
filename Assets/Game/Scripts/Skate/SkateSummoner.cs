@@ -5,9 +5,37 @@ using UnityEngine;
 // появляется мини-тучка (SkateCloud), из неё выпадает скейт (префаб Skateboard). Встать на него -- как обычно, E.
 // Скейт один: вызвал снова -- старый исчезает в облачке, новый падает у ног. На скейте, в меню, мёртвым -- не вызвать.
 // Живёт в сцене уровня (Lvl2: на комнате Арлекино, ставит Level2Tool), prefab -- Prefabs/Items/Skateboard.
+// Скейт -- подарок навсегда: на остальных уровнях (и после загрузки сохранения) вызов делает общий SkateSummoner
+// (создаётся сам, живёт между сценами, префаб -- из Resources/ItemCatalog); если в сцене есть свой -- общий молчит.
 public class SkateSummoner : MonoBehaviour
 {
     public const string UnlockFlag = "skate_unlocked";
+
+    private static SkateSummoner global;
+    private static readonly System.Collections.Generic.List<SkateSummoner> all = new System.Collections.Generic.List<SkateSummoner>();
+    private bool isGlobal;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void InstallGlobal()
+    {
+        if (global != null) return;
+        var go = new GameObject("SkateSummoner (global)");
+        DontDestroyOnLoad(go);
+        global = go.AddComponent<SkateSummoner>();
+        global.isGlobal = true;
+    }
+
+    void OnEnable() { all.Add(this); }
+    void OnDisable() { all.Remove(this); }
+
+    // общий молчит, если в сцене есть свой (иначе на T упало бы два скейта)
+    private bool Shadowed()
+    {
+        if (!isGlobal) return false;
+        foreach (SkateSummoner s in all)
+            if (s != null && s != this && !s.isGlobal && s.isActiveAndEnabled) return true;
+        return false;
+    }
 
     public GameObject prefab;
     public KeyCode key = KeyCode.T;
@@ -25,7 +53,7 @@ public class SkateSummoner : MonoBehaviour
 
     void Update()
     {
-        if (!Unlocked || Summoning || !Input.GetKeyDown(key)) return;
+        if (!Unlocked || Summoning || !Input.GetKeyDown(KeyBindings.Map(key)) || Shadowed()) return;
         if (PlayerInputLock.Locked || PauseMenu.IsPaused || DialogueBox.IsOpen) return;
         PlayerHealth p = PlayerReach.Player;
         if (p == null || p.IsDead) return;
@@ -51,6 +79,7 @@ public class SkateSummoner : MonoBehaviour
 
     public void Summon(Transform player)
     {
+        if (prefab == null && isGlobal) prefab = ItemCatalog.Skateboard;
         if (prefab == null)
         {
             Debug.LogWarning("[BeerAndDragon] SkateSummoner: не задан префаб скейта.");

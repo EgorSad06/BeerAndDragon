@@ -62,6 +62,7 @@ public class SkateHUD : MonoBehaviour
         RectTransform root = (RectTransform)go.transform;
 
         prompt = NewText(root, 30, new Color(1f, 0.95f, 0.7f), new Vector2(0.5f, 0.3f), new Vector2(0f, 0f));
+        KeyText.Attach(prompt);
 
         rideRoot = new GameObject("Ride", typeof(RectTransform));
         rideRoot.transform.SetParent(root, false);
@@ -75,6 +76,7 @@ public class SkateHUD : MonoBehaviour
         comboValue = NewText(rr, 40, new Color(1f, 0.85f, 0.3f), new Vector2(0.5f, 0.32f), new Vector2(0f, -44f));
         live = NewText(rr, 30, new Color(0.6f, 0.95f, 1f), new Vector2(0.5f, 0.32f), new Vector2(0f, 46f));
         help = NewText(rr, 20, new Color(1f, 1f, 1f, 0.8f), new Vector2(0.5f, 0f), new Vector2(0f, 170f));
+        KeyText.Attach(help);
         help.text = "W -- толчок   S -- тормоз   A/D -- поворот / спин в воздухе (зажми на олли -- раскрутка)   Space -- олли (держи = выше)\n" +
                     "ЛКМ + направление -- флип   ПКМ + направление -- грэб   E у перил -- грайнд   Ctrl -- мэньюал   E -- слезть\n" +
                     "Шкала СПЕЦ полная: ПКМ + ЛКМ + направление -- спец-трюк";

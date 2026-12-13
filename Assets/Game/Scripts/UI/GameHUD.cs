@@ -4,17 +4,17 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // Весь HUD строится из кода при старте -- в сцене нужен только объект с этим компонентом.
-//  - хотбар сверху (1..9), выбранное оружие подсвечено;
-//  - Tab -- рюкзак под хотбаром: перетащи слот на слот или кликни по двум слотам, чтобы поменять местами;
-//    ПКМ по расходнику -- использовать;
+//  - слева сверху -- большая рамка с 3D-моделью оружия в руках (WeaponFrame), колесо мыши листает оружие;
+//  - Tab (держать) -- колесо предметов (ItemWheel): мышью к энергетику / виски / сигаретам, отпустил -- применил;
+//  - J -- журнал заданий (InventoryPaper, бумажка уровня справа);
 //  - портрет рыцаря слева снизу (PlayerPortrait: живая 3D-голова в рамке) -- он же показывает здоровье;
 //  - справа от портрета -- таймер энергетика (пиксельная полоска из Pixel UI pack, если спрайты назначены);
 //  - патроны справа снизу (в магазине / в запасе);
 //  - прицел, всплывающие сообщения, красная вспышка при уроне;
 //  - пауза на Esc -- отдельный PauseMenu, экран смерти -- отдельный DeathScreen (свои канвы поверх HUD).
-// У уровней с темой (LevelUiTheme: Lvl1, Lvl2) вместо сумки -- бумажка уровня справа (InventoryPaper) с вкладкой квестов,
-// свои рамки предметов и портрета, своя пауза. Тема выбирается по имени сцены (или вручную: uiFromScene = false).
-public class GameHUD : MonoBehaviour, IInventorySlotHost
+// У уровней с темой (LevelUiTheme: Lvl1, Lvl2) -- своя бумажка журнала, рамка портрета и пауза; у остальных журнал --
+// на лесной бумажке. Тема выбирается по имени сцены (или вручную: uiFromScene = false).
+public class GameHUD : MonoBehaviour
 {
     [Header("Refs (найдутся сами)")]
     public Inventory inventory;
@@ -29,21 +29,20 @@ public class GameHUD : MonoBehaviour, IInventorySlotHost
 
     public LevelUiTheme Theme { get; private set; }
     public InventoryPaper Paper { get; private set; }
+    public ItemWheel Wheel { get; private set; }
+    public WeaponFrame Weapons { get; private set; }
+    public PlayerPortrait Portrait => portrait;
+
+    // Рамка оружия слева сверху: спрятать / показать (мини-игра Lvl3_Bridge -- там пусто)
+    public void ShowWeaponFrame(bool on)
+    {
+        if (Weapons != null) Weapons.gameObject.SetActive(on);
+    }
     public LowHealthSign LowSign { get; private set; }
 
     [Header("Look")]
     public Sprite ammoIcon;
-    public Color panelColor = new Color(0.08f, 0.06f, 0.05f, 0.82f);
-    public Color slotColor = new Color(0.18f, 0.14f, 0.11f, 0.9f);
-    public Color bagLeather = new Color(0.47f, 0.29f, 0.15f);
-    public Color bagPocket = new Color(0.3f, 0.17f, 0.08f);
-    public Color bagStitch = new Color(0.95f, 0.84f, 0.58f);
-    public Color bagMetal = new Color(0.9f, 0.72f, 0.32f);
-    public Color slotSelectedColor = new Color(0.85f, 0.62f, 0.2f, 0.95f);
-    public Color slotPickedColor = new Color(0.3f, 0.65f, 0.95f, 0.95f);
     public Color boostColor = new Color(0.45f, 0.95f, 0.2f);
-    public int slotSize = 84;
-    public int slotSpacing = 6;
 
     [Header("Pixel UI (назначает Tools > BeerAndDragon > Apply New Art)")]
     public Sprite smallFrame;
@@ -57,17 +56,6 @@ public class GameHUD : MonoBehaviour, IInventorySlotHost
     private PlayerPortrait portrait;
     private float hudLeft = 32f;                  // левый край таймера энергетика -- справа от портрета
 
-    private InventorySlotView[] slotViews;
-    private GameObject backpackPanel;
-    private RectTransform bagRoot;
-    private float bagOpenTime;
-    private GameObject dim;
-    private Text tooltipText;
-    private Image dragGhost;
-    private int pickedSlot = -1;   // первый клик при обмене кликами
-    private int dragFrom = -1;
-
-
     private GameObject boostRoot;
     private RectTransform boostFillRect;
     private Image boostFillImage;
@@ -78,6 +66,9 @@ public class GameHUD : MonoBehaviour, IInventorySlotHost
     private Transform lastWeaponTransform;
     private Weapon currentWeapon;
     private int lastMag = -1, lastReserve = -1;
+    private Image ammoIconImage;
+    private Sprite ammoIconIdle, ammoIconReload;   // у темы (Lvl3): ящик, при перезарядке -- открытый с лентой
+    public Image AmmoIcon => ammoIconImage;
 
     private RectTransform messagesRoot;
     private readonly List<(Text text, float time)> messages = new List<(Text, float)>();
@@ -110,21 +101,17 @@ public class GameHUD : MonoBehaviour, IInventorySlotHost
         else BuildBoost();
         BuildAmmo();
         BuildMessages();
-        if (Theme == null) BuildInventory();
-        else if (inventory != null)
+        if (inventory != null)
         {
             QuestDirector.SyncNow();                         // журнал заданий -- по сюжету (QuestBook)
-            Paper = InventoryPaper.Create(root, inventory, Theme, font, QuestLog.Current);
+            LevelUiStyle level = Theme != null ? Theme.style : LevelUiStyle.Default;
+            Paper = InventoryPaper.Create(root, inventory, Theme ?? LevelUiTheme.For(LevelUiStyle.Forest), font, QuestLog.Current, level);
+            Weapons = WeaponFrame.Create(root, inventory, weaponSwitcher, font, Theme);   // у Lvl3 -- черепа
+            Wheel = ItemWheel.Create(root, inventory, health, font, Theme);   // уроборос -- только в лесу (Lvl1)
         }
         PauseMenu.Create(transform, health, inventory, Theme);
         DeathScreen.Create(transform, health);
 
-        if (inventory != null)
-        {
-            inventory.Changed += RefreshSlots;
-            inventory.OpenChanged += OnInventoryOpenChanged;
-            RefreshSlots();
-        }
         if (health != null)
         {
             health.Damaged += OnDamaged;
@@ -135,11 +122,6 @@ public class GameHUD : MonoBehaviour, IInventorySlotHost
 
     void OnDestroy()
     {
-        if (inventory != null)
-        {
-            inventory.Changed -= RefreshSlots;
-            inventory.OpenChanged -= OnInventoryOpenChanged;
-        }
         if (health != null)
         {
             health.Damaged -= OnDamaged;
@@ -153,7 +135,7 @@ public class GameHUD : MonoBehaviour, IInventorySlotHost
         UpdateBoost();
         UpdateAmmo();
         UpdateMessages();
-        AnimateBag();
+        if (crosshair != null) crosshair.alpha = 1f - RifleControls.AimAmount;   // прицелился автоматом -- перекрестие не нужно
 
         if (damageFlash != null && damageFlash.color.a > 0f)
         {
@@ -186,9 +168,12 @@ public class GameHUD : MonoBehaviour, IInventorySlotHost
         root = (RectTransform)go.transform;
     }
 
+    private CanvasGroup crosshair;
+
     private void BuildCrosshair()
     {
         RectTransform ch = NewRect("Crosshair", root);
+        crosshair = ch.gameObject.AddComponent<CanvasGroup>();
         Place(ch, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
         const float gap = 6f, len = 10f, thick = 2f;
         Vector2[] dirs = { Vector2.up, Vector2.down, Vector2.left, Vector2.right };
@@ -267,12 +252,21 @@ public class GameHUD : MonoBehaviour, IInventorySlotHost
         RectTransform a = (RectTransform)ammoRoot.transform;
         Place(a, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-190f, 70f), new Vector2(320f, 90f));
 
-        if (ammoIcon != null)
+        ammoIconIdle = ammoIcon;
+        Sprite own = Theme != null ? Theme.Load(Theme.ammoIcon) : null;
+        if (own != null)
+        {
+            ammoIconIdle = own;
+            ammoIconReload = Theme.Load(Theme.ammoIconReload);
+        }
+        if (ammoIconIdle != null)
         {
             Image icon = NewImage("Icon", a, Color.white);
-            icon.sprite = ammoIcon;
+            icon.sprite = ammoIconIdle;
             icon.preserveAspect = true;
-            Place(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(40f, 0f), new Vector2(70f, 80f));
+            Place(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(own != null ? 30f : 40f, 0f),
+                own != null ? new Vector2(96f, 84f) : new Vector2(70f, 80f));
+            ammoIconImage = icon;
         }
 
         ammoMagText = NewText("Mag", a, 72, TextAnchor.MiddleRight, Color.white);
@@ -292,142 +286,6 @@ public class GameHUD : MonoBehaviour, IInventorySlotHost
     {
         messagesRoot = NewRect("Messages", root);
         Place(messagesRoot, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(232f, 0f), new Vector2(400f, 300f));
-    }
-
-    private void BuildInventory()
-    {
-        if (inventory == null) return;
-
-        int hotbar = inventory.HotbarSize;
-        int total = inventory.Slots.Length;
-        int cols = hotbar;
-        int rows = Mathf.CeilToInt((total - hotbar) / (float)cols);
-        float step = slotSize + slotSpacing;
-        float width = cols * step - slotSpacing;
-
-        // Затемнение фона (видно только при открытом инвентаре)
-        dim = NewImage("Dim", root, new Color(0f, 0f, 0f, 0.5f)).gameObject;
-        Stretch((RectTransform)dim.transform);
-        dim.SetActive(false);
-
-        // ---- Сумка ----
-        const float flapHeight = 112f;
-        float bagW = width + 80f;
-        float bagH = flapHeight + rows * step - slotSpacing + 110f;
-        bagRoot = NewRect("Bag", root);
-        bagRoot.anchorMin = bagRoot.anchorMax = new Vector2(0.5f, 0.5f);
-        bagRoot.pivot = new Vector2(0.5f, 0.5f);
-        bagRoot.anchoredPosition = new Vector2(0f, -40f);
-        bagRoot.sizeDelta = new Vector2(bagW, bagH);
-        backpackPanel = bagRoot.gameObject;
-
-        // Ручка -- первой, чтобы оказалась за корпусом
-        Image handle = NewImage("Handle", bagRoot, Color.white);
-        handle.sprite = UISprites.Handle(bagLeather * 0.75f);
-        RectTransform hrt = handle.rectTransform;
-        hrt.anchorMin = hrt.anchorMax = new Vector2(0.5f, 1f);
-        hrt.pivot = new Vector2(0.5f, 0f);
-        hrt.anchoredPosition = new Vector2(0f, -24f);
-        hrt.sizeDelta = new Vector2(bagW * 0.5f, 130f);
-
-        Image body = NewImage("Body", bagRoot, Color.white);
-        body.sprite = UISprites.Leather(bagLeather, bagStitch, 26, 11);
-        body.type = Image.Type.Sliced;
-        Stretch(body.rectTransform);
-
-        Image flap = NewImage("Flap", bagRoot, Color.white);
-        flap.sprite = UISprites.Flap(bagLeather * 0.82f, bagStitch);
-        RectTransform frt = flap.rectTransform;
-        frt.anchorMin = frt.anchorMax = new Vector2(0.5f, 1f);
-        frt.pivot = new Vector2(0.5f, 1f);
-        frt.anchoredPosition = new Vector2(0f, 6f);
-        frt.sizeDelta = new Vector2(bagW + 14f, flapHeight);
-        flap.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(0f, -6f);
-
-        Text title = NewText("Title", frt, 34, TextAnchor.MiddleCenter, bagStitch);
-        title.text = "С У М К А";
-        title.fontStyle = FontStyle.Bold;
-        Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -34f), new Vector2(400f, 40f));
-
-        Image buckle = NewImage("Buckle", frt, Color.white);
-        buckle.sprite = UISprites.Buckle(bagMetal);
-        Place(buckle.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 14f), new Vector2(52f, 44f));
-
-        tooltipText = NewText("Tooltip", bagRoot, 20, TextAnchor.MiddleCenter, new Color(1f, 0.95f, 0.85f));
-        Place(tooltipText.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 62f), new Vector2(-60f, 30f));
-
-        Text hint = NewText("Hint", bagRoot, 16, TextAnchor.MiddleCenter, new Color(1f, 0.9f, 0.75f, 0.7f));
-        hint.text = "Перетащи или кликни два кармана -- поменять местами.  ПКМ -- использовать.  Tab -- закрыть";
-        Place(hint.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 30f), new Vector2(-60f, 24f));
-
-        backpackPanel.SetActive(false);
-
-        // ---- Хотбар на кожаном ремне (поверх затемнения) ----
-        RectTransform bar = NewRect("Hotbar", root);
-        bar.anchorMin = bar.anchorMax = new Vector2(0.5f, 1f);
-        bar.pivot = new Vector2(0.5f, 1f);
-        bar.anchoredPosition = new Vector2(0f, -22f);
-        bar.sizeDelta = new Vector2(width, slotSize);
-
-        Image belt = NewImage("Belt", bar, Color.white);
-        belt.sprite = UISprites.Leather(bagLeather * 0.7f, bagStitch * 0.85f, 12, 5);
-        belt.type = Image.Type.Sliced;
-        Stretch(belt.rectTransform, -10f);
-
-        slotViews = new InventorySlotView[total];
-        for (int i = 0; i < total; i++)
-        {
-            bool isHotbar = i < hotbar;
-            Transform parent = isHotbar ? (Transform)bar : bagRoot;
-            int col = isHotbar ? i : (i - hotbar) % cols;
-            int row = isHotbar ? 0 : (i - hotbar) / cols;
-            float x = -width * 0.5f + col * step + slotSize * 0.5f;
-            float y = isHotbar ? -slotSize * 0.5f : -(flapHeight + 18f) - row * step - slotSize * 0.5f;
-            slotViews[i] = BuildSlot(parent, i, new Vector2(x, y), isHotbar ? (i + 1).ToString() : null);
-        }
-
-        dragGhost = NewImage("DragGhost", root, new Color(1f, 1f, 1f, 0.85f));
-        dragGhost.raycastTarget = false;
-        dragGhost.preserveAspect = true;
-        dragGhost.rectTransform.sizeDelta = new Vector2(slotSize, slotSize);
-        dragGhost.gameObject.SetActive(false);
-    }
-
-    // Слот -- кожаный кармашек со строчкой; выбранный подсвечивается рамкой
-    private InventorySlotView BuildSlot(Transform parent, int index, Vector2 pos, string key)
-    {
-        Image bg = NewImage("Slot" + index, parent, Color.white);
-        bg.sprite = UISprites.Leather(bagPocket, bagStitch * 0.8f, 12, 6, 64);
-        bg.type = Image.Type.Sliced;
-        bg.raycastTarget = true;
-        RectTransform rt = bg.rectTransform;
-        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
-        rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = pos;
-        rt.sizeDelta = new Vector2(slotSize, slotSize);
-
-        Image icon = NewImage("Icon", rt, Color.white);
-        icon.preserveAspect = true;
-        Stretch(icon.rectTransform, 11f);
-
-        Image highlight = NewImage("Highlight", rt, Color.clear);
-        highlight.sprite = UISprites.Frame(4, 12);
-        highlight.type = Image.Type.Sliced;
-        Stretch(highlight.rectTransform, -3f);
-
-        Text count = NewText("Count", rt, 20, TextAnchor.LowerRight, Color.white);
-        Stretch(count.rectTransform, 7f);
-
-        if (key != null)
-        {
-            Text keyText = NewText("Key", rt, 16, TextAnchor.UpperLeft, new Color(1f, 0.9f, 0.7f, 0.8f));
-            keyText.text = key;
-            Stretch(keyText.rectTransform, 7f);
-        }
-
-        InventorySlotView view = bg.gameObject.AddComponent<InventorySlotView>();
-        view.Init(this, index, icon, count, highlight);
-        return view;
     }
 
     // ---------------- Update ----------------
@@ -472,18 +330,8 @@ public class GameHUD : MonoBehaviour, IInventorySlotHost
             ammoReserveText.color = reserve == 0 ? new Color(1f, 0.3f, 0.25f) : new Color(1f, 0.85f, 0.7f);
         }
         reloadText.gameObject.SetActive(currentWeapon.IsReloading);
-    }
-
-    // Сумка "выпрыгивает" с пружинкой
-    private void AnimateBag()
-    {
-        if (bagRoot == null || !bagRoot.gameObject.activeSelf) return;
-        float t = Mathf.Clamp01((Time.unscaledTime - bagOpenTime) / 0.22f);
-        const float c1 = 1.70158f, c3 = c1 + 1f;
-        float back = 1f + c3 * Mathf.Pow(t - 1f, 3f) + c1 * Mathf.Pow(t - 1f, 2f); // easeOutBack
-        float k = Mathf.LerpUnclamped(0.75f, 1f, back);
-        bagRoot.localScale = new Vector3(k, k, 1f);
-        bagRoot.localRotation = Quaternion.Euler(0f, 0f, (1f - t) * -4f);
+        if (ammoIconImage != null && ammoIconReload != null)
+            ammoIconImage.sprite = currentWeapon.IsReloading ? ammoIconReload : ammoIconIdle;
     }
 
     private void UpdateMessages()
@@ -513,6 +361,7 @@ public class GameHUD : MonoBehaviour, IInventorySlotHost
         if (messagesRoot == null) return;
         Text t = NewText("Msg", messagesRoot, 24, TextAnchor.MiddleLeft, new Color(1f, 0.95f, 0.8f));
         t.text = msg;
+        KeyText.Attach(t);
         RectTransform rt = t.rectTransform;
         rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
         rt.pivot = new Vector2(0f, 1f);
@@ -537,98 +386,6 @@ public class GameHUD : MonoBehaviour, IInventorySlotHost
     {
         if (inventory != null) inventory.SetOpen(false);
         PlayerInputLock.Locked = true;
-    }
-
-    private void OnInventoryOpenChanged(bool open)
-    {
-        if (backpackPanel != null) backpackPanel.SetActive(open);
-        bagOpenTime = Time.unscaledTime;
-        if (dim != null) dim.SetActive(open);
-        pickedSlot = -1;
-        dragFrom = -1;
-        if (dragGhost != null) dragGhost.gameObject.SetActive(false);
-        if (tooltipText != null) tooltipText.text = "";
-        RefreshSlots();
-    }
-
-    private void RefreshSlots()
-    {
-        if (slotViews == null || inventory == null) return;
-        for (int i = 0; i < slotViews.Length; i++)
-        {
-            InventorySlot s = inventory.Slots[i];
-            Color hl = i == pickedSlot ? slotPickedColor
-                     : i == inventory.SelectedHotbar ? slotSelectedColor
-                     : Color.clear;
-            slotViews[i].Show(s.IsEmpty ? null : s.item.icon, s.IsEmpty || s.count <= 1 ? "" : s.count.ToString(), hl,
-                s.IsEmpty ? "" : s.item.displayName);
-        }
-    }
-
-    // --- вызывается из InventorySlotView ---
-
-    public void SlotClicked(int index, PointerEventData.InputButton button)
-    {
-        if (inventory == null || !inventory.IsOpen) return;
-
-        if (button == PointerEventData.InputButton.Right)
-        {
-            inventory.Use(index);
-            return;
-        }
-        if (button != PointerEventData.InputButton.Left) return;
-
-        if (pickedSlot < 0)
-        {
-            if (!inventory.Slots[index].IsEmpty) pickedSlot = index;
-        }
-        else
-        {
-            int from = pickedSlot;
-            pickedSlot = -1;
-            inventory.Swap(from, index);
-        }
-        RefreshSlots();
-    }
-
-    public void SlotBeginDrag(int index, PointerEventData e)
-    {
-        if (inventory == null || !inventory.IsOpen || inventory.Slots[index].IsEmpty) return;
-        dragFrom = index;
-        pickedSlot = -1;
-        dragGhost.sprite = inventory.Slots[index].item.icon;
-        dragGhost.gameObject.SetActive(dragGhost.sprite != null);
-        dragGhost.rectTransform.position = e.position;
-        RefreshSlots();
-    }
-
-    public void SlotDrag(PointerEventData e)
-    {
-        if (dragFrom >= 0) dragGhost.rectTransform.position = e.position;
-    }
-
-    public void SlotDrop(int index)
-    {
-        if (dragFrom < 0) return;
-        int from = dragFrom;
-        dragFrom = -1;
-        inventory.Swap(from, index);
-    }
-
-    public void SlotEndDrag()
-    {
-        dragFrom = -1;
-        dragGhost.gameObject.SetActive(false);
-    }
-
-    public void SlotHover(int index, bool enter)
-    {
-        if (tooltipText == null || inventory == null || !inventory.IsOpen) return;
-        InventorySlot s = inventory.Slots[index];
-        if (!enter || s.IsEmpty) { tooltipText.text = ""; return; }
-        tooltipText.text = string.IsNullOrEmpty(s.item.description)
-            ? s.item.displayName
-            : $"{s.item.displayName} -- {s.item.description}";
     }
 
     // ---------------- UI helpers ----------------

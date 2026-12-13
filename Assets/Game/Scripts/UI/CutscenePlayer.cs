@@ -261,7 +261,7 @@ public class CutscenePlayer : MonoBehaviour
     }
 
     private static bool AdvancePressed() =>
-        Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) ||
+        Input.GetKeyDown(KeyBindings.Map(KeyCode.Space)) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) ||
         Input.GetMouseButtonDown(0);
 
     // Музыка слайда: удар поверх, петля сменяет прошлую с коротким переходом

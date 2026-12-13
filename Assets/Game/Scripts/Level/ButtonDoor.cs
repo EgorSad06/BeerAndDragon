@@ -65,7 +65,7 @@ public class ButtonDoor : MonoBehaviour
         if (oneSided && PlayerReach.Player != null &&
             Vector3.Dot(PlayerReach.Player.transform.position - transform.position, transform.forward) < 0f) return;
         DialogueBox.Get().RequestPrompt(prompt);
-        if (Input.GetKeyDown(useKey)) Use();
+        if (Input.GetKeyDown(KeyBindings.Map(useKey))) Use();
     }
 
     private void ShowStatus(bool unlocked)

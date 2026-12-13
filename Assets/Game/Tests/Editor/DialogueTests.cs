@@ -115,6 +115,21 @@ public class DialogueTests
     }
 
     [Test]
+    public void Box_TextOnBlackTranslucentBacking()
+    {
+        DialogueBox box = DialogueBox.Get();
+        box.Open(Stub(), null);
+        var img = box.Backing.GetComponent<UnityEngine.UI.Image>();
+        Assert.AreEqual(Color.black.r, img.color.r);
+        Assert.AreEqual(0f, img.color.g);
+        Assert.That(img.color.a, Is.InRange(0.45f, 0.8f), "чёрная, полупрозрачная");
+        Assert.AreEqual(UnityEngine.UI.Image.Type.Sliced, img.type, "скруглённые углы не растягиваются");
+        Assert.IsNull(box.Stage.Focused, "без НПС -- взгляд не наводится");
+        box.Close();
+        Assert.AreEqual(0, box.MusicKept, "закрылось -- музыка как была");
+    }
+
+    [Test]
     public void Stub_TellsWhereKeyAndDoorAre()
     {
         Dialogue d = Stub();

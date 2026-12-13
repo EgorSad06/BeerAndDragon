@@ -36,6 +36,13 @@ public static class SkeletonTactics
     }
 
     // Удар достаёт цель: по горизонтали не дальше reach и не больше halfAngle от направления взгляда
+    // Удар по высоте: ноги цели не выше up над ногами атакующего и не ниже чем на up под ними
+    public static bool InReachHeight(float attackerFeetY, float targetFeetY, float up)
+    {
+        float dy = targetFeetY - attackerFeetY;
+        return dy <= up && dy >= -up;
+    }
+
     public static bool InStrike(Vector3 attacker, Vector3 forward, Vector3 target, float reach, float halfAngle)
     {
         Vector3 d = target - attacker;

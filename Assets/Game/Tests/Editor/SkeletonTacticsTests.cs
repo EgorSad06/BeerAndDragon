@@ -95,5 +95,14 @@ namespace BeerAndDragon.Tests
             Assert.AreEqual(SkeletonTactics.ShieldReaction.None,
                 SkeletonTactics.ReactToThreat(false, false, 0f, 0.35f, 1f, 3.5f, 1f, 0f));
         }
+
+        [Test]
+        public void InReachHeight_PlayerAboveCrowd_NotHit()
+        {
+            Assert.IsTrue(SkeletonTactics.InReachHeight(0f, 0f, 1.1f), "на одном полу -- достаёт");
+            Assert.IsTrue(SkeletonTactics.InReachHeight(0f, 0.8f, 1.1f), "невысокий прыжок -- достаёт");
+            Assert.IsFalse(SkeletonTactics.InReachHeight(0f, 1.9f, 1.1f), "стоит на головах -- не достаёт");
+            Assert.IsFalse(SkeletonTactics.InReachHeight(2f, 0f, 1.1f), "скелет на уступе, игрок внизу -- не достаёт");
+        }
     }
 }

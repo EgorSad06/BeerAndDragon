@@ -124,7 +124,7 @@ public class HarlequinParty : MonoBehaviour
         {
             float dt = Time.deltaTime;
             Elapsed += dt;
-            if (!PauseMenu.IsPaused) SkipHold = HoldStep(SkipHold, Input.GetKey(skipKey), dt, skipHoldTime);
+            if (!PauseMenu.IsPaused) SkipHold = HoldStep(SkipHold, Input.GetKey(KeyBindings.Map(skipKey)), dt, skipHoldTime);
             Color c = skipLabel.color;
             c.a = Mathf.Clamp01(SkipHold / Mathf.Max(0.01f, skipHoldTime) * 1.2f);
             skipLabel.color = c;
@@ -370,6 +370,7 @@ public class HarlequinParty : MonoBehaviour
         var l = new GameObject("Skip", typeof(RectTransform), typeof(Text));
         l.transform.SetParent(go.transform, false);
         skipLabel = l.GetComponent<Text>();
+        KeyText.Attach(skipLabel);
         skipLabel.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         skipLabel.fontSize = 34;
         skipLabel.fontStyle = FontStyle.Bold;

@@ -5,7 +5,8 @@ using UnityEngine;
 //    и чуть кренится; на бегу (Ctrl) -- размашистей, стоим -- плавно затихает;
 //  - при приземлении проседает и пружинит обратно (тем сильнее, чем быстрее падали);
 //  - в подкате и под низким потолком после него (KnightMovement.IsCrouched) опускается -- рыцарь присел;
-//  - после виски (PlayerStatusEffects.Drunkenness) камеру водит: медленный крен, качание и кивки вразнобой.
+//  - после виски (PlayerStatusEffects.Drunkenness) камеру водит: медленный крен, качание и кивки вразнобой;
+//  - CameraBob.Shake(0..1) -- встряска (выстрел пушки, взрыв): камеру трясёт и она быстро успокаивается.
 // Сила качания и пружины умножается на GameSettings.CameraKick (настройка CAMERA SHAKE), 0 -- выключено.
 // Владеет localPosition камеры от 1-го лица; от 3-го лица и на скейте камерой рулят ThirdPersonCamera / SkaterController.
 // Добавляется сам из KnightMovement -- в сцене ничего настраивать не нужно.
@@ -55,6 +56,28 @@ public class CameraBob : MonoBehaviour
     private bool wasGrounded = true;
     private float lastFallSpeed;
     private float land, landVel;
+
+    // ---- тряска (выстрел пушки, взрыв рядом): «встряска» 0..1, гаснет сама; сила -- в квадрате, как принято ----
+    public float shakeAngle = 6f;           // град в пике (тангаж / рыскание, крен -- половина)
+    public float shakeMove = 0.12f;         // м в пике
+    public float shakeDecay = 1.3f;         // встряски в секунду
+    public static float Trauma { get; private set; }
+
+    // Встряхнуть камеру игрока (amount 0..1, складывается до 1). Настройка CAMERA SHAKE = 0 -- не трясёт.
+    public static void Shake(float amount) => Trauma = Mathf.Clamp01(Trauma + amount);
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetShake() => Trauma = 0f;
+
+    // Смещение камеры от тряски при встряске trauma в момент t: (поворот, сдвиг). Шум Перлина -- без рывков кадр к кадру.
+    public static (Vector3 rot, Vector3 pos) ShakeOffset(float trauma, float t, float angle, float move)
+    {
+        float k = trauma * trauma;
+        if (k <= 0f) return (Vector3.zero, Vector3.zero);
+        float N(float seed) => Mathf.PerlinNoise(seed, t * 22f) * 2f - 1f;
+        return (new Vector3(N(1.3f) * angle, N(7.1f) * angle, N(3.7f) * angle * 0.5f) * k,
+                new Vector3(N(5.5f), N(9.2f), 0f) * move * k);
+    }
 
     void Awake()
     {
@@ -128,9 +151,12 @@ public class CameraBob : MonoBehaviour
         crouch = Mathf.MoveTowards(crouch, movement.IsCrouched ? 1f : 0f, dt * crouchRate);
         float crouchEased = crouch * crouch * (3f - 2f * crouch);
 
+        Trauma = Mathf.MoveTowards(Trauma, 0f, dt * shakeDecay);
+        var (shakeRot, shakePos) = ShakeOffset(Trauma * GameSettings.CameraKick, Time.time, shakeAngle, shakeMove);
+
         if (!FirstPerson)
         {
-            look.Shake = Vector3.zero;
+            look.Shake = shakeRot;
             return;
         }
 
@@ -148,8 +174,8 @@ public class CameraBob : MonoBehaviour
         }
 
         Vector3 offset = new Vector3(sway * bobSide * k, -dip * bobHeight * k + landing, 0f)
-                       + Vector3.down * (crouchDrop * crouchEased) + drunkPos;
+                       + Vector3.down * (crouchDrop * crouchEased) + drunkPos + shakePos;
         look.transform.localPosition = rest + offset;
-        look.Shake = new Vector3(dip * bobPitch * k - landing * landPitch, 0f, -sway * bobRoll * k) + drunkRot;
+        look.Shake = new Vector3(dip * bobPitch * k - landing * landPitch, 0f, -sway * bobRoll * k) + drunkRot + shakeRot;
     }
 }

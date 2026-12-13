@@ -34,7 +34,7 @@ public class ThirdPersonCamera : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(toggleKey) && !PlayerInputLock.Locked)
+        if (Input.GetKeyDown(KeyBindings.Map(toggleKey)) && !PlayerInputLock.Locked && RifleControls.Current == null)   // с автоматом V -- режим огня
         {
             thirdPerson = !thirdPerson;
             if (!thirdPerson && look != null && !(skater != null && skater.IsRiding))

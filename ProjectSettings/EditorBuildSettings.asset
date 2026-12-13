@@ -20,6 +20,21 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Game/Scenes/Lvl2_Boombox.unity
     guid: 350585ffaa792cd43b958011f895e199
+  - enabled: 1
+    path: Assets/Game/Scenes/Lvl3.unity
+    guid: 27aa22494a05030438cab16851d543bd
+  - enabled: 1
+    path: Assets/Game/Scenes/Lvl3_Bridge.unity
+    guid: 7a369896ced646749a6d5ed1d4eed30a
+  - enabled: 1
+    path: Assets/Game/Scenes/Lvl3_Tower.unity
+    guid: 04da350b932155743b46eae114c63973
+  - enabled: 1
+    path: Assets/Game/Scenes/Tutorial.unity
+    guid: d22582fafa35e2449a5115484a06accc
+  - enabled: 1
+    path: Assets/Game/Scenes/Lvl1.unity
+    guid: 7bf6ba6d8f4d527408b367e5fcf80540
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

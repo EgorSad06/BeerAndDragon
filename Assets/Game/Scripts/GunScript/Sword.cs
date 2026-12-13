@@ -165,10 +165,10 @@ public class Sword : MonoBehaviour
 
     private void HandleInput()
     {
-        if (PlayerInputLock.Locked) { holding = false; return; }
+        if (PlayerInputLock.Locked || ItemWheel.IsOpen) { holding = false; return; }
         if (swinging || windingUp) return;
 
-        if (Input.GetKeyDown(attackKey) && Time.time >= nextAttackTime)
+        if (Input.GetKeyDown(KeyBindings.Map(attackKey)) && Time.time >= nextAttackTime)
         {
             holding = true;
             holdTimer = 0f;
@@ -177,7 +177,7 @@ public class Sword : MonoBehaviour
         if (!holding) return;
 
         holdTimer += Time.deltaTime;
-        if (Input.GetKeyUp(attackKey) || !Input.GetKey(attackKey))
+        if (Input.GetKeyUp(KeyBindings.Map(attackKey)) || !Input.GetKey(KeyBindings.Map(attackKey)))
         {
             holding = false;
             StartSwing(holdTimer >= chargeTime ? chargedMultiplier : 1f);

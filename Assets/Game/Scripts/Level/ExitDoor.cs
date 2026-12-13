@@ -41,7 +41,7 @@ public class ExitDoor : MonoBehaviour
         bool hasKey = QuestKeys.Has(keyId);
         if (!hasKey && string.IsNullOrEmpty(lockedPrompt)) return;
         DialogueBox.Get().RequestPrompt(hasKey ? "[E] Открыть дверь" : lockedPrompt);
-        if (Input.GetKeyDown(useKey)) Use();
+        if (Input.GetKeyDown(KeyBindings.Map(useKey))) Use();
     }
 
     public void Use()
