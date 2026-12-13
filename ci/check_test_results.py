@@ -24,8 +24,12 @@ def main():
         root = ET.parse(path).getroot()
         run = root if root.tag == "test-run" else root.find("test-run")
         total += int(run.get("total", 0))
-        if not run.get("result", "").startswith("Passed"):
-            problems.append(f"{path}: результат прогона {run.get('result')}")
+        result = run.get("result", "")
+        # Skipped:Ignored -- всё прошло, часть тестов пропущена явно (Assert.Ignore / UnityPlatform: например,
+        # проверка блокировки файла только для Windows). Не провал, но каждый пропуск выводится предупреждением.
+        ignored_only = result == "Skipped:Ignored" and run.get("failed") == "0" and run.get("inconclusive") == "0"
+        if not result.startswith("Passed") and not ignored_only:
+            problems.append(f"{path}: результат прогона {result}")
         for suite in run.iter("test-suite"):
             if suite.get("runstate") == "NotRunnable":
                 reason = ""
@@ -36,6 +40,10 @@ def main():
         for case in run.iter("test-case"):
             if case.get("result") == "Failed":
                 problems.append(f"{path}: упал {case.get('fullname')}")
+            elif case.get("result") == "Skipped":
+                msg = case.find("reason/message")
+                why = (msg.text or "").strip().splitlines()[0] if msg is not None and msg.text else ""
+                print(f"::warning::пропущен {case.get('fullname')}: {why}")
 
     print(f"Выполнено тестов: {total}")
     if total < a.min_total:
