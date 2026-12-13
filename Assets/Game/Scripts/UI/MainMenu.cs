@@ -6,9 +6,11 @@ using UnityEngine.UI;
 
 // Главное меню (сцена MainMenu). Всё строится из кода -- в сцене нужны только камера и объект с этим компонентом.
 //  - главная страница: PLAY / SETTINGS / CREDITS / EXIT;
-//  - PLAY -- три слота сохранений (рамка с крестом); сохранений пока нет: все слоты пустые -- новая игра:
-//    вступительная кат-сцена (Resources/UI/Intro/IntroCutscene, CutscenePlayer), пока она идёт -- в фоне грузится gameScene;
-//  - SETTINGS -- свой фон с шестерёнкой: громкость, мышь, FOV, тряска камеры, полный экран (MenuSettingsPage, GameSettings);
+//  - PLAY -- три слота сохранений (рамка с крестом, SaveGame): занятый -- продолжить (место и время сохранения на
+//    карточке, справа -- ERASE: стереть, второй клик -- подтвердить); пустой -- новая игра в этот слот:
+//    вступительная кат-сцена (Resources/UI/Intro/IntroCutscene, CutscenePlayer), пока она идёт -- в фоне грузится
+//    сон-обучение (tutorialScene; нет в сборке -- сразу gameScene);
+//  - SETTINGS -- свой фон с шестерёнкой: громкость, мышь, FOV, тряска камеры, полный экран, CONTROLS -- чувствительность мыши и клавиши (MenuSettingsPage, GameSettings, KeyBindings);
 //  - CREDITS -- пусто; назад -- BACK или Esc;
 //  - кнопки -- рамка с руками, надписи шрифтом Pirata One (в нём только латиница, поэтому по-английски);
 //  - при наведении карточка «левитирует», как карточки в Steam: приподнимается над своей тенью, покачивается
@@ -17,6 +19,8 @@ using UnityEngine.UI;
 public class MainMenu : MonoBehaviour
 {
     public string gameScene = "SampleScene";
+    [Tooltip("Сон-обучение перед первым уровнем (нет в сборке -- сразу gameScene)")]
+    public string tutorialScene = "Tutorial";
     [Tooltip("Вступление новой игры; пусто -- Resources/UI/Intro/IntroCutscene")]
     public Cutscene introCutscene;
     public bool introOnNewGame = true;
@@ -85,7 +89,7 @@ public class MainMenu : MonoBehaviour
     void Update()
     {
         if (CutscenePlayer.IsPlaying || loading != null) return;   // Esc -- пропуск кат-сцены, не меню
-        if (Input.GetKeyDown(KeyCode.Escape) && current != Page.Main) Open(Page.Main);
+        if (Input.GetKeyDown(KeyCode.Escape) && current != Page.Main && !MenuSettingsPage.HandleEscape()) Open(Page.Main);
 
         float step = Time.unscaledDeltaTime / Mathf.Max(0.01f, pageFadeTime);
         foreach (var p in pages)
@@ -96,6 +100,7 @@ public class MainMenu : MonoBehaviour
 
     private void Open(Page page)
     {
+        if (page != current) MenuSettingsPage.CloseAll();      // в следующий раз настройки -- со страницы SETTINGS
         current = page;
         EventSystem.current?.SetSelectedGameObject(null);
     }
@@ -107,24 +112,32 @@ public class MainMenu : MonoBehaviour
         g.gameObject.SetActive(alpha > 0f);
     }
 
-    // Сохранений пока нет -- любой слот пустой: новая игра начинается со вступления (если оно есть)
+    // Занятый слот -- продолжить с сохранения; пустой -- новая игра: вступление (если есть), потом сон-обучение
     private void StartGame(int slot)
     {
-        if (CutscenePlayer.IsPlaying || loading != null) return;
-        GameLog.Info("Menu", "Слот " + (slot + 1) + " -> " + gameScene);
+        if (CutscenePlayer.IsPlaying || loading != null || LoadingScreen.Loading) return;
+        if (SaveGame.Exists(slot))
+        {
+            GameLog.Info("Menu", "Слот " + (slot + 1) + " -> продолжить");
+            if (SaveGame.Load(slot)) return;
+            GameLog.Info("Menu", "Сохранение не читается (" + SaveGame.LastError + ") -- новая игра");
+        }
+        SaveGame.NewGame(slot);
+        string first = !string.IsNullOrEmpty(tutorialScene) && Application.CanStreamedLevelBeLoaded(tutorialScene) ? tutorialScene : gameScene;
+        GameLog.Info("Menu", "Слот " + (slot + 1) + " -> новая игра: " + first);
         Cutscene intro = introCutscene != null ? introCutscene : Resources.Load<Cutscene>(IntroPath);
         if (!introOnNewGame || intro == null || intro.slides.Count == 0)
         {
-            LoadingScreen.Load(gameScene);
+            LoadingScreen.Load(first);
             return;
         }
-        loading = SceneManager.LoadSceneAsync(gameScene);
+        loading = SceneManager.LoadSceneAsync(first);
         if (loading != null) loading.allowSceneActivation = false;   // уровень грузится, пока идёт кат-сцена
         CutscenePlayer.Play(intro, () =>
         {
             LoadingScreen.CoverNextLoad();
             if (loading != null) loading.allowSceneActivation = true;
-            else SceneManager.LoadScene(gameScene);
+            else SceneManager.LoadScene(first);
         }, false);
     }
 
@@ -200,11 +213,51 @@ public class MainMenu : MonoBehaviour
         Text t = NewText("Label", frame.rectTransform, font, Mathf.RoundToInt(78 * k), slotTextColor);
         t.text = "SAVE " + numeral;
         Place(t.rectTransform, new Vector2(42f, 32f) * k, new Vector2(340f, 90f) * k);
-        Text empty = NewText("State", frame.rectTransform, font, Mathf.RoundToInt(44 * k), new Color(slotTextColor.r, slotTextColor.g, slotTextColor.b, 0.6f));
-        empty.text = "empty";
-        Place(empty.rectTransform, new Vector2(42f, -40f) * k, new Vector2(340f, 60f) * k);
+        Text state = NewText("State", frame.rectTransform, font, Mathf.RoundToInt(36 * k), new Color(slotTextColor.r, slotTextColor.g, slotTextColor.b, 0.6f));
+        Place(state.rectTransform, new Vector2(42f, -40f) * k, new Vector2(340f, 60f) * k);
         AddButton(shadow, frame, t, slotTextColor, slotHoverColor, () => StartGame(index));
+
+        // стереть сохранение: первый клик -- «SURE?», второй -- стёрто
+        Text erase = NewText("Erase", parent, font, Mathf.RoundToInt(40 * k), new Color(0.92f, 0.88f, 0.84f, 0.85f));
+        Place(erase.rectTransform, pos + new Vector2(330f, 0f) * k, new Vector2(150f, 70f) * k);
+        erase.raycastTarget = true;
+        bool armed = false;
+        void Refresh()
+        {
+            SaveGame.Data d = SaveGame.Peek(index);
+            state.text = d == null ? "empty" : SceneTitle(d.scene) + "  " + ShortDate(d.savedAt);
+            erase.gameObject.SetActive(d != null);
+            erase.text = armed ? "SURE?" : "ERASE";
+        }
+        Button eb = erase.gameObject.AddComponent<Button>();
+        eb.transition = Selectable.Transition.None;
+        eb.navigation = new Navigation { mode = Navigation.Mode.None };
+        eb.onClick.AddListener(() =>
+        {
+            if (armed) SaveGame.Delete(index);
+            armed = !armed && SaveGame.Exists(index);
+            Refresh();
+        });
+        Refresh();
     }
+
+    // Название сцены на карточке слота (шрифт меню -- только латиница)
+    public static string SceneTitle(string scene)
+    {
+        switch (scene)
+        {
+            case "SampleScene": case "Lvl1": return "Forest";
+            case "Lvl2_Corridor": return "Corridor";
+            case "Lvl2": return "Cat Town";
+            case "Lvl2_Boombox": return "Boombox";
+            case "Lvl3": return "War Camp";
+            case "Lvl3_Bridge": return "Bridge";
+            case "Lvl3_Tower": return "Tower";
+            default: return scene;
+        }
+    }
+
+    private static string ShortDate(string savedAt) => string.IsNullOrEmpty(savedAt) || savedAt.Length < 16 ? savedAt : savedAt.Substring(0, 5) + " " + savedAt.Substring(11);
 
     // Карточка: снизу тень (та же картинка, чёрная; она же ловит мышь и стоит на месте), над ней -- сама рамка,
     // которая при наведении поднимается

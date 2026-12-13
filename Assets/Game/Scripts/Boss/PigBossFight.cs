@@ -539,9 +539,9 @@ public class PigBossFight : MonoBehaviour
         Ui.Qte(true, QteKeys[i], QteTitles[i], i + 1, QteSteps, qteT < 0f ? -1f : QteRing, hot);
         if (Now == Phase.Shoot) AimCrosshair();
 
-        bool pressed = Now == Phase.Load ? Input.GetKeyDown(KeyCode.R)
-                     : Now == Phase.Aim ? Input.GetMouseButtonDown(1)
-                     : Input.GetMouseButtonDown(0);
+        bool pressed = Now == Phase.Load ? Input.GetKeyDown(KeyBindings.Map(KeyCode.R))
+                     : Now == Phase.Aim ? Input.GetKeyDown(KeyBindings.Map(KeyCode.Mouse1))
+                     : Input.GetKeyDown(KeyBindings.Map(KeyCode.Mouse0));
         if (autoQte && qteT >= 0f && QteRing <= 0.2f) pressed = true;
         if (pressed && hot) { QteDone(); return; }
         if (pressed && qteT < 0f) return;                       // кольца ещё нет -- не считается
@@ -727,7 +727,7 @@ public class PigBossFight : MonoBehaviour
         {
             if (landed)
             {
-                Vector3 p = landing + Vector3.up * 0.1f;
+                Vector3 p = landing + Vector3.up * (rootLift + 0.05f);    // на пол по росту, а не по пояс в нём
                 root.position = p;
                 if (rb != null) rb.position = p;
             }

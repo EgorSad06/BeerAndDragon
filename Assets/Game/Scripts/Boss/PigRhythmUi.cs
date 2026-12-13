@@ -144,6 +144,7 @@ public class PigRhythmUi : MonoBehaviour
 
         keysHint = Label("KeysHint", rg, "D  F  J  K -- бей в такт, когда нота на линии!", 30, new Color(1f, 1f, 1f, 0.9f), TextAnchor.MiddleCenter, true);
         Place(keysHint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 12f), new Vector2(1200f, 40f));
+        KeyText.Attach(keysHint).fixedKeys = true;              // дорожки D F J K не переназначаются
 
         // большие надписи и вспышка
         flash = Img("Flash", transform, null, Color.clear);
@@ -157,6 +158,7 @@ public class PigRhythmUi : MonoBehaviour
         tutorial = Label("Tutorial", transform, "", 42, new Color(1f, 0.95f, 0.75f), TextAnchor.MiddleCenter, true);
         Place(tutorial.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 40f + HighwayHeight + 150f), new Vector2(1700f, 120f));
         tutorial.enabled = false;
+        KeyText.Attach(tutorial).fixedKeys = true;
 
         // облачко лимона (сам лимон -- на арене)
         bubble = Img("Bubble", transform, round, new Color(1f, 1f, 0.92f, 0.97f));
@@ -178,6 +180,7 @@ public class PigRhythmUi : MonoBehaviour
         Place(qteBadge.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(190f, 190f));
         qteKey = Label("Key", qteRoot, "", 70, Color.white, TextAnchor.MiddleCenter, true);
         Place(qteKey.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 120f));
+        KeyText.Attach(qteKey).iconScale = 1.3f;                 // R / ПКМ / ЛКМ / E -- картинкой (мельче кружка, чтобы его было видно)
         qteRing = Img("Ring", qteRoot, ring, new Color(1f, 0.85f, 0.2f, 1f));
         Place(qteRing.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(230f, 230f));
         qteTitle = Label("Title", qteRoot, "", 64, new Color(1f, 0.85f, 0.3f), TextAnchor.MiddleCenter, true);

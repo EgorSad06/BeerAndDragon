@@ -21,6 +21,7 @@ public class DialogueNpc : MonoBehaviour
 {
     public Dialogue dialogue;
     public Transform sprite;
+    public Transform lookAt;              // куда смотрит камера в разговоре (лицо); пусто -- верх картинки sprite
     public KeyCode talkKey = KeyCode.E;
     public float talkDistance = 3.5f;
     public string promptText = "[E] Поговорить";
@@ -78,8 +79,20 @@ public class DialogueNpc : MonoBehaviour
             if (!string.IsNullOrEmpty(lockedPrompt)) box.RequestPrompt(lockedPrompt);
             return;
         }
-        box.RequestPrompt(promptText);
-        if (Input.GetKeyDown(talkKey) && Time.unscaledTime - closedAt > 0.3f) Talk();
+        box.RequestPrompt(Shown(promptText));
+        if (Input.GetKeyDown(KeyBindings.Map(talkKey)) && Time.unscaledTime - closedAt > 0.3f) Talk();
+    }
+
+    // Над НПС -- только кнопка: «[E] Поговорить ...» показывается как одна картинка E (KeyText); другие подсказки -- как есть
+    public static string Shown(string prompt)
+    {
+        if (string.IsNullOrEmpty(prompt)) return prompt;
+        string p = prompt.TrimStart();
+        if (!p.StartsWith("[")) return prompt;
+        int close = p.IndexOf(']');
+        if (close < 0) return prompt;
+        string rest = p.Substring(close + 1).TrimStart(' ', '-', '—', '–');
+        return rest.StartsWith("Поговорить") ? p.Substring(0, close + 1) : prompt;
     }
 
     // Заговорить: враги рядом -- крик вместо разговора

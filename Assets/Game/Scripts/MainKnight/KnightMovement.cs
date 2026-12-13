@@ -205,11 +205,11 @@ public class KnightMovement : MonoBehaviour
     }
     private void MyInput()
     {
-        horizontalInput = Input.GetAxisRaw("Horizontal");
-        verticalInput = Input.GetAxisRaw("Vertical");
+        horizontalInput = KeyBindings.Horizontal();
+        verticalInput = KeyBindings.Vertical();
 
 
-        if(Input.GetKeyDown(jumpKey) && readyToJump && grounded)
+        if(Input.GetKeyDown(KeyBindings.Map(jumpKey)) && readyToJump && grounded)
         {
             readyToJump = false;
             Jump();
@@ -221,13 +221,13 @@ public class KnightMovement : MonoBehaviour
 
     private void SlideHandler()
     {
-        if (!Input.GetKey(slideKey))
+        if (!Input.GetKey(KeyBindings.Map(slideKey)))
             shiftConsumed = false;
 
         if (slideCooldownTimer > 0f)
             slideCooldownTimer -= Time.deltaTime;
 
-        if (Input.GetKeyDown(slideKey) && !shiftConsumed && StartSlide()) shiftConsumed = true;
+        if (Input.GetKeyDown(KeyBindings.Map(slideKey)) && !shiftConsumed && StartSlide()) shiftConsumed = true;
 
         if (isSliding)
         {
@@ -250,7 +250,7 @@ public class KnightMovement : MonoBehaviour
     {
         if (!isSlamming)
         {
-            if (Input.GetKeyDown(slideKey) && !grounded && !isSliding) StartSlam();
+            if (Input.GetKeyDown(KeyBindings.Map(slideKey)) && !grounded && !isSliding) StartSlam();
             return;
         }
         if (Pinned) return;                        // стоим на голове врага -- ждём, пока PlayerSlam отпустит
@@ -284,6 +284,22 @@ public class KnightMovement : MonoBehaviour
 
     void OnDisable()
     {
+        // движение выключили посреди подката (кат-сцена боя, скейт, смерть) -- подкат кончается сразу: иначе он
+        // «замирает» и доезжает, когда движение включат обратно (после боя со Свинтусом -- прямо в выезжающую дверь);
+        // Shift, который ещё держат, нового подката не начнёт. Присед -- снять сразу (кат-сцена ставит рыцаря на пол по
+        // росту стоя: присевшего, по пояс в полу, Unstick выталкивал вниз, сквозь пол); под низким потолком -- потом
+        if (isSliding)
+        {
+            isSliding = false;
+            slideTimer = 0f;
+            if (!isSlamming && rb != null) rb.collisionDetectionMode = collisionBeforeSlide;
+        }
+        if (isCrouching && capsule != null && !HeadBlocked())
+        {
+            isCrouching = false;
+            ApplyCrouchCollider(startHeight);
+        }
+        shiftConsumed = true;
         if (!isSlamming) return;   // умерли / сели на скейт посреди падения
         isSlamming = false;
         Pinned = false;
@@ -317,7 +333,7 @@ public class KnightMovement : MonoBehaviour
             state = MovementState.croaching;
             moveSpeed = crouchSpeed;
         }
-        else if (grounded && Input.GetKey(runKey))
+        else if (grounded && Input.GetKey(KeyBindings.Map(runKey)))
         {
             state = MovementState.sprinting;
             moveSpeed = sprintSpeed;

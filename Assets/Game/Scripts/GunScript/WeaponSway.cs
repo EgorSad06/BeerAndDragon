@@ -34,7 +34,7 @@ public class WeaponSway : MonoBehaviour
 
     void Update()
     {
-        bool locked = PlayerInputLock.Locked; // в инвентаре мышь двигает курсор, а не камеру
+        bool locked = PlayerInputLock.Locked || ItemWheel.IsOpen; // в инвентаре мышь двигает курсор, а не камеру
         float mx = locked ? 0f : Mathf.Clamp(-Input.GetAxisRaw("Mouse X") * swayAmount, -maxSway, maxSway);
         float my = locked ? 0f : Mathf.Clamp(-Input.GetAxisRaw("Mouse Y") * swayAmount, -maxSway, maxSway);
         Quaternion swayRot = Quaternion.Euler(-my, mx, mx * 0.5f);

@@ -138,7 +138,9 @@ namespace BeerAndDragon.Tests
             Assert.IsFalse(r.Append(1, 1), "после прерывания запись не продолжается");
         }
 
+        // Блокировка FileShare.None -- поведение Windows; на Linux (CI) блокировки файлов рекомендательные и замену не мешают
         [Test]
+        [UnityEngine.TestTools.UnityPlatform(UnityEngine.RuntimePlatform.WindowsEditor)]
         public void PublishFailure_TargetLocked_KeepsPreviousReport()
         {
             File.WriteAllText(Target, "old");

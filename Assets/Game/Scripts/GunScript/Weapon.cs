@@ -129,6 +129,7 @@ public class Weapon : MonoBehaviour
     [Range(0f, 1f)] public float fireVolume = 0.56f;  // выстрел тише записи
     public AudioClip reloadSound;           // вставка одного патрона: звучит на каждый патрон; не назначен --
                                             // вся перезарядка одним сгенерированным звуком (WeaponSounds)
+    public bool reloadSoundWhole;           // reloadSound -- звук всей перезарядки (магазин АК): один раз, не на патрон
     public AudioClip emptySound;            // не назначен -- щелчок генерируется в коде (FR-WPN-03.1)
 
     [Header("Bullet holes (decals)")]
@@ -250,11 +251,11 @@ public class Weapon : MonoBehaviour
 
     private void HandleInput()
     {
-        if (PlayerInputLock.Locked) return;
+        if (PlayerInputLock.Locked || ItemWheel.IsOpen) return;
 
         bool wantsToFire = fireMode == FireMode.Automatic
-            ? Input.GetKey(fireKey)
-            : Input.GetKeyDown(fireKey);
+            ? Input.GetKey(KeyBindings.Map(fireKey))
+            : Input.GetKeyDown(KeyBindings.Map(fireKey));
 
         // Помпу можно прервать выстрелом, если хоть один патрон уже зарядили
         if (Ammo.IsReloading && reloadOneByOne && wantsToFire && Ammo.Magazine > 0)
@@ -262,10 +263,10 @@ public class Weapon : MonoBehaviour
 
         if (Ammo.IsReloading) return;
 
-        if (Input.GetKeyDown(reloadKey))
+        if (Input.GetKeyDown(KeyBindings.Map(reloadKey)))
             TryStartReload();
 
-        if (fireMode == FireMode.Manual && Input.GetKeyDown(manualCycleKey) && !manualChambered && !isCycling)
+        if (fireMode == FireMode.Manual && Input.GetKeyDown(KeyBindings.Map(manualCycleKey)) && !manualChambered && !isCycling)
             StartCoroutine(CycleRoutine());
 
         if (wantsToFire)
@@ -517,7 +518,7 @@ public class Weapon : MonoBehaviour
         if (!Ammo.TryStartReload(Time.time)) return;
         if (animator != null)
             animator.SetTrigger(reloadTrigger);
-        if (reloadSound != null && !reloadOneByOne) StartCoroutine(ShellSoundsRoutine(ShellsToLoad()));
+        if (reloadSound != null && !reloadOneByOne && !reloadSoundWhole) StartCoroutine(ShellSoundsRoutine(ShellsToLoad()));
         else PlayReloadSound();
     }
 
@@ -566,6 +567,9 @@ public class Weapon : MonoBehaviour
 
     // Возвращает, сколько патронов реально взяли (упёрлись в maxReserveAmmo -- меньше)
     public int AddAmmo(int amount) => Ammo.AddAmmo(amount);
+
+    // Патроны как на сохранении (CheckpointState)
+    public void SetAmmo(int magazine, int reserve) => Ammo.Restore(magazine, reserve);
 
     private void PlayFireFeedback()
     {

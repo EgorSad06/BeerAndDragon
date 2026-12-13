@@ -1,41 +1,35 @@
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// Инвентарь уровня с темой (LevelUiTheme): на Tab справа выезжает «бумажка» уровня. Строит GameHUD вместо кожаной сумки.
-//  - хотбар сверху экрана (1..9) -- в рамках предметов уровня, виден всегда;
-//  - на бумажке две вкладки: ВЕЩИ (рюкзак) и КВЕСТЫ (журнал QuestLog, пока заглушка);
-//  - предметы перетаскиваются мышью между любыми ячейками (и хотбаром): на чужой предмет -- обмен, на такой же -- в стопку;
-//    клик по двум ячейкам -- тоже обмен; Shift+клик -- быстро в рюкзак / в хотбар; ПКМ -- использовать;
-//  - под ячейками -- название и описание предмета под курсором;
-//  - у окна Win7 (Lvl2) крестик в заголовке закрывает инвентарь.
-public class InventoryPaper : MonoBehaviour, IInventorySlotHost
+// Журнал заданий на J: справа выезжает «бумажка» уровня (рамка и цвета -- из LevelUiTheme, у уровней без темы --
+// лесная), на ней только задания (QuestLog, по сюжету их ведёт QuestDirector): активные сверху, выполненные и
+// проваленные -- бледнее. Клик по активному заданию -- выбрать его (QuestTracker): к цели поведёт жёлтая мишура
+// (QuestGuide), выбранное -- со стрелкой «»» и ярче; ещё клик -- снять. Инвентаря и хотбара больше нет: расходники -- в колесе на Tab (ItemWheel), оружие --
+// в рамке слева сверху (WeaponFrame). Открыт журнал -- камера и оружие стоят, курсор виден (Inventory.SetOpen).
+// У окна Win7 (Lvl2) крестик в заголовке закрывает журнал. Строит GameHUD.
+public class InventoryPaper : MonoBehaviour
 {
-    public enum Tab { Items, Quests }
-
-    private const float OpenTime = 0.3f, CloseTime = 0.18f, Margin = 36f, HotbarTop = 22f;
+    private const float OpenTime = 0.3f, CloseTime = 0.18f, Margin = 36f;
 
     private Inventory inventory;
     private LevelUiTheme theme;
     private QuestLog quests;
+    private LevelUiStyle level;
     private Font font;
 
     private RectTransform canvas, paper, questList;
-    private Image dim, dragGhost;
-    private GameObject itemsPage, questsPage;
-    private Text tabItems, tabQuests, itemName, itemDescription, questSummary;
-    private Image tabItemsLine, tabQuestsLine;
-    private InventorySlotView[] slotViews;
+    private Image dim;
+    private Text questSummary;
     private float animTime = -10f;
     private bool shown;
-    private int pickedSlot = -1;
-    private int dragFrom = -1;
 
-    public Tab CurrentTab { get; private set; } = Tab.Items;
     public RectTransform Paper => paper;
     public bool Visible => paper != null && paper.gameObject.activeSelf;
+    public RectTransform QuestList => questList;
 
-    public static InventoryPaper Create(RectTransform canvas, Inventory inventory, LevelUiTheme theme, Font font, QuestLog quests)
+    // level -- чьи задания показывать (уровня и общие); Default -- только общие
+    public static InventoryPaper Create(RectTransform canvas, Inventory inventory, LevelUiTheme theme, Font font, QuestLog quests,
+        LevelUiStyle level)
     {
         InventoryPaper p = canvas.gameObject.AddComponent<InventoryPaper>();
         p.canvas = canvas;
@@ -43,41 +37,23 @@ public class InventoryPaper : MonoBehaviour, IInventorySlotHost
         p.theme = theme;
         p.font = font;
         p.quests = quests;
+        p.level = level;
         p.Build();
-        if (inventory != null)
-        {
-            inventory.Changed += p.RefreshSlots;
-            inventory.OpenChanged += p.OnOpenChanged;
-        }
+        if (inventory != null) inventory.OpenChanged += p.OnOpenChanged;
         if (quests != null) quests.Changed += p.RefreshQuests;
-        p.RefreshSlots();
+        QuestTracker.Changed += p.RefreshQuests;
         p.RefreshQuests();
         return p;
     }
 
     void OnDestroy()
     {
-        if (inventory != null)
-        {
-            inventory.Changed -= RefreshSlots;
-            inventory.OpenChanged -= OnOpenChanged;
-        }
+        if (inventory != null) inventory.OpenChanged -= OnOpenChanged;
         if (quests != null) quests.Changed -= RefreshQuests;
+        QuestTracker.Changed -= RefreshQuests;
     }
 
     void Update() => Animate();
-
-    public void ShowTab(Tab tab)
-    {
-        CurrentTab = tab;
-        itemsPage.SetActive(tab == Tab.Items);
-        questsPage.SetActive(tab == Tab.Quests);
-        SetTabLook(tabItems, tabItemsLine, tab == Tab.Items);
-        SetTabLook(tabQuests, tabQuestsLine, tab == Tab.Quests);
-        pickedSlot = -1;
-        ShowItemInfo(-1);
-        RefreshSlots();
-    }
 
     // ---------------- Build ----------------
 
@@ -86,48 +62,11 @@ public class InventoryPaper : MonoBehaviour, IInventorySlotHost
         dim = NewImage("PaperDim", canvas, new Color(0f, 0f, 0f, 0f));
         Stretch(dim.rectTransform);
         dim.gameObject.SetActive(false);
-
-        int hotbar = inventory != null ? inventory.HotbarSize : 0;
-        int total = inventory != null ? inventory.Slots.Length : 0;
-        slotViews = new InventorySlotView[total];
-
-        BuildHotbar(hotbar);
-        BuildPaper(hotbar, total);
-
-        dragGhost = NewImage("DragGhost", canvas, new Color(1f, 1f, 1f, 0.85f));
-        dragGhost.preserveAspect = true;
-        dragGhost.rectTransform.sizeDelta = Vector2.one * theme.slotSize;
-        dragGhost.gameObject.SetActive(false);
-
-        ShowTab(Tab.Items);
+        BuildPaper();
         paper.gameObject.SetActive(false);
     }
 
-    private void BuildHotbar(int hotbar)
-    {
-        if (hotbar <= 0) return;
-        float step = theme.slotSize + theme.slotSpacing;
-        float width = hotbar * step - theme.slotSpacing;
-
-        RectTransform bar = NewRect("Hotbar", canvas);
-        bar.anchorMin = bar.anchorMax = new Vector2(0.5f, 1f);
-        bar.pivot = new Vector2(0.5f, 1f);
-        bar.anchoredPosition = new Vector2(0f, -HotbarTop);
-        bar.sizeDelta = new Vector2(width, theme.slotSize);
-
-        Image back = NewImage("Back", bar, theme.hotbarBack);
-        back.sprite = UISprites.Leather(Color.white, new Color(1f, 1f, 1f, 0.35f), 14, 5);
-        back.type = Image.Type.Sliced;
-        Stretch(back.rectTransform, -12f);
-
-        for (int i = 0; i < hotbar; i++)
-        {
-            Vector2 pos = new Vector2(-width * 0.5f + i * step + theme.slotSize * 0.5f, -theme.slotSize * 0.5f);
-            slotViews[i] = BuildSlot(bar, i, pos, (i + 1).ToString());
-        }
-    }
-
-    private void BuildPaper(int hotbar, int total)
+    private void BuildPaper()
     {
         paper = NewRect("Paper", canvas);
         paper.anchorMin = paper.anchorMax = new Vector2(1f, 0.5f);
@@ -183,52 +122,21 @@ public class InventoryPaper : MonoBehaviour, IInventorySlotHost
         RectTransform content = NewRect("Content", paper);
         Inset(content, theme.contentInsets);
 
-        // Вкладки
-        const float tabH = 50f;
-        tabItems = TabButton(content, "ВЕЩИ", 0f, out tabItemsLine, () => ShowTab(Tab.Items));
-        tabQuests = TabButton(content, "КВЕСТЫ", 0.5f, out tabQuestsLine, () => ShowTab(Tab.Quests));
+        // Заголовок
+        const float headH = 50f;
+        Text head = NewText("Title", content, 28, TextAnchor.MiddleCenter, theme.ink, false);
+        head.text = "ЗАДАНИЯ";
+        head.fontStyle = FontStyle.Bold;
+        Place(head.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -headH * 0.5f), new Vector2(0f, headH));
         Image rule = NewImage("Rule", content, theme.inkFaded);
-        Place(rule.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -tabH - 1f), new Vector2(0f, 2f));
+        Place(rule.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -headH - 1f), new Vector2(0f, 2f));
 
         RectTransform pages = NewRect("Pages", content);
         Stretch(pages);
-        pages.offsetMax = new Vector2(0f, -tabH - 14f);
-
-        // ---- Вещи ----
-        itemsPage = NewRect("Items", pages).gameObject;
-        RectTransform items = (RectTransform)itemsPage.transform;
-        Stretch(items);
-
-        int cols = Mathf.Max(1, theme.columns);
-        float step = theme.slotSize + theme.slotSpacing;
-        float gridW = cols * step - theme.slotSpacing;
-        int rows = Mathf.CeilToInt((total - hotbar) / (float)cols);
-        for (int i = hotbar; i < total; i++)
-        {
-            int col = (i - hotbar) % cols, row = (i - hotbar) / cols;
-            Vector2 pos = new Vector2(-gridW * 0.5f + col * step + theme.slotSize * 0.5f,
-                                      -theme.itemFrameOutset - row * step - theme.slotSize * 0.5f);
-            slotViews[i] = BuildSlot(items, i, pos, null);
-        }
-        float gridBottom = theme.itemFrameOutset * 2f + rows * step;
-
-        itemName = NewText("ItemName", items, 26, TextAnchor.UpperLeft, theme.ink, false);
-        itemName.fontStyle = FontStyle.Bold;
-        itemName.horizontalOverflow = HorizontalWrapMode.Wrap;
-        Place(itemName.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -gridBottom - 22f), new Vector2(0f, 34f));
-        itemDescription = NewText("ItemDescription", items, 19, TextAnchor.UpperLeft, theme.ink, false);
-        itemDescription.horizontalOverflow = HorizontalWrapMode.Wrap;
-        itemDescription.lineSpacing = 0.95f;
-        Place(itemDescription.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -gridBottom - 88f), new Vector2(0f, 90f));
-
-        Text hint = NewText("Hint", items, 15, TextAnchor.LowerCenter, theme.inkFaded, false);
-        hint.horizontalOverflow = HorizontalWrapMode.Wrap;
-        hint.text = "Перетащи предмет в другую ячейку или в хотбар.\nShift+клик -- быстро переложить.  ПКМ -- использовать.";
-        Place(hint.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 26f), new Vector2(0f, 52f));
+        pages.offsetMax = new Vector2(0f, -headH - 14f);
 
         // ---- Квесты ----
-        questsPage = NewRect("Quests", pages).gameObject;
-        RectTransform qp = (RectTransform)questsPage.transform;
+        RectTransform qp = NewRect("Quests", pages);
         Stretch(qp);
 
         questSummary = NewText("Summary", qp, 17, TextAnchor.MiddleLeft, theme.inkFaded, false);
@@ -247,84 +155,11 @@ public class InventoryPaper : MonoBehaviour, IInventorySlotHost
         layout.spacing = 4f;
         questList.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-        Text stub = NewText("StubNote", qp, 15, TextAnchor.LowerCenter, theme.inkFaded, false);
-        stub.text = "Журнал квестов пока заглушка";
-        Place(stub.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 14f), new Vector2(0f, 24f));
+        Text hint = NewText("Hint", qp, 15, TextAnchor.LowerCenter, theme.inkFaded, false);
+        hint.text = "J -- закрыть";
+        KeyText.Attach(hint).iconScale = 2.2f;
+        Place(hint.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 4f), new Vector2(0f, 24f));
 
-    }
-
-    private Text TabButton(RectTransform content, string label, float x, out Image underline, UnityEngine.Events.UnityAction onClick)
-    {
-        RectTransform rt = NewRect("Tab_" + label, content);
-        rt.anchorMin = new Vector2(x, 1f);
-        rt.anchorMax = new Vector2(x + 0.5f, 1f);
-        rt.pivot = new Vector2(0.5f, 1f);
-        rt.anchoredPosition = Vector2.zero;
-        rt.sizeDelta = new Vector2(0f, 50f);
-
-        Image hit = rt.gameObject.AddComponent<Image>();
-        hit.color = new Color(1f, 1f, 1f, 0f);
-        Button b = rt.gameObject.AddComponent<Button>();
-        b.transition = Selectable.Transition.None;
-        b.navigation = new Navigation { mode = Navigation.Mode.None };
-        b.onClick.AddListener(onClick);
-
-        Text t = NewText("Label", rt, 26, TextAnchor.MiddleCenter, theme.ink, false);
-        t.text = label;
-        t.fontStyle = FontStyle.Bold;
-        Stretch(t.rectTransform);
-
-        underline = NewImage("Underline", rt, theme.accent);
-        Place(underline.rectTransform, new Vector2(0.2f, 0f), new Vector2(0.8f, 0f), new Vector2(0f, 3f), new Vector2(0f, 4f));
-        return t;
-    }
-
-    private void SetTabLook(Text label, Image underline, bool active)
-    {
-        label.color = active ? theme.ink : theme.inkFaded;
-        underline.enabled = active;
-    }
-
-    // Ячейка: подложка, подсветка (выбранное оружие / первый клик), иконка, рамка уровня, количество
-    private InventorySlotView BuildSlot(RectTransform parent, int index, Vector2 pos, string key)
-    {
-        Image bg = NewImage("Slot" + index, parent, theme.slotBack);
-        bg.sprite = UISprites.Leather(Color.white, new Color(1f, 1f, 1f, 0f), 12, 4, 64);
-        bg.type = Image.Type.Sliced;
-        bg.raycastTarget = true;
-        RectTransform rt = bg.rectTransform;
-        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
-        rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = pos;
-        rt.sizeDelta = Vector2.one * theme.slotSize;
-
-        Image highlight = NewImage("Highlight", rt, Color.clear);
-        highlight.sprite = UISprites.Frame(5, 14);
-        highlight.type = Image.Type.Sliced;
-        Stretch(highlight.rectTransform, 2f);
-
-        Image icon = NewImage("Icon", rt, Color.white);
-        icon.preserveAspect = true;
-        Stretch(icon.rectTransform, theme.iconInset);
-
-        Image frame = NewImage("Frame", rt, Color.white);
-        frame.sprite = theme.Load(theme.itemFrameSprite);
-        frame.enabled = frame.sprite != null;
-        Stretch(frame.rectTransform, -theme.itemFrameOutset);
-
-        Text count = NewText("Count", rt, 20, TextAnchor.LowerRight, Color.white, true);
-        Stretch(count.rectTransform, theme.iconInset * 0.6f);
-
-        if (key != null)
-        {
-            Text keyText = NewText("Key", rt, 16, TextAnchor.UpperLeft, theme.hotbarKey, true);
-            keyText.text = key;
-            Stretch(keyText.rectTransform, theme.iconInset * 0.6f);
-        }
-
-        InventorySlotView view = bg.gameObject.AddComponent<InventorySlotView>();
-        view.Init(this, index, icon, count, highlight);
-        return view;
     }
 
     // ---------------- Show ----------------
@@ -336,17 +171,12 @@ public class InventoryPaper : MonoBehaviour, IInventorySlotHost
     {
         shown = open;
         animTime = Time.unscaledTime;
-        pickedSlot = -1;
-        dragFrom = -1;
-        dragGhost.gameObject.SetActive(false);
         if (open)
         {
             paper.gameObject.SetActive(true);
             dim.gameObject.SetActive(true);
             RefreshQuests();
         }
-        ShowItemInfo(-1);
-        RefreshSlots();
     }
 
     // Бумажка выезжает справа с пружинкой и чуть повёрнутой, уезжает -- быстрее
@@ -372,34 +202,20 @@ public class InventoryPaper : MonoBehaviour, IInventorySlotHost
         }
     }
 
-    public void RefreshSlots()
-    {
-        if (slotViews == null || inventory == null) return;
-        for (int i = 0; i < slotViews.Length; i++)
-        {
-            if (slotViews[i] == null) continue;
-            InventorySlot s = inventory.Slots[i];
-            Color hl = i == pickedSlot ? theme.picked
-                     : i == inventory.SelectedHotbar ? theme.accent
-                     : Color.clear;
-            slotViews[i].Show(s.IsEmpty ? null : s.item.icon, s.IsEmpty || s.count <= 1 ? "" : s.count.ToString(), hl,
-                s.IsEmpty ? "" : s.item.displayName);
-        }
-    }
-
     public void RefreshQuests()
     {
         if (questList == null) return;
         for (int i = questList.childCount - 1; i >= 0; i--)
             Destroy(questList.GetChild(i).gameObject);
-        var visible = quests != null ? quests.Sorted(theme.style) : null;
+        var visible = quests != null ? quests.Sorted(level) : null;
         if (visible == null || visible.Count == 0)
         {
             questSummary.text = "Пока никаких дел.";
             return;
         }
 
-        questSummary.text = $"Активные: {quests.CountWith(QuestStatus.Active, theme.style)}    выполнено: {quests.CountWith(QuestStatus.Completed, theme.style)}";
+        questSummary.text = $"Активные: {quests.CountWith(QuestStatus.Active, level)}    выполнено: {quests.CountWith(QuestStatus.Completed, level)}" +
+                            "    клик -- путь";
         foreach (Quest q in visible)
         {
             bool active = q.status == QuestStatus.Active;
@@ -407,7 +223,19 @@ public class InventoryPaper : MonoBehaviour, IInventorySlotHost
             Text title = NewText("Quest_" + q.id, questList, 23, TextAnchor.UpperLeft, c, false);
             title.horizontalOverflow = HorizontalWrapMode.Wrap;
             title.fontStyle = FontStyle.Bold;
-            title.text = Mark(q.status) + "  " + q.title;
+            bool tracked = QuestTracker.IsTracked(q.id);
+            title.text = (tracked ? "» " : Mark(q.status) + "  ") + q.title;
+            if (tracked) title.color = new Color(0.78f, 0.52f, 0.02f);
+            // клик по активному заданию -- мишура к его цели (QuestGuide), ещё клик -- убрать
+            if (active && QuestBook.Find(q.id) != null)
+            {
+                title.raycastTarget = true;
+                Button b = title.gameObject.AddComponent<Button>();
+                b.transition = Selectable.Transition.None;
+                b.navigation = new Navigation { mode = Navigation.Mode.None };
+                string id = q.id;
+                b.onClick.AddListener(() => QuestTracker.Toggle(id));
+            }
             // описание -- с отступом под названием (отступ держит своя группа, чтобы перенос строк шёл ровно)
             RectTransform descBox = NewRect("DescBox_" + q.id, questList);
             VerticalLayoutGroup pad = descBox.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -418,6 +246,7 @@ public class InventoryPaper : MonoBehaviour, IInventorySlotHost
             Text desc = NewText("Desc_" + q.id, descBox, 18, TextAnchor.UpperLeft, c, false);
             desc.horizontalOverflow = HorizontalWrapMode.Wrap;
             desc.text = q.description;
+            KeyText.Attach(desc).iconScale = 2.2f;                 // кнопки в тексте задания -- картинками (мельче: лист не резиновый)
         }
     }
 
@@ -429,88 +258,6 @@ public class InventoryPaper : MonoBehaviour, IInventorySlotHost
             case QuestStatus.Failed: return "×";
             default: return "•";
         }
-    }
-
-    private void ShowItemInfo(int index)
-    {
-        if (itemName == null) return;
-        InventorySlot s = index >= 0 && inventory != null ? inventory.Slots[index] : null;
-        if (s == null || s.IsEmpty)
-        {
-            itemName.text = "";
-            itemDescription.text = "";
-            return;
-        }
-        itemName.text = s.item.displayName;
-        itemDescription.text = s.item.description;
-    }
-
-    // ---------------- IInventorySlotHost ----------------
-
-    public void SlotClicked(int index, PointerEventData.InputButton button)
-    {
-        if (inventory == null || !inventory.IsOpen) return;
-
-        if (button == PointerEventData.InputButton.Right)
-        {
-            inventory.Use(index);
-            return;
-        }
-        if (button != PointerEventData.InputButton.Left) return;
-
-        if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
-        {
-            pickedSlot = -1;
-            inventory.QuickMove(index);
-        }
-        else if (pickedSlot < 0)
-        {
-            if (!inventory.Slots[index].IsEmpty) pickedSlot = index;
-        }
-        else
-        {
-            int from = pickedSlot;
-            pickedSlot = -1;
-            inventory.Swap(from, index);
-        }
-        RefreshSlots();
-    }
-
-    public void SlotBeginDrag(int index, PointerEventData e)
-    {
-        if (inventory == null || !inventory.IsOpen || inventory.Slots[index].IsEmpty) return;
-        dragFrom = index;
-        pickedSlot = -1;
-        dragGhost.sprite = inventory.Slots[index].item.icon;
-        dragGhost.gameObject.SetActive(dragGhost.sprite != null);
-        dragGhost.transform.SetAsLastSibling();
-        dragGhost.rectTransform.position = e.position;
-        RefreshSlots();
-    }
-
-    public void SlotDrag(PointerEventData e)
-    {
-        if (dragFrom >= 0) dragGhost.rectTransform.position = e.position;
-    }
-
-    public void SlotDrop(int index)
-    {
-        if (dragFrom < 0) return;
-        int from = dragFrom;
-        dragFrom = -1;
-        inventory.Swap(from, index);
-    }
-
-    public void SlotEndDrag()
-    {
-        dragFrom = -1;
-        dragGhost.gameObject.SetActive(false);
-    }
-
-    public void SlotHover(int index, bool enter)
-    {
-        if (inventory == null || !inventory.IsOpen) return;
-        ShowItemInfo(enter ? index : -1);
     }
 
     // ---------------- UI helpers ----------------

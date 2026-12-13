@@ -13,6 +13,8 @@ using Debug = UnityEngine.Debug;
 //   Unity.exe -batchmode -quit -projectPath . -executeMethod BuildTool.BuildDevelopment -buildOutput build/dev
 //   Unity.exe -batchmode -quit -projectPath . -executeMethod BuildTool.BuildRelease     -buildOutput build/release
 //   (необязательно: -buildTarget StandaloneWindows64 | StandaloneLinux64; по умолчанию Windows)
+//   Unity.exe -batchmode -quit -projectPath . -executeMethod BuildTool.BuildAll  -- Release сразу для Windows и Linux
+//   (build/Windows, build/Linux; итог -- build/build_result.txt). Перед сборкой ставится иконка (GameIconTool).
 //
 // Development = BuildOptions.Development | AllowDebugging: скрипты компилируются без оптимизаций
 //   (DebuggableAttribute: DisableOptimizations), с .pdb, определены DEVELOPMENT_BUILD и UNITY_ASSERTIONS
@@ -26,6 +28,35 @@ public static class BuildTool
     [MenuItem("Tools/BeerAndDragon/Build/Release")]
     public static void BuildRelease() => Build(false);
 
+    // Release для Windows и Linux подряд: build/Windows/BeerAndDragon.exe, build/Linux/BeerAndDragon.x86_64
+    [MenuItem("Tools/BeerAndDragon/Build/Windows + Linux (Release)")]
+    public static void BuildAll()
+    {
+        var lines = new System.Collections.Generic.List<string> { "started " + DateTime.Now.ToString("s") };
+        File.WriteAllLines(ResultFile, lines);
+        bool ok = true;
+        foreach (var (target, folder) in new[] { (BuildTarget.StandaloneWindows64, "build/Windows"), (BuildTarget.StandaloneLinux64, "build/Linux") })
+        {
+            BuildSummary s;
+            try { s = BuildTo(false, target, folder); }
+            catch (Exception e)
+            {
+                lines.Add($"{target} EXCEPTION {e.Message}");
+                File.WriteAllLines(ResultFile, lines);
+                ok = false;
+                continue;
+            }
+            ok &= s.result == BuildResult.Succeeded;
+            lines.Add($"{target} {s.result} {s.totalSize / (1024 * 1024)} MB {s.totalTime.TotalSeconds:0} s errors={s.totalErrors} out={folder}");
+            File.WriteAllLines(ResultFile, lines);
+        }
+        lines.Add((ok ? "DONE " : "FAILED ") + DateTime.Now.ToString("s"));
+        File.WriteAllLines(ResultFile, lines);
+        if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
+    }
+
+    public const string ResultFile = "build/build_result.txt";
+
     static void Build(bool development)
     {
         string[] args = Environment.GetCommandLineArgs();
@@ -34,7 +65,15 @@ public static class BuildTool
         string targetArg = ArgValue(args, "-buildTarget");
         if (targetArg != null && !Enum.TryParse(targetArg, true, out target))
             Fail($"неизвестная платформа -buildTarget {targetArg}");
+        BuildSummary s = BuildTo(development, target, output);
+        if (s.result != BuildResult.Succeeded) Fail("сборка не удалась");
+        if (Application.isBatchMode) EditorApplication.Exit(0);
+    }
 
+    static BuildSummary BuildTo(bool development, BuildTarget target, string output)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(ResultFile));
+        GameIconTool.Apply();
         string exe = target == BuildTarget.StandaloneWindows64 || target == BuildTarget.StandaloneWindows
             ? "BeerAndDragon.exe" : "BeerAndDragon.x86_64";
         BuildOptions options = development ? BuildOptions.Development | BuildOptions.AllowDebugging : BuildOptions.None;
@@ -60,8 +99,7 @@ public static class BuildTool
         BuildSummary s = report.summary;
         Debug.Log($"[Build] результат={s.result} размер={s.totalSize / (1024 * 1024)} МБ время={s.totalTime.TotalSeconds:0} с " +
                   $"ошибок={s.totalErrors} предупреждений={s.totalWarnings}");
-        if (s.result != BuildResult.Succeeded) Fail("сборка не удалась");
-        if (Application.isBatchMode) EditorApplication.Exit(0);
+        return s;
     }
 
     static void Fail(string message)

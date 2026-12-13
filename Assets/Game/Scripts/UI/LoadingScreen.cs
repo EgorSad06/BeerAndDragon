@@ -170,6 +170,7 @@ public class LoadingScreen : MonoBehaviour
     public static void Load(string scene)
     {
         if (Loading) return;
+        SceneCarry.Capture(scene);                                   // предметы, патроны и здоровье -- с собой
         LoadingScreen s = Get();
         s.StartCoroutine(s.Run(scene));
     }

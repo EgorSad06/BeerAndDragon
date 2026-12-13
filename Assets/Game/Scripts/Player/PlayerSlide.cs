@@ -4,6 +4,7 @@ using UnityEngine;
 // Подкат (Shift, само движение и присед -- в KnightMovement): бьёт ногой всех, в кого въехал, и видно ногу.
 //  - урон и отброс (вперёд и вверх) каждому IDamageable перед ногами, каждому один раз за подкат;
 //  - от первого лица снизу выезжает правая нога рыцаря (кусок его же модели); камеру опускает CameraBob;
+//    вместо неё можно показать плоский спрайт ноги (SetLegSprite) -- например, солдата в берцах на батарее Lvl3_Bridge;
 //  - при попадании камеру дёргает;
 //  - о каждом, в кого попали, сообщает KickedTarget -- по нему считает стрик KickStreak;
 //  - толпа расступается: скелеты впереди отъезжают в стороны (SkeletonAI.Shove), а сквозь их капсулы в подкате
@@ -31,6 +32,10 @@ public class PlayerSlide : MonoBehaviour
     public Vector3 legPosition = new Vector3(0.4f, -0.3f, 0.1f);       // бедро относительно камеры (справа снизу)
     public Vector3 legEuler = new Vector3(-92f, -35f, 0f);              // нога вперёд к центру экрана, носок вверх
     public float legSlideIn = 0.1f;         // секунд на то, чтобы нога выехала снизу
+    // спрайт ноги (SetLegSprite): низ спрайта -- бедро у края кадра, верх -- носок ботинка
+    public Vector3 spriteLegPosition = new Vector3(0.16f, -0.25f, 0.62f);
+    public Vector3 spriteLegEuler = new Vector3(58f, 0f, 24f);         // лежит вперёд по земле, носком к центру экрана
+    public float spriteLegHeight = 0.62f;
 
     private KnightMovement movement;
     private ThirdPersonCamera thirdPersonCamera;
@@ -48,13 +53,17 @@ public class PlayerSlide : MonoBehaviour
     private GameObject leg;
     private Mesh legMesh;
     private Vector3 footLocal;              // носок ноги в координатах leg
+    private GameObject spriteLeg;           // замена ноги рыцаря (SetLegSprite), пока задана
 
     // Попали ногой: коллайдер цели и была ли она жива до удара
     public event System.Action<Collider, bool> KickedTarget;
 
     // Нога от первого лица в кадре и где её носок (оттуда идёт дым стрика)
-    public bool FootVisible => leg != null && leg.activeInHierarchy;
-    public Vector3 FootWorld => leg != null ? leg.transform.TransformPoint(footLocal) : transform.position;
+    public bool FootVisible => Leg != null && Leg.activeInHierarchy;
+    public Vector3 FootWorld => Leg == null ? transform.position
+                              : Leg == spriteLeg ? spriteLeg.transform.TransformPoint(new Vector3(0f, 0.45f, 0f)) : leg.transform.TransformPoint(footLocal);
+    public bool SpriteLeg => spriteLeg != null;
+    private GameObject Leg => spriteLeg != null ? spriteLeg : leg;
 
     public bool IsSliding => movement != null && movement.state == KnightMovement.MovementState.sliding;
 
@@ -78,6 +87,28 @@ public class PlayerSlide : MonoBehaviour
     void OnDestroy()
     {
         if (legMesh != null) Destroy(legMesh);
+    }
+
+    // Показывать в подкате плоский спрайт ноги вместо ноги рыцаря (material -- текстура с прозрачностью, aspect -- ширина/высота);
+    // null -- снова нога рыцаря
+    public void SetLegSprite(Material material, float aspect = 0.4f)
+    {
+        if (spriteLeg != null) Destroy(spriteLeg);
+        spriteLeg = null;
+        if (material == null) return;
+        if (look == null) look = GetComponentInChildren<CameraPOV>();
+        if (look == null) look = FindFirstObjectByType<CameraPOV>();
+        if (look == null) return;
+        spriteLeg = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        spriteLeg.name = "FirstPersonLegSprite";
+        Destroy(spriteLeg.GetComponent<Collider>());
+        spriteLeg.transform.SetParent(look.transform, false);
+        spriteLeg.transform.localScale = new Vector3(spriteLegHeight * aspect, spriteLegHeight, 1f);
+        MeshRenderer mr = spriteLeg.GetComponent<MeshRenderer>();
+        mr.sharedMaterial = material;
+        mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        spriteLeg.SetActive(false);
+        if (leg != null) leg.SetActive(false);
     }
 
     void Update()
@@ -200,15 +231,18 @@ public class PlayerSlide : MonoBehaviour
     private void UpdateView(bool sliding)
     {
         // нога -- ребёнок камеры, вместе с ней опускается в присед (CameraBob)
-        if (leg == null) return;
+        if (leg != null && spriteLeg != null && leg.activeSelf) leg.SetActive(false);
+        GameObject l = Leg;
+        if (l == null) return;
         bool show = sliding && FirstPerson;
-        if (leg.activeSelf != show) leg.SetActive(show);
+        if (l.activeSelf != show) l.SetActive(show);
         if (!show) return;
         float k = Mathf.Clamp01(slideTime / Mathf.Max(0.01f, legSlideIn));
         k = 1f - (1f - k) * (1f - k);
         Vector3 shake = Random.insideUnitSphere * 0.006f;   // дрожит, пока едем по земле
-        leg.transform.localPosition = legPosition + Vector3.down * (0.35f * (1f - k)) + shake;
-        leg.transform.localRotation = Quaternion.Euler(legEuler);
+        bool flat = l == spriteLeg;
+        l.transform.localPosition = (flat ? spriteLegPosition : legPosition) + Vector3.down * (0.35f * (1f - k)) + shake;
+        l.transform.localRotation = Quaternion.Euler(flat ? spriteLegEuler : legEuler);
     }
 
     // Правая нога рыцаря: треугольники, привязанные к костям правой ноги, в позе покоя.

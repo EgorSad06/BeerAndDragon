@@ -57,7 +57,7 @@ public class YogaFriend : MonoBehaviour
     {
         if (DialogueBox.IsOpen || !CanTalkNow() || Current() != this) return;
         DialogueBox.Get().RequestPrompt(promptText);
-        if (Input.GetKeyDown(talkKey)) Talk();
+        if (Input.GetKeyDown(KeyBindings.Map(talkKey))) Talk();
     }
 
     // «Заговорить»: друг в глубокой йоге -- только надпись

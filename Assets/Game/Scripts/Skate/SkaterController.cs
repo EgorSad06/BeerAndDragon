@@ -279,14 +279,14 @@ public class SkaterController : MonoBehaviour
         }
 
         bool locked = PlayerInputLock.Locked;
-        steer = locked ? 0f : Input.GetAxisRaw("Horizontal");
-        throttle = locked ? 0f : Input.GetAxisRaw("Vertical");
+        steer = locked ? 0f : KeyBindings.Horizontal();
+        throttle = locked ? 0f : KeyBindings.Vertical();
         if (Mathf.Abs(Input.GetAxisRaw("Mouse X")) > 0.01f) lastMouseTime = Time.time;
 
         if (!IsRiding)
         {
             FindNearbyBoard();
-            if (!locked && NearbyBoard != null && Input.GetKeyDown(mountKey) && Time.time >= remountAllowedTime)
+            if (!locked && NearbyBoard != null && Input.GetKeyDown(KeyBindings.Map(mountKey)) && Time.time >= remountAllowedTime)
                 Mount(NearbyBoard);
             return;
         }
@@ -295,8 +295,8 @@ public class SkaterController : MonoBehaviour
         if (locked) return;
 
         // Олли: держим -- копим, отпускаем -- прыгаем
-        if (Input.GetKeyDown(ollieKey) && CurrentState != State.Air) ollieChargeStart = Time.time;
-        if (Input.GetKeyUp(ollieKey) && ollieChargeStart >= 0f)
+        if (Input.GetKeyDown(KeyBindings.Map(ollieKey)) && CurrentState != State.Air) ollieChargeStart = Time.time;
+        if (Input.GetKeyUp(KeyBindings.Map(ollieKey)) && ollieChargeStart >= 0f)
         {
             float charge = Mathf.Clamp01((Time.time - ollieChargeStart) / ollieChargeTime);
             ollieChargeStart = -1f;
@@ -306,17 +306,17 @@ public class SkaterController : MonoBehaviour
         switch (CurrentState)
         {
             case State.Ground:
-                if (Input.GetKey(KeyCode.W) && !InManual && Time.time >= nextPushTime && ollieChargeStart < 0f)
+                if (Input.GetKey(KeyBindings.Map(KeyCode.W)) && !InManual && Time.time >= nextPushTime && ollieChargeStart < 0f)
                 {
                     pushQueued = true;
                     nextPushTime = Time.time + pushInterval;
                 }
-                if (Input.GetKeyDown(manualKey))
+                if (Input.GetKeyDown(KeyBindings.Map(manualKey)))
                 {
                     if (InManual) EndManual(true);
                     else StartManual();
                 }
-                if (Input.GetKeyDown(mountKey) && !InManual)
+                if (Input.GetKeyDown(KeyBindings.Map(mountKey)) && !InManual)
                 {
                     Dismount(false);
                     return;
@@ -326,10 +326,10 @@ public class SkaterController : MonoBehaviour
                 break;
 
             case State.Air:
-                if (Input.GetKeyDown(grindKey)) lastGrindPress = Time.time;
-                if (Input.GetKeyDown(flipKey))
+                if (Input.GetKeyDown(KeyBindings.Map(grindKey))) lastGrindPress = Time.time;
+                if (Input.GetKeyDown(KeyBindings.Map(flipKey)))
                 {
-                    if (SpecialActive && Input.GetKey(grabKey)) TrySpecial();
+                    if (SpecialActive && Input.GetKey(KeyBindings.Map(grabKey))) TrySpecial();
                     else TryFlip();
                 }
                 UpdateGrab();
@@ -412,7 +412,7 @@ public class SkaterController : MonoBehaviour
         spinAccum += spin;
         heading = Quaternion.AngleAxis(spin, Vector3.up) * heading;
 
-        if (Input.GetKey(grindKey) || Time.time - lastGrindPress < grindBuffer)
+        if (Input.GetKey(KeyBindings.Map(grindKey)) || Time.time - lastGrindPress < grindBuffer)
             if (TryStartGrind()) return;
 
         if (Time.time > groundIgnoreUntil && rb.linearVelocity.y <= 0.5f && GroundCheck(out RaycastHit hit))
@@ -824,7 +824,7 @@ public class SkaterController : MonoBehaviour
 
     private void UpdateGrab()
     {
-        bool held = Input.GetKey(grabKey);
+        bool held = Input.GetKey(KeyBindings.Map(grabKey));
         if (held && !grabbing && Time.time >= flipEndTime)
         {
             Vector2 d = DirInput();

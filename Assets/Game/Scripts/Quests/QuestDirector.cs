@@ -6,10 +6,10 @@ using UnityEngine.SceneManagement;
 //  - зашёл в сцену -- флаг visited_<сцена>;
 //  - поменялись флаги сюжета или ключи -- в конце кадра журнал пересчитывается (QuestBook.Sync);
 //  - новое / обновлённое / выполненное / проваленное задание -- сообщение в углу экрана (HudMessages); в первый раз
-//    -- с подсказкой, что журнал на Tab.
+//    -- с подсказкой, что журнал на J.
 public class QuestDirector : MonoBehaviour
 {
-    public const string TabHint = "  [Tab -- задания]";
+    public const string TabHint = "   J -- задания";                 // J -- картинкой кнопки (KeyText)
 
     public static QuestDirector Instance { get; private set; }
 

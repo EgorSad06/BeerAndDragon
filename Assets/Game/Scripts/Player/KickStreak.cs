@@ -57,7 +57,7 @@ public class KickStreak : MonoBehaviour
         if (col.GetComponentInParent<SkeletonAI>() == null && col.GetComponentInParent<SkeletonCreep>() == null &&
             col.GetComponentInParent<FurryEnemy>() == null) return;   // считаем только врагов: скелетов и фурри
         if (health != null && health.IsDead) return;
-        if (!Input.GetKey(movement.slideKey)) return;   // подкат-тап без удержания Shift стрик не начинает
+        if (!Input.GetKey(KeyBindings.Map(movement.slideKey))) return;   // подкат-тап без удержания Shift стрик не начинает
 
         int before = Level;
         Kicks++;
@@ -92,7 +92,7 @@ public class KickStreak : MonoBehaviour
     void Update()
     {
         if (Kicks == 0) return;
-        bool held = Input.GetKey(movement.slideKey);
+        bool held = Input.GetKey(KeyBindings.Map(movement.slideKey));
         if (!held && movement.IsSliding) movement.EndSlide();   // отпустил Shift -- слез с ноги
         if (!held || !movement.IsSliding) ResetStreak();       // ...или заезд кончился: никого не сбил вовремя
     }

@@ -59,7 +59,7 @@ public static class WeaponSetupTool
 
         AssetDatabase.SaveAssets();
         EditorSceneManager.MarkSceneDirty(player.gameObject.scene);
-        Debug.Log("[Setup] Готово. 1..9 -- хотбар, Tab -- инвентарь, R -- перезарядка. Сохрани сцену (Ctrl+S). " +
+        Debug.Log("[Setup] Готово. колесо мыши -- оружие, Tab -- колесо предметов, J -- задания, R -- перезарядка. Сохрани сцену (Ctrl+S). " +
                   "Тестовые предметы: Tools > BeerAndDragon > Spawn Test Stuff");
     }
 

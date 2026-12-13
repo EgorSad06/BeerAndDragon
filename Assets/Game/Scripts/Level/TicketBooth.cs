@@ -226,7 +226,7 @@ public class TicketBooth : MonoBehaviour, IDialogueTalkHook
             else if (!DialogueBox.IsOpen && !PlayerInputLock.Locked && door != null && PlayerReach.CanReach(door.position, boardDistance))
             {
                 DialogueBox.Get().RequestPrompt(boardPrompt);
-                if (Input.GetKeyDown(KeyCode.E)) Board();
+                if (Input.GetKeyDown(KeyBindings.Map(KeyCode.E))) Board();
             }
             yield return null;
         }

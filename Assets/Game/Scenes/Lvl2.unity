@@ -14045,17 +14045,7 @@ MonoBehaviour:
   uiFromScene: 1
   uiStyle: 0
   ammoIcon: {fileID: 21300000, guid: 9000a7ebc05875348b2e20a7f7ecddde, type: 3}
-  panelColor: {r: 0.08, g: 0.06, b: 0.05, a: 0.82}
-  slotColor: {r: 0.18, g: 0.14, b: 0.11, a: 0.9}
-  bagLeather: {r: 0.47, g: 0.29, b: 0.15, a: 1}
-  bagPocket: {r: 0.3, g: 0.17, b: 0.08, a: 1}
-  bagStitch: {r: 0.95, g: 0.84, b: 0.58, a: 1}
-  bagMetal: {r: 0.9, g: 0.72, b: 0.32, a: 1}
-  slotSelectedColor: {r: 0.85, g: 0.62, b: 0.2, a: 0.95}
-  slotPickedColor: {r: 0.3, g: 0.65, b: 0.95, a: 0.95}
   boostColor: {r: 0.45, g: 0.95, b: 0.2, a: 1}
-  slotSize: 84
-  slotSpacing: 6
   smallFrame: {fileID: 21300000, guid: 545ec3eb0bfbfd842b5a43455c5b7173, type: 3}
   smallEmpty: {fileID: 21300000, guid: 3c8172720bb79c246843e42a0d9778d8, type: 3}
   boostFill: {fileID: 21300000, guid: 3dae25cbeafbf5146839a5735d6be072, type: 3}
@@ -39020,7 +39010,7 @@ Transform:
   m_GameObject: {fileID: 738280676}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 26.679998, y: 2.48, z: -61.12}
+  m_LocalPosition: {x: 26.679998, y: 1.76, z: -61.12}
   m_LocalScale: {x: 2.7583997, y: -3.4784, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -52569,7 +52559,7 @@ Transform:
   m_GameObject: {fileID: 1057323227}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 53.010002, y: 28.130001, z: 0.32188034}
+  m_LocalPosition: {x: -56, y: 28.130001, z: 11}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -59161,7 +59151,7 @@ MonoBehaviour:
     m_Bits: 1
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
-  m_RenderPostProcessing: 0
+  m_RenderPostProcessing: 1
   m_Antialiasing: 0
   m_AntialiasingQuality: 2
   m_StopNaN: 0
@@ -63476,7 +63466,6 @@ MonoBehaviour:
     count: 1
   - item: {fileID: 11400000, guid: b8c4383d6c5bd1545b6423c833467e58, type: 2}
     count: 1
-  toggleKey: 9
   scrollSwitchesWeapons: 1
   weaponSwitcher: {fileID: 69331290}
   health: {fileID: 0}

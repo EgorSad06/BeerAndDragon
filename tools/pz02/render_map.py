@@ -57,7 +57,7 @@ def write_md():
 
 def draw_png():
     from PIL import Image, ImageDraw, ImageFont
-    W, H = 1760, 1000
+    W, H = 2000, 1180
     img = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(img)
     f_b = ImageFont.truetype(r"C:\Windows\Fonts\segoeuib.ttf", 21)
@@ -65,11 +65,12 @@ def draw_png():
     f_s = ImageFont.truetype(r"C:\Windows\Fonts\segoeui.ttf", 15)
 
     rows = {"tooling": ["EditorTools"], "presentation": ["UI"],
+            "scenario": ["Level", "Boss", "Dialogue", "Quests", "Enemies"],
             "gameplay": ["Movement", "Player", "Items", "Skate", "Weapons"],
-            "domain": ["BulletHoles"], "core": ["Diagnostics", "Config", "ObjectPool", "BatchRaycast"]}
-    ys = {"tooling": 90, "presentation": 235, "gameplay": 430, "domain": 640, "core": 830}
-    xs = {"tooling": [820], "presentation": [560], "gameplay": [300, 580, 860, 1140, 1420],
-          "domain": [1420], "core": [380, 740, 1150, 1540]}
+            "domain": ["BulletHoles", "Lab"], "core": ["Diagnostics", "Config", "ObjectPool", "Core", "Rendering", "BatchRaycast"]}
+    ys = {"tooling": 90, "presentation": 225, "scenario": 395, "gameplay": 590, "domain": 790, "core": 990}
+    xs = {"tooling": [820], "presentation": [560], "scenario": [300, 580, 860, 1140, 1420],
+          "gameplay": [300, 580, 860, 1140, 1420], "domain": [1140, 1420], "core": [300, 580, 860, 1140, 1420, 1700]}
     bw, bh = 230, 74
     pos = {}
     for layer, ids in rows.items():
@@ -148,11 +149,11 @@ def draw_png():
         d.text((x, y + 17), f'{m["status"]} · {m["author"]}', font=f_s, fill=status_color, anchor="mm")
 
     for layer, y in ys.items():
-        d.text((14, y), {"tooling": "инструменты", "presentation": "интерфейс", "gameplay": "игровая логика",
+        d.text((14, y), {"tooling": "инструменты", "presentation": "интерфейс", "scenario": "сценарий уровней", "gameplay": "игровая логика",
                          "domain": "предметные модули", "core": "ядро"}[layer], font=f_s, fill=(140, 140, 140), anchor="lm")
 
     # Легенда
-    lx, ly = 1180, 40
+    lx, ly = 1420, 40
     d.rounded_rectangle([lx, ly, lx + 500, ly + 190], 8, fill=(250, 250, 250), outline=(200, 200, 200))
     d.text((lx + 14, ly + 12), "Легенда", font=f_b, fill=(20, 20, 20))
     items = [((70, 90, 120), 2, False, "A → B: код A зависит от контракта B"),

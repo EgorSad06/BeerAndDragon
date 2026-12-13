@@ -8,4 +8,6 @@ paths = [
   # Unreal-проект внутри скачанного пака PS1 Cans: SecurityToken и ключи ввода в .ini --
   # служебные значения чужого проекта, к нашим сервисам не относятся.
   '''Unreal Engine 5 Project/''',
+  # То же в паке PS1 Bottles: Unreal-проект «UE5 File», SecurityToken в Config/*.ini -- значение чужого проекта.
+  '''UE5 File/''',
 ]

@@ -4,12 +4,13 @@ using UnityEngine.UI;
 
 // Пауза в игре (Esc). Строит GameHUD, своя канва поверх HUD (экран смерти -- ещё выше).
 //  - экран темнеет, время стоит (timeScale 0), звук на паузе, курсор свободен, управление заблокировано;
-//  - столбик рамок с руками, как в главном меню: QUICK SAVE / QUICK LOAD (пока заглушки), SETTINGS, MAIN MENU,
+//  - столбик рамок с руками, как в главном меню: QUICK SAVE / QUICK LOAD (SaveGame: в слот, выбранный в главном меню), SETTINGS, MAIN MENU,
 //    BACK -- вернуться в игру;
-//  - SETTINGS -- та же страница, что в главном меню (MenuSettingsPage); Esc или BACK -- обратно к списку;
+//  - SETTINGS -- та же страница, что в главном меню (MenuSettingsPage, в ней CONTROLS -- мышь и клавиши); Esc или BACK -- обратно к списку;
 //  - Esc на списке -- продолжить игру. Пока открыт рюкзак или игрок мёртв, Esc паузу не открывает.
 // У уровня с темой (LevelUiTheme.pauseButtons = Disc, Lvl2) кнопки -- крутящиеся диски (DiscButton), фон -- фиолетовый,
-// страница настроек -- в окне Win7 на фольге; на Lvl1 и в остальных сценах -- рамки с руками.
+// страница настроек -- в окне Win7 на фольге; на Lvl3 (AmmoBox) -- столбик ящиков с патронами, надпись справа,
+// навёл -- ящик открывается (AmmoBoxButton), настройки -- в рамке с руками; на Lvl1 и в остальных сценах -- рамки с руками.
 [DefaultExecutionOrder(-50)]   // раньше Inventory: Esc при открытом рюкзаке закрывает рюкзак, а не открывает паузу
 public class PauseMenu : MonoBehaviour
 {
@@ -58,7 +59,7 @@ public class PauseMenu : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (Input.GetKeyDown(KeyCode.Escape) && !(IsPaused && inSettings && MenuSettingsPage.HandleEscape()))   // ждали клавишу / CONTROLS -- назад туда
         {
             if (!IsPaused) { if (CanPause()) Pause(); }
             else if (inSettings) ShowSettings(false);
@@ -76,13 +77,14 @@ public class PauseMenu : MonoBehaviour
         note.color = new Color(0.92f, 0.9f, 0.88f, na);
     }
 
-    private bool CanPause() => (health == null || !health.IsDead) && (inventory == null || !inventory.IsOpen) && !DialogueBox.IsOpen && !SpecialItemReveal.IsOpen;
+    private bool CanPause() => (health == null || !health.IsDead) && (inventory == null || !inventory.IsOpen) && !DialogueBox.IsOpen && !SpecialItemReveal.IsOpen && !ItemWheel.IsOpen;
 
     public void Pause()
     {
         if (IsPaused) return;
         IsPaused = true;
         inSettings = false;
+        MenuSettingsPage.CloseAll();
         wasLocked = PlayerInputLock.Locked;
         PlayerInputLock.Locked = true;
         if (movement != null)
@@ -114,6 +116,22 @@ public class PauseMenu : MonoBehaviour
         if (movement != null && movementWasEnabled) movement.enabled = true;
     }
 
+    // Быстрое сохранение -- в слот, выбранный в главном меню (игру начали не из меню -- в первый)
+    private void QuickSave()
+    {
+        int slot = SaveGame.Slot < 0 ? 0 : SaveGame.Slot;
+        ShowNote(SaveGame.Save(slot) ? "Saved to slot " + (slot + 1) : SaveGame.LastError ?? "Can't save here");
+    }
+
+    private void QuickLoad()
+    {
+        int slot = SaveGame.Slot < 0 ? 0 : SaveGame.Slot;
+        if (!SaveGame.Exists(slot)) { ShowNote("Slot " + (slot + 1) + " is empty"); return; }
+        IsPaused = false;
+        Unfreeze();
+        if (!SaveGame.Load(slot)) ShowNote(SaveGame.LastError ?? "Can't load");
+    }
+
     private void GoToMenu()
     {
         IsPaused = false;
@@ -125,6 +143,7 @@ public class PauseMenu : MonoBehaviour
 
     private void ShowSettings(bool on)
     {
+        MenuSettingsPage.CloseAll();
         inSettings = on;
         noteTime = -10f;
         EventSystem.current?.SetSelectedGameObject(null);
@@ -170,7 +189,9 @@ public class PauseMenu : MonoBehaviour
         bool discs = theme != null && theme.pauseButtons == PauseButtonStyle.Disc;
         list = NewGroup("List");
         settings = NewGroup("Settings");
+        bool boxes = theme != null && theme.pauseButtons == PauseButtonStyle.AmmoBox;
         if (discs) BuildDiscs();
+        else if (boxes) BuildAmmoBoxes();
         else BuildHands();
 
         note = NewRect("Note", content.transform).gameObject.AddComponent<Text>();
@@ -182,7 +203,7 @@ public class PauseMenu : MonoBehaviour
         note.color = Color.clear;
         RectTransform nr = note.rectTransform;
         nr.anchorMin = nr.anchorMax = nr.pivot = new Vector2(0.5f, 0.5f);
-        nr.anchoredPosition = new Vector2(discs ? 420f : 0f, discs ? 0f : -460f);
+        nr.anchoredPosition = new Vector2(discs ? 420f : boxes ? 520f : 0f, discs || boxes ? 0f : -460f);
         nr.sizeDelta = new Vector2(900f, 60f);
 
         SetGroup(list, 0f);
@@ -193,8 +214,8 @@ public class PauseMenu : MonoBehaviour
     // Рамки с руками, как в главном меню (Lvl1 и сцены без темы)
     private void BuildHands()
     {
-        MainMenu.HandsCard(list.transform, font, "QUICK SAVE", new Vector2(0f, 320f), buttonScale, textColor, hoverColor, () => ShowNote("Saving is not ready yet"));
-        MainMenu.HandsCard(list.transform, font, "QUICK LOAD", new Vector2(0f, 160f), buttonScale, textColor, hoverColor, () => ShowNote("Loading is not ready yet"));
+        MainMenu.HandsCard(list.transform, font, "QUICK SAVE", new Vector2(0f, 320f), buttonScale, textColor, hoverColor, QuickSave);
+        MainMenu.HandsCard(list.transform, font, "QUICK LOAD", new Vector2(0f, 160f), buttonScale, textColor, hoverColor, QuickLoad);
         MainMenu.HandsCard(list.transform, font, "SETTINGS", new Vector2(0f, 0f), buttonScale, textColor, hoverColor, () => ShowSettings(true));
         MainMenu.HandsCard(list.transform, font, "MAIN MENU", new Vector2(0f, -160f), buttonScale, textColor, hoverColor, GoToMenu);
         MainMenu.HandsCard(list.transform, font, "BACK", new Vector2(0f, -320f), buttonScale, textColor, hoverColor, Resume);
@@ -212,7 +233,7 @@ public class PauseMenu : MonoBehaviour
         string[] labels = { "QUICK SAVE", "QUICK LOAD", "SETTINGS", "MAIN MENU", "BACK" };
         UnityEngine.Events.UnityAction[] actions =
         {
-            () => ShowNote("Saving is not ready yet"), () => ShowNote("Loading is not ready yet"),
+            QuickSave, QuickLoad,
             () => ShowSettings(true), GoToMenu, Resume,
         };
         for (int i = 0; i < labels.Length; i++)
@@ -228,8 +249,27 @@ public class PauseMenu : MonoBehaviour
         fr.anchorMin = fr.anchorMax = fr.pivot = new Vector2(0.5f, 0.5f);
         fr.anchoredPosition = pos + new Vector2((inset.x - inset.z) * 0.5f, (inset.y - inset.w) * 0.5f);
         fr.sizeDelta = size - new Vector2(inset.x + inset.z, inset.y + inset.w);
-        MenuSettingsPage.Build(settings.transform, font, theme.Load(theme.paperSprite), pos, textColor, hoverColor);
+        MenuSettingsPage.Build(settings.transform, font, theme.Load(theme.paperSprite), pos, textColor, hoverColor).SetBackdrop(fr);
         DiscButton.Create(settings.transform, disc, font, "BACK", new Vector2(0f, -420f), 150f, text, hover, () => ShowSettings(false));
+    }
+
+    // Ящики с патронами (Lvl3): столбик слева от центра, надписи справа; настройки -- рамка с руками, как на Lvl1
+    private void BuildAmmoBoxes()
+    {
+        darkTint = new Color(0.06f, 0.07f, 0.03f);
+        Sprite closed = theme.Load(theme.pauseButtonSprite), open = theme.Load(theme.pauseButtonHoverSprite);
+        Color text = theme.pauseText, hover = theme.pauseHover;
+        string[] labels = { "QUICK SAVE", "QUICK LOAD", "SETTINGS", "MAIN MENU", "BACK" };
+        UnityEngine.Events.UnityAction[] actions =
+        {
+            QuickSave, QuickLoad,
+            () => ShowSettings(true), GoToMenu, Resume,
+        };
+        for (int i = 0; i < labels.Length; i++)
+            AmmoBoxButton.Create(list.transform, closed, open, font, labels[i], new Vector2(-330f, 360f - i * 180f), 150f, text, hover, actions[i]);
+
+        MenuSettingsPage.Build(settings.transform, font, Resources.Load<Sprite>(MainMenu.Folder + "FrameHands"), new Vector2(0f, 50f), textColor, hoverColor);
+        AmmoBoxButton.Create(settings.transform, closed, open, font, "BACK", new Vector2(-150f, -430f), 120f, text, hover, () => ShowSettings(false));
     }
 
     private CanvasGroup NewGroup(string name)

@@ -3,6 +3,8 @@ using System.Collections;
 using UnityEngine;
 
 // Здоровье игрока. Вешается на корень Player. После смерти -- экран смерти (DeathScreen), перезапуск оттуда.
+// Попадания почти разом -- как одно: первое открывает окно hitMergeWindow (0.3 с), остальные в нём урона не наносят,
+// а если какое сильнее -- снимается только разница (три стрелы залпом = одна стрела; смертельное -- всё равно смерть).
 public class PlayerHealth : MonoBehaviour, IDamageable
 {
     public float maxHealth = 100f;
@@ -12,6 +14,12 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     public bool CanHeal => !IsDead && Health + pendingHeal < maxHealth;
 
     public event Action<float> Damaged;   // сколько сняли
+
+    [Tooltip("Попадания в пределах стольких секунд от первого считаются одним (берётся самое сильное)")]
+    public float hitMergeWindow = 0.3f;
+    public static Func<float> Clock = () => Time.time;   // часы окна (тесты подменяют)
+
+    private float windowStart = float.NegativeInfinity, windowDamage;
 
     // Доля входящего урона, которая проходит (стрик подката -- меньше 1, KickStreak)
     [HideInInspector] public float incomingDamageMultiplier = 1f;
@@ -33,11 +41,32 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         amount *= incomingDamageMultiplier;
         if (IsDead || amount <= 0f) return;
 
+        float now = Clock();
+        if (now - windowStart < hitMergeWindow)
+        {
+            if (amount <= windowDamage) return;          // слабее уже полученного в этом окне -- не считается
+            float extra = amount - windowDamage;
+            windowDamage = amount;
+            amount = extra;
+        }
+        else
+        {
+            windowStart = now;
+            windowDamage = amount;
+        }
+
         Health = Mathf.Max(0f, Health - amount);
         Damaged?.Invoke(amount);
 
         if (Health <= 0f)
             Die();
+    }
+
+    // Здоровье как было (переход между сценами, загрузка сохранения); мёртвого не поднимает
+    public void SetHealth(float value)
+    {
+        if (IsDead) return;
+        Health = Mathf.Clamp(value, 1f, maxHealth);
     }
 
     public void Heal(float amount)

@@ -108,7 +108,9 @@ public class CorridorTests
     public void Cutscene_LinkedToBothDiveInAnswers()
     {
         var clip = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>(CorridorTool.CatCutscenePath);
-        Assume.That(clip != null, "видео нет в проекте");
+        // Редактор Unity под Linux (CI, game-ci) не импортирует H.264 .mp4 -- клипа там нет. Inconclusive Unity считает
+        // провалом прогона (код выхода 2), поэтому тест пропускается явно.
+        if (clip == null) Assert.Ignore("видео не импортировано (в CI под Linux редактор не читает H.264 .mp4)");
         Assert.AreEqual(2, CorridorTool.LinkCutscene(cat));
         Assert.AreEqual(clip, cat.Find("6").choices[0].cutscene);
         Assert.AreEqual(clip, cat.Find("7").choices[0].cutscene);

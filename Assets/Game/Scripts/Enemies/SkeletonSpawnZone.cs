@@ -5,11 +5,12 @@ using UnityEngine.AI;
 // Зона появления скелетов: круг радиуса radius вокруг объекта (виден только в редакторе), в нём один раз
 // появляются creeps крипов, shields щитовиков и archers лучников в случайных точках круга -- на земле
 // (луч сверху вниз), не ближе minSpacing друг к другу, лицом в случайную сторону.
-// Когда: при старте сцены или когда игрок подошёл к кругу ближе triggerDistance.
+// Когда: при старте сцены, когда игрок подошёл к кругу ближе triggerDistance или только по вызову Spawn() (Manual --
+// так зовёт секция коридоров замка CastleSection). Под потолком луч на землю пускать ниже потолка (castFrom).
 // Создать: GameObject > BeerAndDragon > Skeleton Spawn Zone; радиус -- полем или маркером на круге в сцене.
 public class SkeletonSpawnZone : MonoBehaviour
 {
-    public enum When { OnStart, PlayerNear }
+    public enum When { OnStart, PlayerNear, Manual }
 
     [Min(0.5f)] public float radius = 6f;
 
@@ -28,6 +29,8 @@ public class SkeletonSpawnZone : MonoBehaviour
     [Tooltip("0 -- каждый раз по-разному")]
     public int seed = 0;
     public LayerMask groundMask = ~0;
+    [Tooltip("С какой высоты над зоной луч ищет пол (в помещении -- ниже потолка)")]
+    public float castFrom = 20f;
 
     [Header("Префабы (подставляются сами)")]
     public GameObject creepPrefab;
@@ -95,7 +98,7 @@ public class SkeletonSpawnZone : MonoBehaviour
     // Точка на земле под (над) pos: луч сверху вниз; если есть NavMesh -- на него
     private Vector3 Ground(Vector3 pos)
     {
-        Vector3 from = pos + Vector3.up * 20f;
+        Vector3 from = pos + Vector3.up * castFrom;
         foreach (RaycastHit h in SortedHits(from))
         {
             if (h.collider.GetComponentInParent<SkeletonCreep>() != null) continue;

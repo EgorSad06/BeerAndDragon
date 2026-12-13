@@ -22,6 +22,7 @@ public class PlayerStatusEffects : MonoBehaviour
 
     public float StreakSpeed { get; private set; } = 1f;
     public float StreakFov { get; private set; }
+    public static float AimFovScale = 1f;      // прицеливание автоматом (RifleControls): поле зрения уже
     public float DamageMultiplier => streakDamage * (DrunkRemaining > 0f ? drunkDamage : 1f);   // урон игрока: дробовик, меч, нога
 
     [Header("Виски")]
@@ -111,8 +112,8 @@ public class PlayerStatusEffects : MonoBehaviour
 
         if (playerCamera != null)
         {
-            float target = GameSettings.FieldOfView + (SpeedBoostRemaining > 0f ? boostFovAdd : 0f) + StreakFov
-                         + Mathf.Sin(Time.time * 0.8f) * drunkFovWobble * Drunkenness;
+            float target = (GameSettings.FieldOfView + (SpeedBoostRemaining > 0f ? boostFovAdd : 0f) + StreakFov
+                         + Mathf.Sin(Time.time * 0.8f) * drunkFovWobble * Drunkenness) * AimFovScale;
             playerCamera.fieldOfView = Mathf.Lerp(playerCamera.fieldOfView, target, Time.deltaTime * fovLerpSpeed);
         }
     }
