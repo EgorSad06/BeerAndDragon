@@ -107,8 +107,8 @@
       "status": "работает",
       "author": "EgorSad06",
       "layer": "gameplay",
-      "responsibility": "Передвижение рыцаря, камера, бег по стенам",
-      "contract": "KnightMovement, CameraPOV (Yaw, AddRecoil), WallClimb, WallRunSurface",
+      "responsibility": "Передвижение рыцаря, камера",
+      "contract": "KnightMovement, CameraPOV (Yaw, AddRecoil)",
       "files": [
         "Assets/Game/Scripts/MainKnight/*.cs"
       ],
@@ -195,8 +195,8 @@
       "status": "работает",
       "author": "EgorSad06",
       "layer": "presentation",
-      "responsibility": "HUD: здоровье, спидометр, патроны, сумка-инвентарь",
-      "contract": "GameHUD (строится из кода), InventorySlotView, UISprites",
+      "responsibility": "HUD: здоровье, спидометр, патроны, колесо предметов",
+      "contract": "GameHUD (строится из кода), ItemWheel (колесо предметов), InventoryPaper (журнал заданий), UISprites",
       "files": [
         "Assets/Game/Scripts/UI/*.cs"
       ],
@@ -457,7 +457,7 @@
         "Items",
         "Skate"
       ],
-      "why": "ItemUser не даёт пить/курить на скейте (SkaterController), а SkaterController не даёт встать на доску при открытой сумке (Inventory)."
+      "why": "ItemUser смотрит на SkaterController (IsRiding): вид от третьего лица на скейте и не доставать оружие обратно, пока игрок едет; ItemCatalog хранит префаб скейта (Skateboard) для общего SkateSummoner. SkaterController и SkateSummoner в свою очередь берут Inventory (не ехать при открытом инвентаре) и ItemCatalog.Skateboard."
     },
     {
       "between": [
